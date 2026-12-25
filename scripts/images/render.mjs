@@ -7,6 +7,10 @@ const BASE = "http://127.0.0.1:8765";
 
 const IMAGES = [
   { out: "assets/img/og-default.png", params: {} },
+  { out: "assets/img/og-labor-rate.png", params: {
+    title: "Shop Labor Rate Calculator",
+    sub: "Find the hourly rate your shop needs to cover costs and hit its profit goal.",
+  } },
   { out: "assets/img/og-markup-matrix.png", params: {
     title: "Parts Markup Matrix",
     sub: "Build your parts pricing tiers and catch price cliffs. Free for repair shops.",

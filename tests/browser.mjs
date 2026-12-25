@@ -118,6 +118,49 @@ try {
     await page.screenshot({ path: `${SHOTS}/home.png`, fullPage: true });
   });
 
+  // ---- Labor rate calculator ----
+  const labor = `${BASE}/tools/labor-rate/`;
+  await step("labor rate: sample shop numbers", async () => {
+    await page.goto(labor);
+    assert.equal((await page.locator("#target-rate").textContent()).startsWith("$105.05"), true);
+    assert.equal(await page.locator("#breakeven-rate").textContent(), "$77.42");
+    assert.equal(await page.locator("#overhead-total").textContent(), "$30,000");
+    assert.match(await page.locator("#gap-label").textContent(), /Short by/);
+    assert.equal(await page.locator("#gap-hour").textContent(), "$10.05");
+  });
+  await page.screenshot({ path: `${SHOTS}/labor-desktop.png`, fullPage: true });
+
+  await step("labor rate: billing more hours lowers the rate", async () => {
+    await page.fill("#billedPct", "100");
+    const rate = Number((await page.locator("#target-rate").textContent()).replace(/[^0-9.]/g, ""));
+    assert.ok(rate < 105.05 && rate > 80, `rate was ${rate}`);
+  });
+
+  await step("labor rate: bad input shows an error", async () => {
+    await page.fill("#techs", "0");
+    assert.match(await page.locator("#issues").textContent(), /at least one technician/);
+    await page.fill("#techs", "3");
+    assert.equal(await page.locator("#issues li").count(), 0);
+  });
+
+  await step("labor rate: inputs survive a reload", async () => {
+    await page.reload();
+    assert.equal(await page.inputValue("#billedPct"), "100");
+  });
+
+  await step("labor rate: phone layout fits and shows the rate bar", async () => {
+    const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+    const p4 = await phone.newPage();
+    p4.on("pageerror", (e) => errors.push(String(e)));
+    await p4.goto(labor);
+    const overflow = await p4.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 1, `page is ${overflow}px wider than the screen`);
+    assert.equal(await p4.locator(".mobile-rate").isVisible(), true);
+    assert.match(await p4.locator("#mobile-target").textContent(), /^\$105\.05$/);
+    await p4.screenshot({ path: `${SHOTS}/labor-phone.png`, fullPage: true });
+    await phone.close();
+  });
+
   assert.deepEqual(errors, [], `browser errors: ${errors.join(" | ")}`);
   console.log(`\n${passed} browser checks passed`);
 } finally {

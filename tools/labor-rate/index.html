@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto Repair Shop Labor Rate Calculator | Free Shop Tools</title>
+<meta name="description" content="Work out the labor rate your repair shop needs to cover tech pay, overhead and your profit goal, with your break-even rate. Free, no signup.">
+<link rel="canonical" href="https://freeshoptools.com/tools/labor-rate/">
+<meta property="og:title" content="Shop Labor Rate Calculator | Free Shop Tools">
+<meta property="og:description" content="Find the hourly labor rate your shop needs to hit its profit goal. Free for independent repair shops.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1c1917">
+<meta property="og:site_name" content="Free Shop Tools">
+<meta property="og:url" content="https://freeshoptools.com/tools/labor-rate/">
+<meta property="og:image" content="https://freeshoptools.com/assets/img/og-labor-rate.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Shop Labor Rate Calculator",
+  "url": "https://freeshoptools.com/tools/labor-rate/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "description": "Free calculator for independent repair shops: the labor rate needed to cover technician pay, overhead and a profit goal, plus the break-even rate.",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
+}
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body class="has-mobile-rate">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><img class="brand-mark" src="../../assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Main"><a href="../../">All tools</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="tag">Free tool</p>
+  <h1>Shop Labor Rate Calculator</h1>
+  <p class="lead">Find the hourly rate your shop needs to pay its technicians, cover overhead and hit your profit goal, after counting what you make on parts. Free, no signup. Your numbers stay on this device.</p>
+
+  <div class="calc-grid">
+    <form id="calc" novalidate>
+      <section class="card" aria-labelledby="techs-h">
+        <h2 id="techs-h">Technicians</h2>
+        <div class="fields">
+          <label class="field"><span>Number of technicians</span>
+            <div class="unit-input"><input type="number" id="techs" min="1" step="1" inputmode="numeric"></div></label>
+          <label class="field"><span>Average tech pay</span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="techWage" min="0" step="0.5" inputmode="decimal"><span class="unit">/hr</span></div></label>
+          <label class="field"><span>Payroll costs on top <span class="hint">taxes, workers' comp, benefits</span></span>
+            <div class="unit-input"><input type="number" id="burdenPct" min="0" step="1" inputmode="decimal"><span class="unit">%</span></div></label>
+          <label class="field"><span>Paid hours per tech</span>
+            <div class="unit-input"><input type="number" id="hoursPerWeek" min="1" step="1" inputmode="decimal"><span class="unit">/week</span></div></label>
+          <label class="field"><span>Billed hours <span class="hint">as a share of paid hours</span></span>
+            <div class="unit-input"><input type="number" id="billedPct" min="1" step="1" inputmode="decimal"><span class="unit">%</span></div></label>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="overhead-h">
+        <h2 id="overhead-h">Monthly overhead</h2>
+        <div class="fields">
+          <label class="field"><span>Rent or mortgage</span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="rent" data-overhead min="0" step="100" inputmode="decimal"></div></label>
+          <label class="field"><span>Utilities</span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="utilities" data-overhead min="0" step="50" inputmode="decimal"></div></label>
+          <label class="field"><span>Insurance</span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="insurance" data-overhead min="0" step="50" inputmode="decimal"></div></label>
+          <label class="field"><span>Software and subscriptions</span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="software" data-overhead min="0" step="50" inputmode="decimal"></div></label>
+          <label class="field"><span>Non-tech staff <span class="hint">service writers, office, your salary</span></span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="staff" data-overhead min="0" step="100" inputmode="decimal"></div></label>
+          <label class="field"><span>Everything else <span class="hint">loan payments, tools, marketing</span></span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="other" data-overhead min="0" step="100" inputmode="decimal"></div></label>
+        </div>
+        <div class="total-row"><span>Total overhead</span><span id="overhead-total">$0</span></div>
+      </section>
+
+      <section class="card" aria-labelledby="parts-h">
+        <h2 id="parts-h">Parts and goals</h2>
+        <div class="fields">
+          <label class="field"><span>Parts sales per month</span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="partsSales" min="0" step="500" inputmode="decimal"></div></label>
+          <label class="field"><span>Parts gross profit</span>
+            <div class="unit-input"><input type="number" id="partsGpPct" min="0" max="99" step="1" inputmode="decimal"><span class="unit">%</span></div></label>
+          <label class="field"><span>Net profit goal <span class="hint">share of total sales</span></span>
+            <div class="unit-input"><input type="number" id="netProfitPct" min="0" max="99" step="1" inputmode="decimal"><span class="unit">%</span></div></label>
+          <label class="field"><span>Your labor rate today <span class="hint">optional</span></span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="currentRate" min="0" step="1" inputmode="decimal"><span class="unit">/hr</span></div></label>
+        </div>
+      </section>
+      <ul class="issues" id="issues" aria-live="polite"></ul>
+      <div class="actions no-print" style="margin-top:1rem">
+        <button class="btn" id="print" type="button">Print</button>
+        <button class="btn btn-quiet" id="reset" type="button">Reset to sample numbers</button>
+      </div>
+      <p class="note no-print">The starting numbers describe a sample three-tech shop. Replace them with yours. Changes save automatically in this browser.</p>
+    </form>
+
+    <aside class="card calc-results" id="results" aria-labelledby="results-h" aria-live="polite">
+      <h2 id="results-h" class="sr-only">Results</h2>
+      <p class="big-label">Labor rate you need</p>
+      <p class="big-number" id="target-rate">$0<small> per billed hour</small></p>
+      <div class="stat-row"><span>Break-even rate</span><b id="breakeven-rate">$0</b></div>
+      <div id="current-block">
+        <div class="stat-row"><span>Your rate today</span><b id="current-rate">$0</b></div>
+        <div class="stat-row"><span id="gap-label">Gap per hour</span><b id="gap-hour">$0</b></div>
+        <div class="stat-row"><span>Monthly difference</span><b id="gap-month">$0</b></div>
+        <div class="stat-row"><span>Net profit at today's rate</span><b id="current-profit">$0</b></div>
+      </div>
+      <h3>What each billed hour pays for</h3>
+      <div class="hourbar" id="hourbar" role="img" aria-label="">
+        <span class="seg-tech" id="seg-tech"></span><span class="seg-overhead" id="seg-overhead"></span><span class="seg-profit" id="seg-profit"></span>
+      </div>
+      <ul class="legend">
+        <li><span><i class="seg-tech"></i>Technician pay and payroll</span><b id="leg-tech">$0</b></li>
+        <li><span><i class="seg-overhead"></i>Overhead not covered by parts</span><b id="leg-overhead">$0</b></li>
+        <li><span><i class="seg-profit"></i>Profit</span><b id="leg-profit">$0</b></li>
+      </ul>
+      <h3>Per month at that rate</h3>
+      <div class="stat-row"><span>Billed hours</span><b id="m-billed">0</b></div>
+      <div class="stat-row"><span>Labor sales</span><b id="m-labor">$0</b></div>
+      <div class="stat-row"><span>Total sales</span><b id="m-total">$0</b></div>
+      <div class="stat-row"><span>Net profit</span><b id="m-profit">$0</b></div>
+      <div class="stat-row"><span>Labor gross profit</span><b id="m-labor-gp">0%</b></div>
+    </aside>
+  </div>
+
+  <section class="explain prose" aria-labelledby="how-h">
+    <h2 id="how-h">How the labor rate is worked out</h2>
+    <p>Every month your shop has to pay its technicians, pay its overhead and leave a profit. Some of that is covered by the gross profit on parts. The rest has to come from labor. The calculator adds up those costs, takes away your parts profit, adds your profit goal, and divides by the hours you actually bill.</p>
+
+    <h3>Billed hours, not paid hours</h3>
+    <p>A technician paid for 40 hours rarely bills 40. Waiting for parts, diagnosis you can't charge for, comebacks and slow days all eat into it. If your techs bill 34 hours for every 40 they're paid, that's 85%. The lower that share, the higher your rate has to be, because the same costs are spread over fewer billable hours. Raising it is often worth more than raising your rate.</p>
+
+    <h3>Why parts profit matters</h3>
+    <p>Parts gross profit pays part of your overhead, so your labor rate doesn't have to cover all of it. Shops with a healthy parts margin can charge a little less for labor and still hit their goal. Pricing parts well with a <a href="../markup-matrix/">parts markup matrix</a> feeds straight into this.</p>
+
+    <h3>Break-even rate</h3>
+    <p>The break-even rate is the lowest rate that covers every cost with nothing left over. Below it, every billed hour loses money. It's worth knowing before you discount labor or match a competitor's price.</p>
+
+    <h3>Your posted rate isn't your real rate</h3>
+    <p>Discounts, free inspections, warranty work and jobs that run over the book time all lower what you actually earn per hour. If those add up to 10%, a posted rate of $130 earns about $117. Set your posted rate high enough that your real rate still clears the target.</p>
+  </section>
+</main>
+
+<div class="mobile-rate no-print" aria-hidden="true"><span>Rate you need: <span id="mobile-target">$0</span>/hr</span><a href="#results">Details</a></div>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
