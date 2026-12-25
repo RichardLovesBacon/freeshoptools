@@ -33,7 +33,7 @@ a:hover { text-decoration-thickness: 2px; }
 }
 .site-header .wrap { display: flex; align-items: center; justify-content: space-between; gap: 1rem; padding-block: .8rem; }
 .brand { color: #fff; text-decoration: none; font-weight: 800; letter-spacing: -.01em; font-size: 1.15rem; display: inline-flex; align-items: center; gap: .5rem; }
-.brand-mark { display: inline-grid; place-items: center; width: 1.8rem; height: 1.8rem; border-radius: 6px; background: var(--accent); font-size: 1rem; }
+.brand-mark { width: 1.8rem; height: 1.8rem; display: block; }
 .site-header nav a { color: #e7e5e4; text-decoration: none; font-weight: 600; }
 .site-header nav a:hover { color: #fff; text-decoration: underline; }
 

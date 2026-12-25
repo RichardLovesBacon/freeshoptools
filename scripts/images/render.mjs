@@ -1,0 +1,33 @@
+// Renders the icon PNGs and social preview images from the SVG and og.html.
+// Run with scripts/make-images.sh. Add a line to IMAGES for each new tool.
+import { createRequire } from "node:module";
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PW_MODULE || "playwright");
+const BASE = "http://127.0.0.1:8765";
+
+const IMAGES = [
+  { out: "assets/img/og-default.png", params: {} },
+  { out: "assets/img/og-markup-matrix.png", params: {
+    title: "Parts Markup Matrix",
+    sub: "Build your parts pricing tiers and catch price cliffs. Free for repair shops.",
+  } },
+];
+
+const browser = await chromium.launch();
+try {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  for (const img of IMAGES) {
+    await page.goto(`${BASE}/scripts/images/og.html?${new URLSearchParams(img.params)}`);
+    await page.screenshot({ path: `/out/${img.out}` });
+    console.log("wrote", img.out);
+  }
+  for (const [size, out] of [[180, "assets/img/apple-touch-icon.png"], [32, "assets/img/favicon-32.png"], [512, "assets/img/icon-512.png"]]) {
+    const p = await browser.newPage({ viewport: { width: size, height: size } });
+    await p.goto(`${BASE}/assets/img/icon.svg`);
+    await p.screenshot({ path: `/out/${out}`, omitBackground: true });
+    await p.close();
+    console.log("wrote", out);
+  }
+} finally {
+  await browser.close();
+}

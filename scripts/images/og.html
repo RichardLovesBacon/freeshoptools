@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8">
+<style>
+  html,body{margin:0}
+  body{width:1200px;height:630px;background:#1c1917;color:#fff;font-family:system-ui,-apple-system,"Segoe UI",Roboto,Ubuntu,sans-serif;display:flex;flex-direction:column;justify-content:space-between;padding:72px 80px;box-sizing:border-box;position:relative;overflow:hidden}
+  .brand{display:flex;align-items:center;gap:22px;font-size:40px;font-weight:800;letter-spacing:-.01em}
+  .brand img{width:76px;height:76px}
+  h1{font-size:92px;line-height:1.02;margin:0;letter-spacing:-.03em;font-weight:800;max-width:900px}
+  p{font-size:34px;color:#d6d3d1;margin:18px 0 0;max-width:900px}
+  .bar{position:absolute;left:0;right:0;bottom:0;height:18px;background:#c2410c}
+  .free{display:inline-block;background:#c2410c;border-radius:10px;padding:8px 20px;font-size:28px;font-weight:800;margin-bottom:26px}
+</style></head>
+<body>
+  <div class="brand"><img src="../../assets/img/icon.svg" alt="">Free Shop Tools</div>
+  <div>
+    <div class="free" id="tag">Free, no signup</div>
+    <h1 id="title">Free tools for independent repair shops</h1>
+    <p id="sub">Practical calculators for shop owners. Your numbers never leave your device.</p>
+  </div>
+  <div class="bar"></div>
+  <script>
+    const q = new URLSearchParams(location.search);
+    for (const k of ["title", "sub", "tag"]) if (q.get(k)) document.getElementById(k).textContent = q.get(k);
+  </script>
+</body></html>

@@ -25,9 +25,25 @@ python3 -m http.server 8000   # then open http://localhost:8000
 ./scripts/test.sh    # unit tests, run in the Playwright Docker image, which ships Node
 ```
 
+## Images
+
+Icons and social preview images are generated from `assets/img/icon.svg` and
+`scripts/images/og.html`. Add a line to `scripts/images/render.mjs` for each new tool, then:
+
+```bash
+./scripts/make-images.sh
+```
+
+## Adding a tool
+
+Put it in `tools/<name>/index.html`, add its URL to `sitemap.xml`, and give it a title,
+description, canonical link, social image and structured data. `tests/site.test.mjs`
+fails until all of those are in place.
+
 ## Deploy
 
-Copy the folder to any static host or web server. There is nothing to build.
+The site is served by GitHub Pages from the main branch at https://freeshoptools.com.
+Pushing to main deploys it, so run the tests first. Any static host works too.
 
 ## Contributing
 
