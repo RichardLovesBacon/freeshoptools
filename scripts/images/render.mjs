@@ -11,6 +11,10 @@ const IMAGES = [
     title: "Shop Labor Rate Calculator",
     sub: "Find the hourly rate your shop needs to cover costs and hit its profit goal.",
   } },
+  { out: "assets/img/og-repair-invoice.png", params: {
+    title: "Repair Invoice and Estimate Maker",
+    sub: "Estimates, repair orders and invoices for shops and mobile mechanics. Print or save as PDF.",
+  } },
   { out: "assets/img/og-markup-matrix.png", params: {
     title: "Parts Markup Matrix",
     sub: "Build your parts pricing tiers and catch price cliffs. Free for repair shops.",

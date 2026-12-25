@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Auto Repair Invoice, Estimate and Work Order Maker | Free Shop Tools</title>
+<meta name="description" content="Make auto repair estimates, repair orders and invoices in your browser. Parts, labor, shop supplies and tax added up for you. Print or save as PDF. Free.">
+<link rel="canonical" href="https://freeshoptools.com/tools/repair-invoice/">
+<meta property="og:title" content="Auto Repair Invoice and Estimate Maker | Free Shop Tools">
+<meta property="og:description" content="Free estimates, repair orders and invoices for repair shops and mobile mechanics. Print or save as PDF, no signup.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1c1917">
+<meta property="og:site_name" content="Free Shop Tools">
+<meta property="og:url" content="https://freeshoptools.com/tools/repair-invoice/">
+<meta property="og:image" content="https://freeshoptools.com/assets/img/og-repair-invoice.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Repair Invoice and Estimate Maker",
+  "url": "https://freeshoptools.com/tools/repair-invoice/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "description": "Free estimates, repair orders and invoices for auto repair shops and mobile mechanics, with parts, labor, shop supplies and tax totals. Print or save as PDF.",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
+}
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><img class="brand-mark" src="../../assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Main"><a href="../../">All tools</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="no-print">
+    <p class="tag">Free tool</p>
+    <h1>Repair Invoice and Estimate Maker</h1>
+    <p class="lead">Write up an estimate, repair order or invoice right on the page. Parts, labor, shop supplies and tax add up as you type. Print it or save it as a PDF. Free, no signup, and nothing leaves this device.</p>
+  </div>
+
+  <div class="toolbar">
+    <label class="field"><span>Document</span>
+      <select id="type">
+        <option value="estimate">Estimate</option>
+        <option value="workorder">Repair order</option>
+        <option value="invoice">Invoice</option>
+      </select>
+    </label>
+    <button class="btn btn-primary" id="print" type="button">Print or save as PDF</button>
+    <button class="btn" id="new-doc" type="button">Start a new one</button>
+    <button class="btn btn-quiet" id="reset" type="button">Reset to sample</button>
+  </div>
+
+  <form id="doc" class="paper" novalidate autocomplete="off">
+    <div class="doc-head">
+      <div>
+        <input class="shop-name" id="shop.name" placeholder="Shop name" aria-label="Shop name">
+        <input class="opt" id="shop.address" placeholder="Address" aria-label="Shop address">
+        <input class="opt" id="shop.phone" placeholder="Phone" aria-label="Shop phone">
+        <input class="opt" id="shop.email" placeholder="Email or website" aria-label="Shop email or website">
+        <input class="opt" id="shop.license" placeholder="License or registration number, if your state requires one" aria-label="Shop license number">
+      </div>
+      <div>
+        <p class="doc-title" id="doc-title">Estimate</p>
+        <div class="doc-meta">
+          <label class="lbl" for="number">Number</label><input id="number">
+          <label class="lbl" for="date">Date</label><input id="date" type="date">
+        </div>
+      </div>
+    </div>
+
+    <div class="doc-parties">
+      <div>
+        <h2>Customer</h2>
+        <input id="customer.name" placeholder="Name" aria-label="Customer name">
+        <input class="opt" id="customer.phone" placeholder="Phone" aria-label="Customer phone">
+        <input class="opt" id="customer.email" placeholder="Email" aria-label="Customer email">
+      </div>
+      <div>
+        <h2>Vehicle</h2>
+        <div class="veh-grid">
+          <div class="opt-cell"><span class="lbl">Year</span><input id="vehicle.year" inputmode="numeric"></div>
+          <div class="opt-cell"><span class="lbl">Make</span><input id="vehicle.make"></div>
+          <div class="opt-cell"><span class="lbl">Model</span><input id="vehicle.model"></div>
+          <div class="wide opt-cell"><span class="lbl">VIN</span><input id="vehicle.vin" maxlength="17" style="text-transform:uppercase"></div>
+          <div class="opt-cell"><span class="lbl">Plate</span><input id="vehicle.plate" style="text-transform:uppercase"></div>
+          <div class="opt-cell"><span class="lbl">Mileage in</span><input id="vehicle.mileageIn" inputmode="numeric"></div>
+          <div class="opt-cell"><span class="lbl">Mileage out</span><input id="vehicle.mileageOut" inputmode="numeric"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <h2>Customer concern</h2>
+      <textarea id="concern" rows="1" placeholder="What the customer reported" aria-label="Customer concern"></textarea>
+    </div>
+
+    <div class="doc-section">
+      <table class="lines" id="lines">
+        <thead><tr>
+          <th class="c-type" scope="col">Type</th>
+          <th class="c-desc" scope="col">Description</th>
+          <th class="c-part" scope="col">Part number</th>
+          <th class="c-qty num" scope="col">Qty or hours</th>
+          <th class="c-price num" scope="col">Price</th>
+          <th class="c-total num" scope="col">Total</th>
+          <th class="c-x" scope="col"><span class="sr-only">Remove</span></th>
+        </tr></thead>
+        <tbody></tbody>
+      </table>
+      <div class="line-add">
+        <button class="btn btn-small" type="button" data-add="labor">+ Labor</button>
+        <button class="btn btn-small" type="button" data-add="part">+ Part</button>
+        <button class="btn btn-small" type="button" data-add="fee">+ Fee</button>
+      </div>
+    </div>
+
+    <div class="doc-bottom">
+      <div>
+        <h2 class="lbl" style="margin-left:.35rem">Notes and terms</h2>
+        <textarea id="notes" rows="2" placeholder="Warranty, payment terms, how long the estimate is valid" aria-label="Notes and terms"></textarea>
+      </div>
+      <table class="sums" aria-label="Totals">
+        <tbody>
+          <tr><td>Labor</td><td id="t-labor"></td></tr>
+          <tr><td>Parts</td><td id="t-parts"></td></tr>
+          <tr><td>Fees</td><td id="t-fees"></td></tr>
+          <tr id="row-supplies"><td>Shop supplies</td><td id="t-supplies"></td></tr>
+          <tr id="row-discount"><td>Discount</td><td>-<input class="inline-input" id="settings.discount" type="number" min="0" step="0.01" inputmode="decimal" aria-label="Discount in dollars" placeholder="0.00"></td></tr>
+          <tr><td>Tax <span id="t-taxrate"></span></td><td id="t-tax"></td></tr>
+          <tr class="grand"><td>Total</td><td id="t-total"></td></tr>
+          <tr id="row-paid"><td>Paid or deposit</td><td><input class="inline-input" id="settings.paid" type="number" min="0" step="0.01" inputmode="decimal" aria-label="Amount paid in dollars" placeholder="0.00"></td></tr>
+          <tr class="due" id="row-balance"><td>Balance due</td><td id="t-balance"></td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="sign">
+      <div id="sign-label">Customer authorization</div>
+      <div>Date</div>
+    </div>
+  </form>
+
+  <section class="card settings-card" aria-labelledby="settings-h">
+    <h2 id="settings-h">Tax and shop supplies</h2>
+    <div class="controls">
+      <label class="field"><span>Sales tax rate</span>
+        <div class="unit-input"><input type="number" id="settings.taxPct" min="0" step="0.01" inputmode="decimal"><span class="unit">%</span></div></label>
+      <label class="check"><input type="checkbox" id="settings.taxParts"> Tax parts</label>
+      <label class="check"><input type="checkbox" id="settings.taxLabor"> Tax labor</label>
+      <label class="check"><input type="checkbox" id="settings.taxFees"> Tax fees and shop supplies</label>
+      <label class="field"><span>Shop supplies</span>
+        <div class="unit-input"><input type="number" id="settings.suppliesPct" min="0" step="0.5" inputmode="decimal"><span class="unit">% of labor</span></div></label>
+      <label class="field"><span>Shop supplies cap</span>
+        <div class="unit-input"><span class="unit">$</span><input type="number" id="settings.suppliesCap" min="0" step="1" inputmode="decimal"></div></label>
+    </div>
+    <p class="note">Which parts of a repair bill are taxable depends on your state. Check with your state's tax agency if you're not sure. Your shop details, tax settings and the current document save automatically in this browser.</p>
+  </section>
+
+  <section class="explain prose" aria-labelledby="how-h">
+    <h2 id="how-h">What to put on a repair estimate and invoice</h2>
+    <p>A clear write-up protects you and your customer. It shows what was asked for, what was approved and what was done, and it's your record if a job is ever disputed.</p>
+    <h3>Estimate or repair order</h3>
+    <p>List the customer's concern in their own words, the work you recommend, the parts and labor for each item, and the total. Get the customer's signature or recorded approval before you start. Many states require a written estimate and approval for repairs over a set amount, and some require extra details such as your registration number. Check your state's rules.</p>
+    <h3>Invoice</h3>
+    <p>Show each repair performed, the parts used, the labor charged, fees, tax and the total. Note the mileage in and out, and the warranty on parts and labor. If a part is used or rebuilt, say so on the line.</p>
+    <h3>Shop supplies</h3>
+    <p>Many shops charge a small percentage of labor for rags, cleaners and other consumables, usually with a cap. Set yours in the settings below the document, or set it to zero if you don't charge it.</p>
+    <h3>Pricing the lines</h3>
+    <p>Use the <a href="../labor-rate/">labor rate calculator</a> to set an hourly rate that covers your costs, and the <a href="../markup-matrix/">parts markup matrix</a> to price parts consistently.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

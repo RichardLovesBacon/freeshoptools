@@ -161,6 +161,78 @@ try {
     await phone.close();
   });
 
+  // ---- Repair invoice maker ----
+  const inv = `${BASE}/tools/repair-invoice/`;
+  await step("invoice: sample job totals", async () => {
+    await page.goto(inv);
+    assert.equal(await page.locator("#t-labor").textContent(), "$243.00");
+    assert.equal(await page.locator("#t-parts").textContent(), "$253.99");
+    assert.equal(await page.locator("#t-supplies").textContent(), "$12.15");
+    assert.equal(await page.locator("#t-tax").textContent(), "$18.98");
+    assert.equal(await page.locator("#t-total").textContent(), "$533.12");
+    assert.equal(await page.locator("#doc-title").textContent(), "Estimate");
+  });
+  await page.screenshot({ path: `${SHOTS}/invoice-desktop.png`, fullPage: true });
+
+  await step("invoice: adding a part line updates totals", async () => {
+    await page.click('[data-add="part"]');
+    const row = page.locator("#lines tbody tr").last();
+    await row.locator('[data-field="desc"]').fill("Brake hardware kit");
+    await row.locator('[data-field="price"]').fill("20");
+    assert.equal(await row.locator(".c-total").textContent(), "$20.00");
+    assert.equal(await page.locator("#t-parts").textContent(), "$273.99");
+  });
+
+  await step("invoice: taxing labor raises the tax", async () => {
+    const before = await page.locator("#t-tax").textContent();
+    await page.check("#settings\\.taxLabor");
+    const after = await page.locator("#t-tax").textContent();
+    assert.notEqual(before, after);
+    await page.uncheck("#settings\\.taxLabor");
+  });
+
+  await step("invoice: switching to an invoice changes the title and signature line", async () => {
+    await page.selectOption("#type", "invoice");
+    assert.equal(await page.locator("#doc-title").textContent(), "Invoice");
+    assert.equal(await page.locator("#sign-label").textContent(), "Received by");
+  });
+
+  await step("invoice: edits survive a reload", async () => {
+    await page.fill("#shop\\.name", "Test Garage");
+    await page.reload();
+    assert.equal(await page.inputValue("#shop\\.name"), "Test Garage");
+    assert.equal(await page.locator("#t-parts").textContent(), "$273.99");
+  });
+
+  await step("invoice: printed version hides controls and empty rows", async () => {
+    await page.emulateMedia({ media: "print" });
+    assert.equal(await page.locator(".toolbar").isVisible(), false);
+    assert.equal(await page.locator(".settings-card").isVisible(), false);
+    assert.equal(await page.locator("#row-paid").isVisible(), false);
+    await page.pdf({ path: `${SHOTS}/invoice-print.pdf`, format: "Letter" });
+    await page.emulateMedia({ media: "screen" });
+  });
+
+  await step("invoice: starting a new one keeps the shop and bumps the number", async () => {
+    page.once("dialog", (d) => d.accept());
+    await page.click("#new-doc");
+    assert.equal(await page.inputValue("#number"), "1002");
+    assert.equal(await page.inputValue("#shop\\.name"), "Test Garage");
+    assert.equal(await page.inputValue("#customer\\.name"), "");
+    assert.equal(await page.locator("#t-total").textContent(), "$0.00");
+  });
+
+  await step("invoice: phone layout fits", async () => {
+    const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+    const p5 = await phone.newPage();
+    p5.on("pageerror", (e) => errors.push(String(e)));
+    await p5.goto(inv);
+    const overflow = await p5.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 1, `page is ${overflow}px wider than the screen`);
+    await p5.screenshot({ path: `${SHOTS}/invoice-phone.png`, fullPage: true });
+    await phone.close();
+  });
+
   assert.deepEqual(errors, [], `browser errors: ${errors.join(" | ")}`);
   console.log(`\n${passed} browser checks passed`);
 } finally {
