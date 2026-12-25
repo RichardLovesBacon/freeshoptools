@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Markup vs Margin Calculator for Repair Shops | Free Shop Tools</title>
+<meta name="description" content="Convert markup to margin and back, find the price for a target gross profit, and see what a discount really costs you. Free, no signup.">
+<link rel="canonical" href="https://freeshoptools.com/tools/markup-margin/">
+<meta property="og:title" content="Markup vs Margin Calculator | Free Shop Tools">
+<meta property="og:description" content="Convert markup and margin, price for a target gross profit, and see what discounts cost. Free for repair shops.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1c1917">
+<meta property="og:site_name" content="Free Shop Tools">
+<meta property="og:url" content="https://freeshoptools.com/tools/markup-margin/">
+<meta property="og:image" content="https://freeshoptools.com/assets/img/og-markup-margin.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Markup vs Margin Calculator",
+  "url": "https://freeshoptools.com/tools/markup-margin/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "description": "Free calculator for repair shops: convert markup, margin and multiplier, find the price for a target gross profit, and see how much a discount cuts profit.",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
+}
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><img class="brand-mark" src="../../assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Main"><a href="../../">All tools</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="tag">Free tool</p>
+  <h1>Markup vs Margin Calculator</h1>
+  <p class="lead">Enter a cost and any one of price, markup, margin or multiplier, and the rest fill in. Then see what a discount really does to your profit. Free, no signup. Your numbers stay on this device.</p>
+
+  <form id="convert" class="card" novalidate aria-labelledby="convert-h">
+    <h2 id="convert-h">Convert</h2>
+    <div class="fields fields-5">
+      <label class="field"><span>Your cost</span>
+        <div class="unit-input"><span class="unit">$</span><input type="number" id="cost" min="0" step="0.01" inputmode="decimal"></div></label>
+      <label class="field"><span>Selling price</span>
+        <div class="unit-input"><span class="unit">$</span><input type="number" id="price" data-kind="price" min="0" step="0.01" inputmode="decimal"></div></label>
+      <label class="field"><span>Markup <span class="hint">on cost</span></span>
+        <div class="unit-input"><input type="number" id="markup" data-kind="markup" step="0.1" inputmode="decimal"><span class="unit">%</span></div></label>
+      <label class="field"><span>Margin <span class="hint">gross profit</span></span>
+        <div class="unit-input"><input type="number" id="margin" data-kind="margin" max="99.9" step="0.1" inputmode="decimal"><span class="unit">%</span></div></label>
+      <label class="field"><span>Multiplier</span>
+        <div class="unit-input"><input type="number" id="multiplier" data-kind="multiplier" min="0" step="0.01" inputmode="decimal"><span class="unit">&times;</span></div></label>
+    </div>
+    <ul class="issues" id="issues" aria-live="polite"></ul>
+    <p class="answer" id="answer" aria-live="polite"></p>
+    <p class="note">Change the cost and the figure you typed last stays put.</p>
+  </form>
+
+  <form id="discount" class="card" novalidate aria-labelledby="discount-h" style="margin-top:1.5rem">
+    <h2 id="discount-h">What a discount costs you</h2>
+    <div class="discount-grid">
+      <div class="fields">
+        <label class="field"><span>Margin before the discount</span>
+          <div class="unit-input"><input type="number" id="d-margin" min="0" max="99" step="1" inputmode="decimal"><span class="unit">%</span></div></label>
+        <label class="field"><span>Discount off the price</span>
+          <div class="unit-input"><input type="number" id="d-discount" min="0" max="99" step="1" inputmode="decimal"><span class="unit">%</span></div></label>
+      </div>
+      <div id="d-results" aria-live="polite">
+        <div class="stat-row"><span>Margin after the discount</span><b id="d-new-margin">0%</b></div>
+        <div class="stat-row"><span>Gross profit on a $100 sale</span><b id="d-per100">$0</b></div>
+        <div class="stat-row"><span>Profit lost per sale</span><b id="d-drop" class="bad">0%</b></div>
+        <div class="stat-row"><span>Extra sales needed to make it up</span><b id="d-extra">0%</b></div>
+      </div>
+    </div>
+    <ul class="issues" id="d-issues" aria-live="polite"></ul>
+  </form>
+
+  <section class="card" aria-labelledby="ref-h" style="margin-top:1.5rem">
+    <h2 id="ref-h">Quick reference</h2>
+    <div class="ref-grid">
+      <div class="table-scroll">
+        <table id="markup-table">
+          <caption>Markup to margin</caption>
+          <thead><tr><th scope="col">Markup</th><th scope="col">Margin</th><th scope="col">Multiplier</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div class="table-scroll">
+        <table id="margin-table">
+          <caption>Margin to markup</caption>
+          <thead><tr><th scope="col">Margin</th><th scope="col">Markup</th><th scope="col">Multiplier</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="explain prose" aria-labelledby="how-h">
+    <h2 id="how-h">Markup and margin are not the same number</h2>
+    <p>Both describe the same profit, measured against different things. Markup is profit as a share of what you paid. Margin, or gross profit percentage, is profit as a share of what you charged. A part that costs $100 and sells for $150 has a 50% markup but a 33.3% margin, because the $50 profit is half the cost but only a third of the price.</p>
+
+    <h3>Why it matters</h3>
+    <p>Mixing them up is one of the easiest ways to underprice. If your goal is 50% gross profit on parts and you mark parts up 50%, you're really earning 33%. To earn a 50% margin you need a 100% markup, which doubles the cost. Your accountant and your shop management reports almost always talk in margin, so set prices with margin in mind.</p>
+
+    <h3>The formulas</h3>
+    <ul>
+      <li>Markup = (price &minus; cost) &divide; cost</li>
+      <li>Margin = (price &minus; cost) &divide; price</li>
+      <li>Price for a target margin = cost &divide; (1 &minus; margin)</li>
+      <li>Margin from markup = markup &divide; (1 + markup)</li>
+    </ul>
+
+    <h3>Discounts cost more than they look</h3>
+    <p>A discount comes straight out of your profit, not out of the price as a whole. At a 40% margin, a 10% discount takes a quarter of your profit on that sale, and you'd need a third more sales to earn the same. Before running a coupon or matching a lower quote, check the numbers above.</p>
+
+    <h3>Pricing parts across a range</h3>
+    <p>One markup rarely fits every part. Cheap parts can carry a high markup and expensive ones need a lower one to stay competitive. A <a href="../markup-matrix/">parts markup matrix</a> sets a markup for each price range. To check your labor side, use the <a href="../labor-rate/">labor rate calculator</a>.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>. The tools are free to use. If one saves you time, you can <a href="https://ko-fi.com/richardlovesbacon">chip in on Ko-fi</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

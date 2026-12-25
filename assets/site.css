@@ -252,3 +252,11 @@ table[data-mode="gp"] .col-gp { display: none; }
   body { font-size: 10.5pt; }
 }
 @media print { .print-hide { display: none !important; } }
+
+/* Markup vs margin calculator */
+.fields-5 { grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr)); }
+.answer { font-size: 1.25rem; font-weight: 700; margin: 1.1rem 0 .3rem; }
+.discount-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.ref-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+.ref-grid caption { text-align: left; font-weight: 700; padding: 0 0 .4rem; }
+@media (max-width: 760px) { .discount-grid, .ref-grid { grid-template-columns: minmax(0, 1fr); } }

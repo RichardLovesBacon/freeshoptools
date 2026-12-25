@@ -283,6 +283,58 @@ try {
     await phone.close();
   });
 
+  // ---- Markup vs margin calculator ----
+  const mm = `${BASE}/tools/markup-margin/`;
+  await step("markup vs margin: sample converts", async () => {
+    await page.goto(mm);
+    assert.equal(await page.inputValue("#price"), "150.00");
+    assert.equal(await page.inputValue("#margin"), "33.3");
+    assert.equal(await page.inputValue("#multiplier"), "1.5");
+    assert.match(await page.locator("#answer").textContent(), /50% markup and a 33\.3% margin/);
+    assert.equal(await page.locator("#markup-table tbody tr").count(), 13);
+    assert.equal(await page.locator("#margin-table tbody tr").count(), 14);
+  });
+  await page.screenshot({ path: `${SHOTS}/margin-desktop.png`, fullPage: true });
+
+  await step("markup vs margin: typing a margin fills the rest, cost change keeps it", async () => {
+    await page.fill("#margin", "50");
+    assert.equal(await page.inputValue("#price"), "200.00");
+    assert.equal(await page.inputValue("#markup"), "100");
+    await page.fill("#cost", "40");
+    assert.equal(await page.inputValue("#margin"), "50");
+    assert.equal(await page.inputValue("#price"), "80.00");
+  });
+
+  await step("markup vs margin: a 100% margin is refused", async () => {
+    await page.fill("#margin", "100");
+    assert.match(await page.locator("#issues").textContent(), /below 100%/);
+    await page.fill("#margin", "50");
+    assert.equal(await page.locator("#issues li").count(), 0);
+  });
+
+  await step("markup vs margin: discount impact and reload", async () => {
+    assert.equal(await page.locator("#d-new-margin").textContent(), "33.3%");
+    assert.equal(await page.locator("#d-drop").textContent(), "25%");
+    assert.equal(await page.locator("#d-extra").textContent(), "33.3% more");
+    await page.fill("#d-discount", "40");
+    assert.match(await page.locator("#d-extra").textContent(), /not possible/);
+    await page.reload();
+    assert.equal(await page.inputValue("#cost"), "40");
+    assert.equal(await page.inputValue("#margin"), "50");
+    assert.equal(await page.inputValue("#d-discount"), "40");
+  });
+
+  await step("markup vs margin: phone layout fits", async () => {
+    const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+    const p7 = await phone.newPage();
+    p7.on("pageerror", (e) => errors.push(String(e)));
+    await p7.goto(mm);
+    const overflow = await p7.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 1, `page is ${overflow}px wider than the screen`);
+    await p7.screenshot({ path: `${SHOTS}/margin-phone.png`, fullPage: true });
+    await phone.close();
+  });
+
   assert.deepEqual(errors, [], `browser errors: ${errors.join(" | ")}`);
   console.log(`\n${passed} browser checks passed`);
 } finally {

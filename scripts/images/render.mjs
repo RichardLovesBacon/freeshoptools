@@ -19,6 +19,10 @@ const IMAGES = [
     title: "Flat Rate Pay Calculator",
     sub: "What a flat rate tech really earns per hour, and how it compares with hourly pay.",
   } },
+  { out: "assets/img/og-markup-margin.png", params: {
+    title: "Markup vs Margin Calculator",
+    sub: "Convert markup and margin, price for a target gross profit, and see what discounts cost.",
+  } },
   { out: "assets/img/og-markup-matrix.png", params: {
     title: "Parts Markup Matrix",
     sub: "Build your parts pricing tiers and catch price cliffs. Free for repair shops.",
