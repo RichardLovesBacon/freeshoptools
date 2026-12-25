@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Parts Markup Matrix Calculator for Repair Shops | Free Shop Tools</title>
+<meta name="description" content="Build a parts markup matrix for your repair shop. Set tiers by part cost, see multiplier, markup and gross profit side by side, and catch price cliffs. Free, no signup, your numbers stay on your device.">
+<link rel="canonical" href="https://freeshoptools.com/tools/markup-matrix/">
+<meta property="og:title" content="Parts Markup Matrix Calculator | Free Shop Tools">
+<meta property="og:description" content="Free parts markup matrix builder for independent repair shops. No signup.">
+<meta property="og:type" content="website">
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><span class="brand-mark" aria-hidden="true">&#9881;</span>Free Shop Tools</a>
+    <nav aria-label="Main"><a href="../../">All tools</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="tag">Free tool</p>
+  <h1>Parts Markup Matrix</h1>
+  <p class="lead">Set your parts pricing by cost tier, see multiplier, markup and gross profit side by side, and catch the spots where a dearer part would sell for less. Free, no signup. Your numbers stay on this device.</p>
+
+  <section class="card controls-card" aria-labelledby="settings-h">
+    <h2 id="settings-h" class="sr-only">Settings</h2>
+    <div class="controls">
+      <label class="field"><span>Enter tiers as</span>
+        <select id="mode">
+          <option value="multiplier">Multiplier (&times;)</option>
+          <option value="markup">Markup %</option>
+          <option value="gp">Gross profit %</option>
+        </select>
+      </label>
+      <label class="field"><span>Price rounding</span>
+        <select id="rounding"></select>
+      </label>
+      <label class="check"><input type="checkbox" id="smooth"> Smooth out price cliffs</label>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="tiers-h">
+    <h2 id="tiers-h">Your matrix</h2>
+    <p class="print-only" id="print-settings"></p>
+    <div class="table-scroll">
+      <table id="tiers">
+        <thead>
+          <tr>
+            <th scope="col">Part cost</th>
+            <th scope="col" id="value-h">Multiplier</th>
+            <th scope="col" class="num col-multiplier">Multiplier</th>
+            <th scope="col" class="num col-markup">Markup</th>
+            <th scope="col" class="num col-gp">Gross profit</th>
+            <th scope="col" class="num">Price at top of range</th>
+            <th scope="col"><span class="sr-only">Remove</span></th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <ul class="issues" id="issues" aria-live="polite"></ul>
+    <div class="cliff-box" id="cliffs" hidden aria-live="polite"></div>
+    <div class="actions no-print" style="margin-top:1rem">
+      <button class="btn" id="add-tier" type="button">+ Add tier</button>
+      <button class="btn" id="copy-link" type="button">Copy link to this matrix</button>
+      <button class="btn" id="csv" type="button">Download CSV</button>
+      <button class="btn" id="print" type="button">Print</button>
+      <button class="btn btn-quiet" id="reset" type="button">Reset to example</button>
+    </div>
+    <p class="note no-print">The starting tiers are an example to edit, not a recommendation. Changes save automatically in this browser.</p>
+  </section>
+
+  <section class="card checker-card" aria-labelledby="check-h">
+    <h2 id="check-h">Price a part</h2>
+    <div class="checker">
+      <label class="field"><span>Your cost</span>
+        <input type="number" id="check-cost" inputmode="decimal" min="0" step="0.01" value="42.50">
+      </label>
+      <div aria-live="polite">
+        <div class="result-price" id="check-price">$0.00</div>
+        <div class="result-meta" id="check-meta"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="card" aria-labelledby="examples-h">
+    <h2 id="examples-h">Example prices</h2>
+    <div class="table-scroll">
+      <table id="examples">
+        <thead>
+          <tr>
+            <th scope="col" class="num">Your cost</th>
+            <th scope="col" class="num">Tier</th>
+            <th scope="col" class="num">Customer price</th>
+            <th scope="col" class="num">Profit</th>
+            <th scope="col" class="num">Gross profit</th>
+          </tr>
+        </thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="explain prose" aria-labelledby="how-h">
+    <h2 id="how-h">How a parts matrix works</h2>
+    <p>A markup matrix prices parts by what they cost you. Cheap parts get a bigger markup and expensive parts a smaller one. Ordering, receiving, stocking and returning a $4 sensor takes about as much time as a $400 one, so a flat markup either loses money on small parts or overprices big ones.</p>
+
+    <h3>Markup, gross profit and multiplier</h3>
+    <p>They describe the same price in three ways. <strong>Markup</strong> is profit as a share of your cost. <strong>Gross profit</strong>, or margin, is profit as a share of the selling price. The <strong>multiplier</strong> is what you multiply your cost by. Shop software and suppliers use all three, which is why this tool shows them side by side.</p>
+    <table>
+      <thead><tr><th scope="col" class="num">Multiplier</th><th scope="col" class="num">Markup</th><th scope="col" class="num">Gross profit</th></tr></thead>
+      <tbody>
+        <tr><td class="num">1.25&times;</td><td class="num">25%</td><td class="num">20%</td></tr>
+        <tr><td class="num">1.50&times;</td><td class="num">50%</td><td class="num">33.3%</td></tr>
+        <tr><td class="num">1.67&times;</td><td class="num">66.7%</td><td class="num">40%</td></tr>
+        <tr><td class="num">2.00&times;</td><td class="num">100%</td><td class="num">50%</td></tr>
+        <tr><td class="num">2.50&times;</td><td class="num">150%</td><td class="num">60%</td></tr>
+        <tr><td class="num">3.00&times;</td><td class="num">200%</td><td class="num">66.7%</td></tr>
+      </tbody>
+    </table>
+
+    <h3>Price cliffs</h3>
+    <p>Where one tier ends and the next begins, the price can drop. With a 2&times; multiplier up to $50 and 1.8&times; above it, a $50.00 part sells for $100.00 but a $50.01 part sells for $90.02. Customers rarely notice, but it leaves money on the table and looks odd on an estimate. Tick <em>Smooth out price cliffs</em> and a part never sells for less than a cheaper one.</p>
+
+    <h3>Your real gross profit depends on the mix</h3>
+    <p>The matrix sets the margin on each part. Your overall parts gross profit depends on how many cheap and expensive parts you sell. If most of your parts revenue comes from big-ticket items, the upper tiers matter most for your bottom line.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>.</p>
+  </div>
+</footer>
+<div class="toast" id="toast" role="status"></div>
+</body>
+</html>

@@ -1,0 +1,125 @@
+// End-to-end check of the Markup Matrix page in headless Chromium.
+// Run with scripts/browser-test.sh, which serves the site and mounts Playwright.
+import { createRequire } from "node:module";
+import assert from "node:assert/strict";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require(process.env.PW_MODULE || "playwright");
+const BASE = process.env.BASE_URL || "http://127.0.0.1:8765";
+const SHOTS = process.env.SHOTS_DIR || "/tmp";
+
+const browser = await chromium.launch();
+const errors = [];
+let passed = 0;
+async function step(name, fn) {
+  await fn();
+  passed++;
+  console.log(`ok - ${name}`);
+}
+
+try {
+  const ctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const page = await ctx.newPage();
+  page.on("pageerror", (e) => errors.push(String(e)));
+  page.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  const url = `${BASE}/tools/markup-matrix/`;
+
+  await step("page loads with the example matrix", async () => {
+    await page.goto(url);
+    assert.equal(await page.locator("#tiers tbody tr").count(), 9);
+    assert.equal(await page.locator("#examples tbody tr").count(), 11);
+  });
+
+  await step("price checker prices a $42.50 part at 2x", async () => {
+    assert.equal(await page.locator("#check-price").textContent(), "$85.00");
+    assert.match(await page.locator("#check-meta").textContent(), /Tier 4/);
+  });
+
+  await step("price cliffs are reported", async () => {
+    assert.equal(await page.locator("#cliffs").isVisible(), true);
+    assert.equal(await page.locator("#cliffs li").count(), 8);
+    assert.match(await page.locator("#cliffs li").first().textContent(), /\$5\.00 sells for \$15\.00/);
+  });
+
+  await page.screenshot({ path: `${SHOTS}/matrix-desktop.png`, fullPage: true });
+
+  await step("smoothing raises a part just above a boundary", async () => {
+    await page.fill("#check-cost", "50.01");
+    assert.equal(await page.locator("#check-price").textContent(), "$90.02");
+    await page.check("#smooth");
+    assert.equal(await page.locator("#check-price").textContent(), "$100.00");
+    assert.match(await page.locator("#check-meta").textContent(), /price cliff/);
+  });
+
+  await step("switching to gross profit shows percentages", async () => {
+    await page.selectOption("#mode", "gp");
+    assert.equal(await page.locator('#tiers tbody tr[data-index="0"] input[data-field="value"]').inputValue(), "66.7");
+    assert.match(await page.locator("#value-h").textContent(), /Gross profit/);
+  });
+
+  await step("a tier below cost shows an error", async () => {
+    await page.selectOption("#mode", "multiplier");
+    await page.fill('#tiers tbody tr[data-index="0"] input[data-field="value"]', "0.9");
+    assert.match(await page.locator("#issues").textContent(), /below cost/);
+    assert.equal(await page.locator("#check-price").textContent(), "\u2014");
+    await page.fill('#tiers tbody tr[data-index="0"] input[data-field="value"]', "3");
+    assert.equal(await page.locator("#issues li").count(), 0);
+  });
+
+  await step("adding and removing tiers", async () => {
+    await page.click("#add-tier");
+    assert.equal(await page.locator("#tiers tbody tr").count(), 10);
+    await page.click('#tiers tbody tr[data-index="9"] [data-remove]');
+    assert.equal(await page.locator("#tiers tbody tr").count(), 9);
+    assert.match(await page.locator('#tiers tbody tr[data-index="8"] td.range').textContent(), /^\$[\d,]+\.\d\d and up$/);
+    assert.equal(await page.locator("th.col-multiplier").isVisible(), false);
+  });
+
+  await step("changes survive a reload", async () => {
+    await page.fill('#tiers tbody tr[data-index="1"] input[data-field="value"]', "2.4");
+    await page.reload();
+    assert.equal(await page.locator('#tiers tbody tr[data-index="1"] input[data-field="value"]').inputValue(), "2.4");
+    assert.equal(await page.isChecked("#smooth"), true);
+  });
+
+  await step("a shared link opens the same matrix", async () => {
+    const fresh = await browser.newContext();
+    const p2 = await fresh.newPage();
+    p2.on("pageerror", (e) => errors.push(String(e)));
+    await p2.goto(`${url}#m=10:2,50:1.5,:1.2&mode=markup&r=ninetynine&s=0`);
+    assert.equal(await p2.locator("#tiers tbody tr").count(), 3);
+    assert.equal(await p2.locator('#tiers tbody tr[data-index="0"] input[data-field="value"]').inputValue(), "100");
+    assert.equal(await p2.locator("#rounding").inputValue(), "ninetynine");
+    await p2.fill("#check-cost", "10");
+    assert.equal(await p2.locator("#check-price").textContent(), "$20.99");
+    await fresh.close();
+  });
+
+  await step("CSV download", async () => {
+    const [dl] = await Promise.all([page.waitForEvent("download"), page.click("#csv")]);
+    assert.equal(dl.suggestedFilename(), "parts-markup-matrix.csv");
+  });
+
+  await step("phone layout has no page-wide horizontal scroll", async () => {
+    const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+    const p3 = await phone.newPage();
+    await p3.goto(url);
+    const overflow = await p3.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 1, `page is ${overflow}px wider than the screen`);
+    await p3.screenshot({ path: `${SHOTS}/matrix-phone.png`, fullPage: true });
+    await phone.close();
+  });
+
+  await step("home page links to the tool", async () => {
+    await page.goto(`${BASE}/`);
+    await page.click("text=Parts Markup Matrix");
+    assert.match(page.url(), /tools\/markup-matrix\/$/);
+    await page.goto(`${BASE}/`);
+    await page.screenshot({ path: `${SHOTS}/home.png`, fullPage: true });
+  });
+
+  assert.deepEqual(errors, [], `browser errors: ${errors.join(" | ")}`);
+  console.log(`\n${passed} browser checks passed`);
+} finally {
+  await browser.close();
+}
