@@ -50,6 +50,10 @@ Pushing to main deploys it, so run the tests first. Any static host works too.
 Ideas, bug reports and fixes are welcome: open an issue or a pull request at
 https://github.com/RichardLovesBacon/freeshoptools.
 
+## Support
+
+The tools are free and always will be. If they help your shop, you can [chip in on Ko-fi](https://ko-fi.com/richardlovesbacon).
+
 ## License
 
 MIT. See LICENSE.
