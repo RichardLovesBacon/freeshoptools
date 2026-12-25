@@ -151,6 +151,7 @@ table[data-mode="gp"] .col-gp { display: none; }
 .unit-input .unit:last-child { border-left: 0; border-radius: 0 6px 6px 0; }
 .unit-input .unit:first-child + input { border-radius: 0 6px 6px 0; }
 .unit-input input:not(:last-child) { border-radius: 6px 0 0 6px; }
+[hidden] { display: none !important; }
 .hint { font-size: .85rem; color: var(--ink-soft); font-weight: 400; }
 .total-row { display: flex; justify-content: space-between; border-top: 1px solid var(--line-soft); margin-top: .9rem; padding-top: .7rem; font-weight: 700; }
 .big-label { font-weight: 700; color: var(--ink-soft); font-size: .95rem; margin: 0; }

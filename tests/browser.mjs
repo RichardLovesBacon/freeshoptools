@@ -233,6 +233,56 @@ try {
     await phone.close();
   });
 
+  // ---- Flat rate pay calculator ----
+  const pay = `${BASE}/tools/flat-rate-pay/`;
+  await step("flat rate: sample week", async () => {
+    await page.goto(pay);
+    assert.ok((await page.locator("#weekly").textContent()).startsWith("$1,347.33"));
+    assert.equal(await page.locator("#effective").textContent(), "$32.08/hr");
+    assert.equal(await page.locator("#efficiency").textContent(), "114%");
+    assert.equal(await page.locator("#diff").textContent(), "+$57.33");
+    assert.equal(await page.locator("#breakeven").textContent(), "46 (110%)");
+    assert.equal(await page.locator("#ot").textContent(), "$31.33");
+    assert.equal(await page.locator("#minwage-row").isVisible(), false);
+    assert.equal(await page.locator("#eff-table tbody tr").count(), 8);
+    assert.match(await page.locator("#eff-table tbody tr").first().textContent(), /\(guarantee\)/);
+  });
+  await page.screenshot({ path: `${SHOTS}/pay-desktop.png`, fullPage: true });
+
+  await step("flat rate: slow week uses the guarantee", async () => {
+    await page.fill("#flagHours", "30");
+    assert.match(await page.locator("#paid-label").textContent(), /guarantee/);
+    assert.equal(await page.locator("#paid-hours").textContent(), "40");
+    assert.equal(await page.locator("#diff-label").textContent(), "Flat rate earns less");
+  });
+
+  await step("flat rate: turning off overtime hides the premium", async () => {
+    await page.uncheck("#overtime");
+    assert.equal(await page.locator("#ot-row").isVisible(), false);
+  });
+
+  await step("flat rate: bad input shows an error, inputs survive a reload", async () => {
+    await page.fill("#flatRate", "0");
+    assert.match(await page.locator("#issues").textContent(), /flat rate/);
+    await page.fill("#flatRate", "28");
+    assert.equal(await page.locator("#issues li").count(), 0);
+    await page.reload();
+    assert.equal(await page.inputValue("#flagHours"), "30");
+    assert.equal(await page.isChecked("#overtime"), false);
+  });
+
+  await step("flat rate: phone layout fits", async () => {
+    const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+    const p6 = await phone.newPage();
+    p6.on("pageerror", (e) => errors.push(String(e)));
+    await p6.goto(pay);
+    const overflow = await p6.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 1, `page is ${overflow}px wider than the screen`);
+    assert.match(await p6.locator("#mobile-weekly").textContent(), /^\$1,347\.33$/);
+    await p6.screenshot({ path: `${SHOTS}/pay-phone.png`, fullPage: true });
+    await phone.close();
+  });
+
   assert.deepEqual(errors, [], `browser errors: ${errors.join(" | ")}`);
   console.log(`\n${passed} browser checks passed`);
 } finally {

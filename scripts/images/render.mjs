@@ -15,6 +15,10 @@ const IMAGES = [
     title: "Repair Invoice and Estimate Maker",
     sub: "Estimates, repair orders and invoices for shops and mobile mechanics. Print or save as PDF.",
   } },
+  { out: "assets/img/og-flat-rate-pay.png", params: {
+    title: "Flat Rate Pay Calculator",
+    sub: "What a flat rate tech really earns per hour, and how it compares with hourly pay.",
+  } },
   { out: "assets/img/og-markup-matrix.png", params: {
     title: "Parts Markup Matrix",
     sub: "Build your parts pricing tiers and catch price cliffs. Free for repair shops.",

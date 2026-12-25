@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Flat Rate Pay Calculator for Auto Technicians | Free Shop Tools</title>
+<meta name="description" content="Work out a flat rate tech's weekly pay, real hourly rate and efficiency, with overtime, guarantees and comebacks. Compare flat rate with hourly pay.">
+<link rel="canonical" href="https://freeshoptools.com/tools/flat-rate-pay/">
+<meta property="og:title" content="Flat Rate Pay Calculator | Free Shop Tools">
+<meta property="og:description" content="What a flat rate technician really earns per hour, and how it compares with an hourly wage. Free, no signup.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1c1917">
+<meta property="og:site_name" content="Free Shop Tools">
+<meta property="og:url" content="https://freeshoptools.com/tools/flat-rate-pay/">
+<meta property="og:image" content="https://freeshoptools.com/assets/img/og-flat-rate-pay.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Flat Rate Pay Calculator",
+  "url": "https://freeshoptools.com/tools/flat-rate-pay/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "description": "Free calculator for flat rate automotive technicians and shop owners: weekly pay, effective hourly rate and efficiency, with overtime, guaranteed hours and comebacks, compared with hourly pay.",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
+}
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body class="has-mobile-rate">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><img class="brand-mark" src="../../assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Main"><a href="../../">All tools</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <p class="tag">Free tool</p>
+  <h1>Flat Rate Pay Calculator</h1>
+  <p class="lead">See what a flat rate technician really earns per hour at work, with overtime, guaranteed hours and comebacks counted, and how it compares with an hourly wage. For techs weighing an offer and owners setting a pay plan. Free, no signup. Your numbers stay on this device.</p>
+
+  <div class="calc-grid">
+    <form id="calc" novalidate>
+      <section class="card" aria-labelledby="plan-h">
+        <h2 id="plan-h">Pay plan</h2>
+        <div class="fields">
+          <label class="field"><span>Flat rate <span class="hint">per flag hour</span></span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="flatRate" min="0" step="0.5" inputmode="decimal"><span class="unit">/hr</span></div></label>
+          <label class="field"><span>Guaranteed hours <span class="hint">0 if none</span></span>
+            <div class="unit-input"><input type="number" id="guaranteeHours" min="0" step="1" inputmode="decimal"><span class="unit">/week</span></div></label>
+          <label class="field"><span>Higher rate starts after <span class="hint">optional</span></span>
+            <div class="unit-input"><input type="number" id="stepHours" min="0" step="1" inputmode="decimal"><span class="unit">hrs</span></div></label>
+          <label class="field"><span>Higher rate <span class="hint">per flag hour</span></span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="stepRate" min="0" step="0.5" inputmode="decimal"><span class="unit">/hr</span></div></label>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="week-h">
+        <h2 id="week-h">A typical week</h2>
+        <div class="fields">
+          <label class="field"><span>Hours flagged</span>
+            <div class="unit-input"><input type="number" id="flagHours" min="0" step="0.5" inputmode="decimal"><span class="unit">/week</span></div></label>
+          <label class="field"><span>Hours at work <span class="hint">clocked in</span></span>
+            <div class="unit-input"><input type="number" id="clockHours" min="1" step="0.5" inputmode="decimal"><span class="unit">/week</span></div></label>
+          <label class="field"><span>Hours charged back <span class="hint">for comebacks</span></span>
+            <div class="unit-input"><input type="number" id="chargebackHours" min="0" step="0.5" inputmode="decimal"><span class="unit">/week</span></div></label>
+          <label class="field"><span>Weeks worked per year</span>
+            <div class="unit-input"><input type="number" id="weeksPerYear" min="1" max="52" step="1" inputmode="numeric"><span class="unit">weeks</span></div></label>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="rules-h">
+        <h2 id="rules-h">Rules and comparisons</h2>
+        <div class="fields">
+          <label class="field"><span>Minimum wage <span class="hint">federal is $7.25</span></span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="minWage" min="0" step="0.25" inputmode="decimal"><span class="unit">/hr</span></div></label>
+          <label class="field"><span>Hourly wage to compare <span class="hint">optional</span></span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="hourlyOffer" min="0" step="0.5" inputmode="decimal"><span class="unit">/hr</span></div></label>
+          <label class="field"><span>Shop labor rate <span class="hint">optional, for owners</span></span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="shopRate" min="0" step="1" inputmode="decimal"><span class="unit">/hr</span></div></label>
+        </div>
+        <label class="check"><input type="checkbox" id="overtime"> Pay overtime over 40 hours</label>
+        <p class="note">Mechanics at dealerships that sell vehicles are usually exempt from federal overtime. Those at independent shops usually aren't. See <a href="#overtime-h">overtime on flat rate</a> below.</p>
+      </section>
+      <ul class="issues" id="issues" aria-live="polite"></ul>
+      <div class="actions no-print" style="margin-top:1rem">
+        <button class="btn" id="print" type="button">Print</button>
+        <button class="btn btn-quiet" id="reset" type="button">Reset to sample numbers</button>
+      </div>
+      <p class="note no-print">The starting numbers are a sample. Replace them with yours. Changes save automatically in this browser.</p>
+    </form>
+
+    <aside class="card calc-results" id="results" aria-labelledby="results-h" aria-live="polite">
+      <h2 id="results-h" class="sr-only">Results</h2>
+      <p class="big-label">Weekly pay</p>
+      <p class="big-number" id="weekly">$0<small> before taxes</small></p>
+      <div class="stat-row"><span>Real hourly rate</span><b id="effective">$0</b></div>
+      <div class="stat-row"><span>Efficiency <span class="hint">flagged &divide; at work</span></span><b id="efficiency">0%</b></div>
+      <div class="stat-row"><span>Yearly pay</span><b id="yearly">$0</b></div>
+
+      <h3>How the week adds up</h3>
+      <div class="stat-row"><span id="paid-label">Flag hours paid</span><b id="paid-hours">0</b></div>
+      <div class="stat-row"><span>Flat rate pay</span><b id="flat-pay">$0</b></div>
+      <div class="stat-row" id="minwage-row"><span>Minimum wage top-up</span><b id="minwage" class="bad">$0</b></div>
+      <div class="stat-row" id="ot-row"><span id="ot-label">Overtime premium</span><b id="ot">$0</b></div>
+
+      <div id="compare-block">
+        <h3 id="compare-h">Compared with hourly</h3>
+        <div class="stat-row"><span id="hourly-label">Hourly pay</span><b id="hourly-total">$0</b></div>
+        <div class="stat-row"><span id="diff-label">Flat rate earns more</span><b id="diff">$0</b></div>
+        <div class="stat-row"><span>Per year</span><b id="diff-year">$0</b></div>
+        <div class="stat-row"><span>Flag hours to match hourly</span><b id="breakeven">0</b></div>
+      </div>
+
+      <div id="shop-block">
+        <h3>For the shop</h3>
+        <div class="stat-row"><span>Labor sold</span><b id="shop-sales">$0</b></div>
+        <div class="stat-row"><span>Pay per flag hour</span><b id="shop-cost">$0</b></div>
+        <div class="stat-row"><span>Labor gross profit <span class="hint">before payroll taxes</span></span><b id="shop-gp">0%</b></div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="card" aria-labelledby="eff-h" style="margin-top:1.5rem">
+    <h2 id="eff-h">Pay at different efficiencies</h2>
+    <p class="note" id="eff-note">Same pay plan and hours at work, flagging more or less.</p>
+    <div class="table-scroll">
+      <table id="eff-table">
+        <thead><tr><th scope="col">Efficiency</th><th scope="col">Flag hours</th><th scope="col">Weekly pay</th><th scope="col">Real hourly rate</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="explain prose" aria-labelledby="how-h">
+    <h2 id="how-h">How flat rate pay works</h2>
+    <p>A flat rate technician is paid for the hours a job is worth, not the hours it takes. Each job has a book time from a labor guide. A brake job that books at 1.8 hours pays 1.8 hours, whether it takes one hour or three. Those paid hours are called flag hours.</p>
+
+    <h3>Efficiency is what matters</h3>
+    <p>Efficiency is flag hours divided by hours at work. A tech who flags 48 hours in a 42 hour week is 114% efficient and earns more per hour than the flat rate. A tech who flags 30 hours in 42 is 71% efficient and earns less. Experience, good tools, a steady flow of work and a service writer who sells the work all push efficiency up. Waiting for parts, unclear jobs and slow weeks pull it down.</p>
+
+    <h3>Guarantees and comebacks</h3>
+    <p>Many shops guarantee a minimum number of paid hours, such as 40 a week, so a slow week doesn't wipe out a paycheck. When a job comes back for a repair that wasn't done right, many shops take back the hours paid for it, or pay nothing for the rework. Both are in the calculator. Ask how a shop handles them before you accept an offer.</p>
+
+    <h3 id="overtime-h">Overtime on flat rate</h3>
+    <p>Under federal law, flat rate is treated like piece rate pay. If you work more than 40 hours, your regular rate for that week is your total pay divided by all hours worked, and you're owed an extra half of that rate for each hour over 40. Your pay for the week also has to average at least minimum wage across all hours worked. This calculator uses those federal rules.</p>
+    <p>Mechanics, parts staff and salespeople at dealerships that sell vehicles are exempt from federal overtime. Independent repair shops don't get that exemption. Some states have stricter rules. California, for example, requires flat rate techs to be paid separately for rest breaks and time spent not working on jobs. Check your state's labor department if you're not sure. This page isn't legal advice.</p>
+
+    <h3>Flat rate or hourly?</h3>
+    <p>The calculator shows how many flag hours a week match an hourly wage. If you regularly flag more than that, flat rate pays better. If work is uneven or you're still learning, hourly is steadier. For shop owners, flat rate ties pay to labor sold, which protects labor margin in slow weeks, but it can push techs to rush or avoid hard diagnosis. A guarantee and a fair comeback policy help.</p>
+
+    <h3>For owners: labor gross profit</h3>
+    <p>Enter your labor rate and the calculator shows labor sold and what's left after tech pay. Payroll taxes, workers' comp and benefits come out of that too. To check your rate covers everything, use the <a href="../labor-rate/">labor rate calculator</a>.</p>
+  </section>
+</main>
+
+<div class="mobile-rate no-print" aria-hidden="true"><span>Weekly pay: <span id="mobile-weekly">$0</span></span><a href="#results">Details</a></div>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>.</p>
+  </div>
+</footer>
+</body>
+</html>
