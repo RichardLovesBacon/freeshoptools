@@ -3,7 +3,7 @@
 // otherwise. Every successful fetch refreshes the cache, so updates arrive on the next visit.
 // tests/site.test.mjs checks that every page and script is listed in PRECACHE.
 
-const CACHE = "fst-v6";
+const CACHE = "fst-v7";
 const NETWORK_TIMEOUT_MS = 3000;
 
 const PRECACHE = [
@@ -13,6 +13,7 @@ const PRECACHE = [
   "/assets/site.js",
   "/assets/backup.js",
   "/assets/db.js",
+  "/assets/home.js",
   "/assets/img/icon.svg",
   "/assets/img/favicon-32.png",
   "/assets/img/apple-touch-icon.png",

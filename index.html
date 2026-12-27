@@ -40,22 +40,61 @@
 }
 </script>
 <link rel="stylesheet" href="assets/site.css">
+<script type="module" src="/assets/home.js"></script>
 </head>
 <body>
 <header class="site-header">
   <div class="wrap">
-    <a class="brand" href="./"><img class="brand-mark" src="assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
-    <nav aria-label="Main"><a href="help/">Help</a></nav>
+    <a class="brand" href="/"><img class="brand-mark" src="/assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Help"><a href="/help/">Help</a></nav>
   </div>
+  <nav class="quick-nav" aria-label="Everyday tools">
+    <div class="wrap">
+      <a href="/tools/repair-invoice/"><span class="qn-long">Invoices &amp; estimates</span><span class="qn-short">Invoices</span></a>
+      <a href="/tools/inspection/">Inspections</a>
+      <a href="/tools/core-tracker/">Cores</a>
+      <a href="/" aria-current="page">All tools</a>
+    </div>
+  </nav>
 </header>
 <main class="wrap">
   <h1>Free tools for independent repair shops</h1>
-  <p class="lead">Simple, practical tools for running an independent repair shop. They're free, with no signup and no ads, and your numbers never leave your device. The code is open source.</p>
+  <p class="lead">Simple, practical tools for running an independent repair shop. They're free, with no signup and no ads, and your work never leaves your device. The code is open source.</p>
 
-  <p class="help-link"><a href="help/">New here? Start with the how-to guides</a></p>
+  <h2 id="daily-h">Everyday tools</h2>
+  <div class="daily-tools">
+    <a class="card daily-card" href="tools/repair-invoice/">
+      <svg class="daily-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2.5h8.5L19 7v14.5H6z"/><path d="M14.5 2.5V7H19"/><path d="M9 11.5h7M9 15h7M9 18.5h4"/></svg>
+      <span class="daily-text">
+        <span class="daily-title">Invoices and estimates</span>
+        <span class="daily-desc">Write estimates, repair orders and invoices, fill in the vehicle from its VIN, and find any past job.</span>
+        <span class="daily-status" data-status="jobs"></span>
+      </span>
+      <span class="daily-go" aria-hidden="true">Open &rsaquo;</span>
+    </a>
+    <a class="card daily-card" href="tools/inspection/">
+      <svg class="daily-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17.5" rx="2"/><path d="M9 4V2.5h6V4"/><path d="M8.5 12.5l2.5 2.5 4.5-5"/></svg>
+      <span class="daily-text">
+        <span class="daily-title">Multi-point inspection</span>
+        <span class="daily-desc">Mark each item Good, Soon or Now, record tread and brakes, print it for the customer and make an estimate.</span>
+        <span class="daily-status" data-status="inspections"></span>
+      </span>
+      <span class="daily-go" aria-hidden="true">Open &rsaquo;</span>
+    </a>
+    <a class="card daily-card" href="tools/core-tracker/">
+      <svg class="daily-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12a7.5 7.5 0 0 1-13.2 4.9"/><path d="M4.5 12a7.5 7.5 0 0 1 13.2-4.9"/><path d="M18.2 3v4.3h-4.3"/><path d="M5.8 21v-4.3h4.3"/></svg>
+      <span class="daily-text">
+        <span class="daily-title">Core charges</span>
+        <span class="daily-desc">Log core deposits, send cores back with a return list, and catch the credits that never came.</span>
+        <span class="daily-status" data-status="cores"></span>
+      </span>
+      <span class="daily-go" aria-hidden="true">Open &rsaquo;</span>
+    </a>
+  </div>
 
-  <h2>Tools</h2>
-  <div class="tool-grid">
+  <h2 id="calc-h">Pricing and pay</h2>
+  <p class="note section-note">Set these up once, then come back when prices or pay change.</p>
+  <div class="tool-grid tool-grid-2">
     <a class="card tool-card" href="tools/markup-matrix/">
       <h3>Parts Markup Matrix</h3>
       <p>Build your parts pricing tiers, compare multiplier, markup and gross profit, and catch price cliffs.</p>
@@ -68,28 +107,13 @@
       <h3>Shop Labor Rate Calculator</h3>
       <p>Find the hourly rate you need to pay your techs, cover overhead and hit your profit goal, plus your break-even rate.</p>
     </a>
-    <a class="card tool-card" href="tools/repair-invoice/">
-      <h3>Repair Invoice and Estimate Maker</h3>
-      <p>Write estimates, repair orders and invoices with totals added up, fill in the vehicle from its VIN, check recalls and keep a searchable job history.</p>
-    </a>
-    <a class="card tool-card" href="tools/inspection/">
-      <h3>Multi-Point Inspection Form</h3>
-      <p>Mark every item good, soon or now, record tread and brake pads, print it for the customer and turn it into an estimate.</p>
-    </a>
-    <a class="card tool-card" href="tools/core-tracker/">
-      <h3>Core Charge Tracker</h3>
-      <p>Log core deposits, see what's ready to go back, print a return list for the driver and catch credits that never came.</p>
-    </a>
     <a class="card tool-card" href="tools/flat-rate-pay/">
       <h3>Flat Rate Pay Calculator</h3>
       <p>See what a flat rate tech really earns per hour, with overtime, guarantees and comebacks, and compare it with hourly pay.</p>
     </a>
-    <div class="card tool-card soon">
-      <p class="tag">Coming later</p>
-      <h3>More tools</h3>
-      <p>Tell us what would help your shop by <a href="https://github.com/RichardLovesBacon/freeshoptools/issues">opening an issue on GitHub</a>.</p>
-    </div>
   </div>
+
+  <p class="help-link home-help"><a href="help/">New here? Start with the how-to guides</a>. Something missing that would help your shop? <a href="https://github.com/RichardLovesBacon/freeshoptools/issues">Tell us on GitHub</a>.</p>
 </main>
 <footer class="site-footer">
   <div class="wrap">

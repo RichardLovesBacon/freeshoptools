@@ -111,8 +111,14 @@ try {
     await phone.close();
   });
 
-  await step("home page links to the tool", async () => {
+  await step("home page puts the everyday tools first, then links to every tool", async () => {
     await page.goto(`${BASE}/`);
+    const order = await page.locator("main a.card").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    assert.deepEqual(order.slice(0, 3), ["tools/repair-invoice/", "tools/inspection/", "tools/core-tracker/"]);
+    assert.equal(order.length, 7);
+    const [first, calc] = await Promise.all([page.locator(".daily-card").first().boundingBox(), page.locator(".tool-card").first().boundingBox()]);
+    assert.ok(first.width > calc.width * 1.8, "everyday tools run the full width");
+    assert.equal(await page.locator(".daily-status:not(:empty)").count(), 0, "nothing saved yet, so no status lines");
     await page.click("text=Parts Markup Matrix");
     assert.match(page.url(), /tools\/markup-matrix\/$/);
     await page.goto(`${BASE}/`);
@@ -670,6 +676,27 @@ try {
     await jp.screenshot({ path: `${SHOTS}/inspection-phone.png`, fullPage: true });
     await jp.setViewportSize({ width: 1280, height: 900 });
   });
+  await step("everyday tools bar: marks the page and moves between tools", async () => {
+    await jp.goto(`${BASE}/tools/inspection/`);
+    assert.equal(await jp.getAttribute('.quick-nav a[href="/tools/inspection/"]', "aria-current"), "page");
+    await jp.click('.quick-nav a[href="/tools/core-tracker/"]');
+    assert.match(jp.url(), /\/tools\/core-tracker\/$/);
+    await jp.click('.quick-nav a[href="/tools/repair-invoice/"]');
+    assert.match(jp.url(), /\/tools\/repair-invoice\/$/);
+    await jp.setViewportSize({ width: 390, height: 844 });
+    const bar = await jp.evaluate(() => { const w = document.querySelector(".quick-nav .wrap"); return w.scrollWidth - w.clientWidth; });
+    assert.ok(bar <= 1, `the tools bar needs ${bar}px of scrolling on a phone`);
+    assert.equal(await jp.locator(".qn-short").isVisible(), true);
+    await jp.setViewportSize({ width: 1280, height: 900 });
+  });
+
+  await step("home page shows saved jobs and inspections", async () => {
+    await jp.goto(`${BASE}/`);
+    await jp.waitForFunction(() => document.querySelector('[data-status="inspections"]').textContent.length > 0);
+    assert.match(await jp.locator('[data-status="jobs"]').textContent(), /^4 saved jobs · Last: Estimate 1003 for Dana Price$/);
+    assert.match(await jp.locator('[data-status="inspections"]').textContent(), /^2 saved inspections · Last: Dana Price$/);
+    assert.equal(await jp.locator('[data-status="cores"]').textContent(), "");
+  });
   await jctx.close();
 
   // ---- Core charge tracker ----
@@ -807,6 +834,12 @@ try {
     const overflow = await cp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
     assert.ok(overflow <= 1, `${overflow}px wider than the screen`);
     await cp.screenshot({ path: `${SHOTS}/cores-phone.png`, fullPage: true });
+  });
+  await step("home page shows the money waiting on cores", async () => {
+    await cp.setViewportSize({ width: 1280, height: 900 });
+    await cp.goto(`${BASE}/`);
+    await cp.waitForFunction(() => document.querySelector('[data-status="cores"]').textContent.length > 0);
+    assert.equal(await cp.locator('[data-status="cores"]').textContent(), "$75.00 waiting on 1 core");
   });
   await cctx.close();
 

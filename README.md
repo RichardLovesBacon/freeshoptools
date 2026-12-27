@@ -56,6 +56,15 @@ Icons and social preview images are generated from `assets/img/icon.svg` and
 ./scripts/make-images.sh
 ```
 
+## Layout
+
+The tools a shop uses all day (the invoice maker, the inspection form and the core tracker)
+come first on the home page, full width, each with a status line from `assets/home.js`.
+They are also in the bar under every page's header, so staff can switch between them in one
+tap, and they are the installed app's shortcuts in `manifest.webmanifest`. The calculators
+that get set up once sit in a grid below. Every page has the same header; copy it from an
+existing page and mark the current tool with `aria-current="page"`.
+
 ## Adding a tool
 
 Put it in `tools/<name>/index.html`, add its URL to `sitemap.xml`, and give it a title,

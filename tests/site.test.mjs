@@ -16,6 +16,7 @@ for (const dir of ["tools", "help"]) {
     }
   }
 }
+const EVERYDAY = ["/tools/repair-invoice/", "/tools/inspection/", "/tools/core-tracker/", "/"];
 const urlFor = (file) => `${SITE}/${file.replace(/index\.html$/, "")}`;
 const fileFor = (url) => `${url.slice(SITE.length + 1)}index.html`;
 const SITEMAP_URLS = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
@@ -48,6 +49,12 @@ for (const file of PAGES) {
     assert.ok(html.includes('rel="icon"'), "icon");
     assert.ok(html.includes('<link rel="manifest" href="/manifest.webmanifest">'), "manifest link");
     assert.ok(html.includes('<script type="module" src="/assets/site.js"></script>'), "shared site script");
+    // The everyday-tools bar, so staff can jump between the tools they use all day.
+    const bar = html.match(/<nav class="quick-nav" aria-label="Everyday tools">([\s\S]*?)<\/nav>/)?.[1] ?? "";
+    for (const href of EVERYDAY) assert.ok(bar.includes(`href="${href}"`), `everyday-tools bar missing ${href}`);
+    const own = "/" + file.replace(/index\.html$/, "");
+    const current = [...bar.matchAll(/<a href="([^"]+)" aria-current="page">/g)].map((m) => m[1]);
+    assert.deepEqual(current, EVERYDAY.includes(own) ? [own] : [], "the bar marks the page you're on, and only that one");
   });
 }
 
@@ -93,6 +100,13 @@ test("web app manifest is valid", () => {
   assert.ok(icons.some((i) => i.sizes === "512x512"), "missing 512x512 icon");
   for (const icon of icons) {
     assert.ok(fs.existsSync(path.join(ROOT, icon.src.slice(1))), `missing icon ${icon.src}`);
+  }
+  // Long-press shortcuts on the installed app go straight to the everyday tools.
+  const precache = [...read("sw.js").match(/const PRECACHE = \[([\s\S]*?)\];/)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+  assert.deepEqual((manifest.shortcuts || []).map((s) => s.url), EVERYDAY.slice(0, 3));
+  for (const s of manifest.shortcuts) {
+    assert.ok(s.name && s.short_name && s.short_name.length <= 12, `shortcut ${s.url} needs a name and a short name`);
+    assert.ok(precache.includes(s.url), `shortcut ${s.url} isn't cached for offline use`);
   }
 });
 

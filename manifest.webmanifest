@@ -1,15 +1,62 @@
 {
   "name": "Free Shop Tools",
   "short_name": "Shop Tools",
-  "description": "Free tools for independent repair shops: parts markup, labor rate, invoices, flat rate pay and more.",
+  "description": "Free tools for independent repair shops: estimates and invoices, multi-point inspections, core charges, parts markup, labor rate and more.",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "background_color": "#fafaf9",
   "theme_color": "#1c1917",
   "icons": [
-    { "src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png" },
-    { "src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png" },
-    { "src": "/assets/img/icon.svg", "sizes": "any", "type": "image/svg+xml" }
+    {
+      "src": "/assets/img/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/img/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/assets/img/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Invoices and estimates",
+      "short_name": "Invoices",
+      "url": "/tools/repair-invoice/",
+      "icons": [
+        {
+          "src": "/assets/img/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Multi-point inspection",
+      "short_name": "Inspection",
+      "url": "/tools/inspection/",
+      "icons": [
+        {
+          "src": "/assets/img/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
+      "name": "Core charges",
+      "short_name": "Cores",
+      "url": "/tools/core-tracker/",
+      "icons": [
+        {
+          "src": "/assets/img/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    }
   ]
 }
