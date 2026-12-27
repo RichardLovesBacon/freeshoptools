@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  APP, FORMAT, LAST_BACKUP_KEY, dataKeys, buildBackup, backupFileName, parseBackup, applyBackup, sinceText,
+  APP, FORMAT, LAST_BACKUP_KEY, dataKeys, buildBackup, backupFileName, parseBackup, applyBackup, sinceText, contentsText,
 } from "../assets/backup.js";
 
 // A small stand-in for localStorage.
@@ -68,4 +68,17 @@ test("time since the last backup", () => {
   assert.strictEqual(sinceText(new Date(2026, 11, 27, 8).toISOString(), now), "today");
   assert.strictEqual(sinceText(new Date(2026, 11, 26, 23).toISOString(), now), "yesterday");
   assert.strictEqual(sinceText(new Date(2026, 11, 20, 12).toISOString(), now), "7 days ago");
+});
+
+test("saved jobs travel in the backup", () => {
+  const jobs = [{ id: "j1", number: "1001" }];
+  const b = buildBackup(fakeStorage(SAVED), new Date(), { jobs });
+  const { backup, error } = parseBackup(JSON.stringify(b));
+  assert.strictEqual(error, undefined);
+  assert.deepStrictEqual(backup.stores.jobs, jobs);
+  assert.strictEqual(contentsText(backup), "2 items and 1 saved job");
+  // Older backups without stores still restore.
+  assert.deepStrictEqual(parseBackup(JSON.stringify({ app: APP, format: 1, data: {} })).backup.stores, {});
+  assert.match(parseBackup(JSON.stringify({ ...b, stores: { jobs: [{ number: "no id" }] } })).error, /damaged/);
+  assert.match(parseBackup(JSON.stringify({ ...b, stores: { secrets: [] } })).error, /damaged/);
 });

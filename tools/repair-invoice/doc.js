@@ -74,7 +74,7 @@ export const SAMPLE = {
   date: "",
   shop: { name: "Your Shop Name", address: "123 Main St, Springfield", phone: "(555) 010-0000", email: "", license: "" },
   customer: { name: "Sample Customer", phone: "(555) 010-0199", email: "" },
-  vehicle: { year: "2016", make: "Honda", model: "Accord", vin: "", plate: "", mileageIn: "88,412", mileageOut: "" },
+  vehicle: { year: "2016", make: "Honda", model: "Accord", engine: "", vin: "", plate: "", mileageIn: "88,412", mileageOut: "" },
   concern: "Grinding noise when braking, front.",
   lines: [
     { type: "labor", desc: "Replace front brake pads and rotors", partNo: "", qty: "1.8", price: "135" },

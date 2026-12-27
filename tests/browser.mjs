@@ -375,6 +375,123 @@ try {
   });
   await bctx.close();
 
+  // ---- Invoice maker: saved jobs and VIN lookup ----
+  const jctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const jp = await jctx.newPage();
+  jp.on("pageerror", (e) => errors.push(String(e)));
+  jp.on("dialog", (d) => d.accept());
+  const rows = (n) => jp.waitForFunction((n) => document.querySelectorAll("#jobs-table tbody tr").length === n, n);
+  const cors = { "access-control-allow-origin": "*" };
+  let recallUrl = "";
+  let nhtsaDown = false;
+  await jctx.route("https://vpic.nhtsa.dot.gov/**", (r) => nhtsaDown ? r.abort() : r.fulfill({ headers: cors, json: { Results: [{
+    ErrorCode: "0", ErrorText: "0 - VIN decoded clean.", ModelYear: "2018", Make: "TOYOTA", Model: "Camry", Trim: "SE",
+    DisplacementL: "2.5", EngineCylinders: "4", EngineConfiguration: "In-Line", FuelTypePrimary: "Gasoline" }] } }));
+  await jctx.route("https://api.nhtsa.gov/**", (r) => { recallUrl = r.request().url(); return r.fulfill({ headers: cors, json: { Count: 2, results: [
+    { NHTSACampaignNumber: "18V000001", ReportReceivedDate: "05/03/2018", Component: "ELECTRICAL SYSTEM", Summary: "Wiring may chafe.", Consequence: "Fire risk.", Remedy: "Dealers will fix it.", parkIt: "False", parkOutSide: "True" },
+    { NHTSACampaignNumber: "20V000002", ReportReceivedDate: "10/06/2020", Component: "FUEL SYSTEM", Summary: "Pump may fail.", parkIt: "True", parkOutSide: "False" },
+  ] } }); });
+
+  await step("jobs: the sample isn't saved, a real job is", async () => {
+    await jp.goto(inv);
+    await jp.click("#jobs summary");
+    assert.match(await jp.locator("#jobs-note").textContent(), /No saved jobs yet/);
+    await jp.fill("#customer\\.name", "Pat Lee");
+    await rows(1);
+    const row = await jp.locator("#jobs-table tbody tr").first().textContent();
+    assert.match(row, /Estimate 1001/);
+    assert.match(row, /Pat Lee/);
+    assert.match(row, /\$533\.12/);
+  });
+
+  await step("jobs: making the invoice keeps the estimate", async () => {
+    await jp.click("#to-invoice");
+    assert.equal(await jp.locator("#doc-title").textContent(), "Invoice");
+    assert.equal(await jp.locator("#to-invoice").isVisible(), false);
+    assert.match(await jp.locator("#status").textContent(), /kept in Saved jobs/);
+    await rows(2);
+  });
+
+  await step("jobs: a new one gets the next number and isn't saved until used", async () => {
+    await jp.click("#new-doc");
+    assert.equal(await jp.inputValue("#number"), "1002");
+    assert.equal(await jp.inputValue("#customer\\.name"), "");
+    await jp.waitForTimeout(900);
+    assert.equal(await jp.locator("#jobs-table tbody tr").count(), 2);
+  });
+
+  await step("jobs: search and open an old one", async () => {
+    await jp.fill("#jobs-search", "pat");
+    assert.equal(await jp.locator("#jobs-table tbody tr").count(), 2);
+    await jp.fill("#jobs-search", "invoice");
+    assert.equal(await jp.locator("#jobs-table tbody tr").count(), 1);
+    await jp.fill("#jobs-search", "nobody");
+    assert.match(await jp.locator("#jobs-note").textContent(), /No saved jobs match/);
+    await jp.fill("#jobs-search", "");
+    await jp.locator("#jobs-table tbody tr", { hasText: "Estimate 1001" }).locator('[data-job="open"]').click();
+    assert.equal(await jp.locator("#doc-title").textContent(), "Estimate");
+    assert.equal(await jp.inputValue("#customer\\.name"), "Pat Lee");
+  });
+
+  await step("jobs: kept after a reload, and a returning customer starts a new job", async () => {
+    await jp.reload();
+    await jp.click("#jobs summary");
+    await rows(2);
+    await jp.locator("#jobs-table tbody tr", { hasText: "Invoice 1001" }).locator('[data-job="again"]').click();
+    assert.equal(await jp.inputValue("#customer\\.name"), "Pat Lee");
+    assert.equal(await jp.inputValue("#vehicle\\.make"), "Honda");
+    assert.equal(await jp.inputValue("#number"), "1002");
+    assert.equal(await jp.inputValue("#concern"), "");
+  });
+
+  await step("VIN lookup fills the vehicle and lists recalls", async () => {
+    await jp.fill("#vehicle\\.vin", "1hgcr2f31ga123456");
+    await jp.click("#vin-lookup");
+    await jp.waitForFunction(() => document.querySelectorAll("#recalls .recall").length === 2);
+    assert.equal(await jp.inputValue("#vehicle\\.vin"), "1HGCR2F31GA123456");
+    assert.equal(await jp.inputValue("#vehicle\\.year"), "2018");
+    assert.equal(await jp.inputValue("#vehicle\\.make"), "Toyota");
+    assert.equal(await jp.inputValue("#vehicle\\.model"), "Camry SE");
+    assert.equal(await jp.inputValue("#vehicle\\.engine"), "2.5L 4-cyl");
+    assert.match(await jp.locator("#vin-msg").textContent(), /NHTSA lists 2 recalls for the 2018 Toyota Camry\./);
+    assert.match(recallUrl, /make=Toyota&model=Camry&modelYear=2018/);
+    assert.match(await jp.locator("#recalls .recall summary").first().textContent(), /^Don't drive: fuel system/);
+    await rows(3);
+  });
+  await jp.screenshot({ path: `${SHOTS}/invoice-jobs.png`, fullPage: true });
+
+  await step("VIN lookup explains bad VINs and lost connections", async () => {
+    await jp.fill("#vehicle\\.vin", "ABC");
+    await jp.click("#vin-lookup");
+    assert.match(await jp.locator("#vin-msg").textContent(), /This one has 3/);
+    nhtsaDown = true;
+    await jp.fill("#vehicle\\.vin", "1HGCR2F31GA123456");
+    await jp.click("#vin-lookup");
+    await jp.waitForFunction(() => /Couldn't reach/.test(document.querySelector("#vin-msg").textContent));
+    nhtsaDown = false;
+  });
+
+  await step("jobs: printing hides the job list and lookup buttons", async () => {
+    await jp.emulateMedia({ media: "print" });
+    assert.equal(await jp.locator("#jobs").isVisible(), false);
+    assert.equal(await jp.locator("#vin-lookup").isVisible(), false);
+    assert.equal(await jp.locator("#vin-panel").isVisible(), false);
+    await jp.emulateMedia({ media: "screen" });
+  });
+
+  await step("jobs: backup includes saved jobs and restores a deleted one", async () => {
+    const [dl] = await Promise.all([jp.waitForEvent("download"), jp.click('[data-backup="download"]')]);
+    const b = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
+    assert.equal(b.stores.jobs.length, 3);
+    assert.match(await jp.locator(".backup-msg").textContent(), /3 saved jobs/);
+    await jp.locator("#jobs-table tbody tr", { hasText: "Invoice 1001" }).locator('[data-job="delete"]').click();
+    await rows(2);
+    await Promise.all([jp.waitForEvent("load"), jp.setInputFiles('.backup-bar input[type="file"]', await dl.path())]);
+    await jp.click("#jobs summary");
+    await rows(3);
+  });
+  await jctx.close();
+
   // ---- Offline ----
   await step("offline: tools still open without a connection", async () => {
     const octx = await browser.newContext();

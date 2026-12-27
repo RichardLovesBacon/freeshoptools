@@ -1,9 +1,11 @@
 // Free Shop Tools: backup and restore of everything the tools save in this browser.
 // No DOM code, so it can be unit tested. A backup is a JSON file holding the raw saved
-// strings of every "fst." key, apart from "fst.meta." keys that describe the backup itself.
+// strings of every "fst." localStorage key, apart from "fst.meta." keys that describe the
+// backup itself, and (from format 2) the records in each IndexedDB store from assets/db.js.
+import { STORES } from "./db.js";
 
 export const APP = "Free Shop Tools";
-export const FORMAT = 1;
+export const FORMAT = 2;
 export const PREFIX = "fst.";
 export const META_PREFIX = "fst.meta.";
 export const LAST_BACKUP_KEY = "fst.meta.lastBackup";
@@ -20,10 +22,11 @@ export function dataKeys(storage) {
   return keys.sort();
 }
 
-export function buildBackup(storage, now = new Date()) {
+// stores: { jobs: [...] }, read from IndexedDB by the page.
+export function buildBackup(storage, now = new Date(), stores = {}) {
   const data = {};
   for (const k of dataKeys(storage)) data[k] = storage.getItem(k);
-  return { app: APP, format: FORMAT, exported: now.toISOString(), data };
+  return { app: APP, format: FORMAT, exported: now.toISOString(), data, stores };
 }
 
 export function backupFileName(now = new Date()) {
@@ -48,15 +51,32 @@ export function parseBackup(text) {
   for (const [k, v] of Object.entries(b.data)) {
     if (!isDataKey(k) || typeof v !== "string") return { error: "That backup file is damaged." };
   }
-  return { backup: b };
+  const stores = b.stores ?? {};
+  if (typeof stores !== "object" || Array.isArray(stores)) return { error: "That backup file is damaged." };
+  for (const [name, records] of Object.entries(stores)) {
+    const ok = STORES.includes(name) && Array.isArray(records)
+      && records.every((r) => r && typeof r === "object" && typeof r.id === "string");
+    if (!ok) return { error: "That backup file is damaged." };
+  }
+  return { backup: { ...b, stores } };
 }
 
-// Replace this browser's saved tool data with a backup's. Returns the number of items restored.
+// Replace this browser's saved settings with a backup's. Returns the number of items restored.
+// The page restores the backup's IndexedDB stores itself; stores missing from the backup are kept.
 export function applyBackup(storage, backup) {
   for (const k of dataKeys(storage)) storage.removeItem(k);
   const entries = Object.entries(backup.data);
   for (const [k, v] of entries) storage.setItem(k, v);
   return entries.length;
+}
+
+// "4 items and 12 saved jobs", for messages.
+export function contentsText(backup) {
+  const n = Object.keys(backup.data).length;
+  const jobs = backup.stores?.jobs?.length ?? 0;
+  const parts = [`${n} item${n === 1 ? "" : "s"}`];
+  if (jobs) parts.push(`${jobs} saved job${jobs === 1 ? "" : "s"}`);
+  return parts.join(" and ");
 }
 
 // "today", "yesterday", "3 days ago" or "never", from an ISO time.

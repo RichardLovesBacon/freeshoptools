@@ -58,7 +58,7 @@ h3 { font-size: 1.05rem; margin: 1.4rem 0 .4rem; }
 .check { display: inline-flex; align-items: center; gap: .5rem; font-weight: 600; font-size: .95rem; min-height: 2.6rem; }
 .check input { width: 1.2rem; height: 1.2rem; accent-color: var(--accent); }
 
-input[type="number"], input[type="text"], select {
+input[type="number"], input[type="text"], input[type="search"], select {
   font: inherit; color: var(--ink); background: #fff;
   border: 1px solid var(--line); border-radius: 6px;
   padding: .5rem .6rem; min-height: 2.6rem;
@@ -266,3 +266,23 @@ table[data-mode="gp"] .col-gp { display: none; }
 .backup-bar p { margin: 0; }
 .backup-last { color: var(--ink-soft); }
 .backup-msg:empty { display: none; }
+
+/* Invoice maker: saved jobs, VIN lookup and recalls */
+.status-msg { margin: -.4rem 0 .8rem; color: var(--ok-ink); font-weight: 600; }
+.status-msg:empty { display: none; }
+.jobs-card { margin-bottom: 1rem; padding-block: .9rem; }
+.jobs-card summary { cursor: pointer; font-weight: 700; font-size: 1.1rem; }
+.jobs-count { color: var(--ink-soft); font-weight: 600; }
+.jobs-card input[type="search"] { width: 100%; margin: .2rem 0 .6rem; }
+#jobs-table td { vertical-align: middle; }
+#jobs-table tr.is-open td { background: #fff7ed; }
+.job-actions { white-space: nowrap; text-align: right; }
+.job-actions .btn { margin-left: .3rem; }
+.vin-row { display: flex; gap: .35rem; align-items: center; }
+.vin-row input { flex: 1; min-width: 0; }
+.vin-row .btn-small { min-height: 1.9rem; padding: .15rem .55rem; font-size: .82rem; }
+.vin-panel { margin: .6rem 0 1rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 8px; background: #fafaf9; }
+.vin-panel p { margin: .2rem 0 .5rem; }
+.recall { border-top: 1px solid var(--line-soft); padding: .4rem 0; }
+.recall summary { cursor: pointer; }
+.recall p { font-size: .92rem; }

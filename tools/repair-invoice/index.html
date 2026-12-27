@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Free Auto Repair Invoice, Estimate and Work Order Maker | Free Shop Tools</title>
-<meta name="description" content="Make auto repair estimates, repair orders and invoices in your browser. Parts, labor, shop supplies and tax added up for you. Print or save as PDF. Free.">
+<meta name="description" content="Make auto repair estimates, repair orders and invoices in your browser, with VIN lookup, recall check and saved job history. Print or save as PDF. Free.">
 <link rel="canonical" href="https://freeshoptools.com/tools/repair-invoice/">
 <meta property="og:title" content="Auto Repair Invoice and Estimate Maker | Free Shop Tools">
 <meta property="og:description" content="Free estimates, repair orders and invoices for repair shops and mobile mechanics. Print or save as PDF, no signup.">
@@ -50,7 +50,7 @@
   <div class="no-print">
     <p class="tag">Free tool</p>
     <h1>Repair Invoice and Estimate Maker</h1>
-    <p class="lead">Write up an estimate, repair order or invoice right on the page. Parts, labor, shop supplies and tax add up as you type. Print it or save it as a PDF. Free, no signup, and nothing leaves this device.</p>
+    <p class="lead">Write up an estimate, repair order or invoice right on the page. Parts, labor, shop supplies and tax add up as you type. Print it or save it as a PDF, and find past jobs later. Free, no signup, and your work stays on this device.</p>
   </div>
 
   <div class="toolbar">
@@ -62,9 +62,24 @@
       </select>
     </label>
     <button class="btn btn-primary" id="print" type="button">Print or save as PDF</button>
+    <button class="btn" id="to-invoice" type="button">Make the invoice</button>
     <button class="btn" id="new-doc" type="button">Start a new one</button>
     <button class="btn btn-quiet" id="reset" type="button">Reset to sample</button>
   </div>
+  <p class="status-msg no-print" id="status" role="status"></p>
+
+  <details class="card jobs-card no-print" id="jobs">
+    <summary><span class="jobs-title">Saved jobs</span> <span class="jobs-count" id="jobs-count"></span></summary>
+    <p class="note">Every estimate, repair order and invoice you write is kept here, in this browser. Open one to change or reprint it, or start a new job for a returning customer.</p>
+    <input type="search" id="jobs-search" placeholder="Search by customer, phone, vehicle, plate, VIN or number" aria-label="Search saved jobs">
+    <div class="table-scroll">
+      <table id="jobs-table">
+        <thead><tr><th scope="col">Date</th><th scope="col">Document</th><th scope="col">Customer</th><th scope="col">Vehicle</th><th scope="col" class="num">Total</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note" id="jobs-note"></p>
+  </details>
 
   <form id="doc" class="paper" novalidate autocomplete="off">
     <div class="doc-head">
@@ -97,12 +112,19 @@
           <div class="opt-cell"><span class="lbl">Year</span><input id="vehicle.year" inputmode="numeric"></div>
           <div class="opt-cell"><span class="lbl">Make</span><input id="vehicle.make"></div>
           <div class="opt-cell"><span class="lbl">Model</span><input id="vehicle.model"></div>
-          <div class="wide opt-cell"><span class="lbl">VIN</span><input id="vehicle.vin" maxlength="17" style="text-transform:uppercase"></div>
+          <div class="wide opt-cell"><span class="lbl">VIN</span><div class="vin-row"><input id="vehicle.vin" maxlength="20" style="text-transform:uppercase" aria-label="VIN"><button class="btn btn-small no-print" id="vin-lookup" type="button">Look up</button><button class="btn btn-small no-print" id="recall-check" type="button">Recalls</button></div></div>
           <div class="opt-cell"><span class="lbl">Plate</span><input id="vehicle.plate" style="text-transform:uppercase"></div>
           <div class="opt-cell"><span class="lbl">Mileage in</span><input id="vehicle.mileageIn" inputmode="numeric"></div>
           <div class="opt-cell"><span class="lbl">Mileage out</span><input id="vehicle.mileageOut" inputmode="numeric"></div>
+          <div class="opt-cell"><span class="lbl">Engine</span><input id="vehicle.engine"></div>
         </div>
       </div>
+    </div>
+
+    <div class="vin-panel no-print" id="vin-panel" hidden aria-live="polite">
+      <p id="vin-msg"></p>
+      <div id="recalls"></div>
+      <button class="btn-quiet btn btn-small" id="vin-close" type="button">Close</button>
     </div>
 
     <div class="doc-section">
@@ -169,7 +191,7 @@
       <label class="field"><span>Shop supplies cap</span>
         <div class="unit-input"><span class="unit">$</span><input type="number" id="settings.suppliesCap" min="0" step="1" inputmode="decimal"></div></label>
     </div>
-    <p class="note">Which parts of a repair bill are taxable depends on your state. Check with your state's tax agency if you're not sure. Your shop details, tax settings and the current document save automatically in this browser.</p>
+    <p class="note">Which parts of a repair bill are taxable depends on your state. Check with your state's tax agency if you're not sure. Your shop details, tax settings and every document save automatically in this browser. VIN lookups and recall checks send only the VIN, or the year, make and model, to NHTSA, the US government's vehicle safety agency.</p>
   </section>
 
   <section class="explain prose" aria-labelledby="how-h">
@@ -181,6 +203,10 @@
     <p>Show each repair performed, the parts used, the labor charged, fees, tax and the total. Note the mileage in and out, and the warranty on parts and labor. If a part is used or rebuilt, say so on the line.</p>
     <h3>Shop supplies</h3>
     <p>Many shops charge a small percentage of labor for rags, cleaners and other consumables, usually with a cap. Set yours in the settings below the document, or set it to zero if you don't charge it.</p>
+    <h3>VIN lookup and recalls</h3>
+    <p>Type or paste the 17-character VIN and press <em>Look up</em> to fill in the year, make, model and engine from NHTSA's vehicle database. It also lists the safety recalls NHTSA has on record for that model. Those are recalls for the model, not proof this vehicle still needs one, so check the VIN on <a href="https://www.nhtsa.gov/recalls">nhtsa.gov/recalls</a> before telling the customer. An open recall is repaired free at a dealer, and pointing it out builds trust.</p>
+    <h3>Saved jobs</h3>
+    <p>Every document is kept in <em>Saved jobs</em> above the form, in this browser only. When an estimate is approved and the work is done, press <em>Make the invoice</em>: it copies the estimate into an invoice with the same number and keeps the estimate as it was. Use the backup button at the bottom of the page now and then, because clearing your browser's data deletes saved jobs.</p>
     <h3>Pricing the lines</h3>
     <p>Use the <a href="../labor-rate/">labor rate calculator</a> to set an hourly rate that covers your costs, and the <a href="../markup-matrix/">parts markup matrix</a> to price parts consistently.</p>
   </section>
@@ -188,7 +214,7 @@
 
 <footer class="site-footer">
   <div class="wrap">
-    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>. The tools are free to use. If one saves you time, you can <a href="https://ko-fi.com/richardlovesbacon">chip in on Ko-fi</a>.</p>
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device, except a VIN or vehicle you choose to look up, which goes to NHTSA. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>. The tools are free to use. If one saves you time, you can <a href="https://ko-fi.com/richardlovesbacon">chip in on Ko-fi</a>.</p>
   </div>
 </footer>
 </body>

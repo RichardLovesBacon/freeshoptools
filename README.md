@@ -10,6 +10,16 @@ browser, and nothing a shop enters is sent anywhere.
   markup and gross profit side by side, price cliff warnings with optional smoothing, a
   price checker, CSV export, printing and a shareable link. The pricing logic is in
   `matrix.js` and has no page code, so it can be tested on its own.
+- `tools/labor-rate/` works out the labor rate a shop needs and its break-even rate.
+- `tools/repair-invoice/` writes estimates, repair orders and invoices. Every document is
+  kept in a searchable job history in IndexedDB (`jobs.js`, `assets/db.js`), an estimate
+  can be turned into its invoice, and a VIN fills in the vehicle and lists recalls from
+  NHTSA's public APIs (`vin.js`). The VIN, or the year, make and model, is the only thing
+  any tool sends off the device.
+- `tools/flat-rate-pay/` works out a flat rate technician's pay, with overtime, guarantees
+  and comebacks, against an hourly wage.
+- `tools/markup-margin/` converts markup, margin and multiplier and shows what a discount
+  costs.
 
 ## Run locally
 
