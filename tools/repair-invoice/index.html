@@ -68,6 +68,7 @@
     <button class="btn btn-quiet" id="reset" type="button">Reset to sample</button>
   </div>
   <p class="status-msg no-print" id="status" role="status"></p>
+  <input type="file" id="vin-scan-input" accept="image/*" capture="environment" hidden aria-label="Photo of the VIN">
 
   <details class="card jobs-card no-print" id="jobs">
     <summary><span class="jobs-title">Saved jobs</span> <span class="jobs-count" id="jobs-count"></span></summary>
@@ -113,7 +114,7 @@
           <div class="opt-cell"><span class="lbl">Year</span><input id="vehicle.year" inputmode="numeric"></div>
           <div class="opt-cell"><span class="lbl">Make</span><input id="vehicle.make"></div>
           <div class="opt-cell"><span class="lbl">Model</span><input id="vehicle.model"></div>
-          <div class="wide opt-cell"><span class="lbl">VIN</span><div class="vin-row"><input id="vehicle.vin" maxlength="20" style="text-transform:uppercase" aria-label="VIN"><button class="btn btn-small no-print" id="vin-lookup" type="button">Look up</button><button class="btn btn-small no-print" id="recall-check" type="button">Recalls</button></div></div>
+          <div class="wide opt-cell"><span class="lbl">VIN</span><div class="vin-row"><input id="vehicle.vin" maxlength="20" style="text-transform:uppercase" aria-label="VIN"><button class="btn btn-small no-print" id="vin-scan" type="button" title="Take or pick a photo of the VIN or its barcode">Scan</button><button class="btn btn-small no-print" id="vin-lookup" type="button">Look up</button><button class="btn btn-small no-print" id="recall-check" type="button">Recalls</button></div></div>
           <div class="opt-cell"><span class="lbl">Plate</span><input id="vehicle.plate" style="text-transform:uppercase"></div>
           <div class="opt-cell"><span class="lbl">Mileage in</span><input id="vehicle.mileageIn" inputmode="numeric"></div>
           <div class="opt-cell"><span class="lbl">Mileage out</span><input id="vehicle.mileageOut" inputmode="numeric"></div>
@@ -192,7 +193,7 @@
       <label class="field"><span>Shop supplies cap</span>
         <div class="unit-input"><span class="unit">$</span><input type="number" id="settings.suppliesCap" min="0" step="1" inputmode="decimal"></div></label>
     </div>
-    <p class="note">Which parts of a repair bill are taxable depends on your state. Check with your state's tax agency if you're not sure. Your shop details, tax settings and every document save automatically in this browser. VIN lookups and recall checks send only the VIN, or the year, make and model, to NHTSA, the US government's vehicle safety agency.</p>
+    <p class="note">Which parts of a repair bill are taxable depends on your state. Check with your state's tax agency if you're not sure. Your shop details, tax settings and every document save automatically in this browser. VIN lookups and recall checks send only the VIN, or the year, make and model, to NHTSA, the US government's vehicle safety agency. A VIN photo you scan is read on this device and never sent anywhere.</p>
   </section>
 
   <section class="explain prose" aria-labelledby="how-h">
@@ -205,7 +206,7 @@
     <h3>Shop supplies</h3>
     <p>Many shops charge a small percentage of labor for rags, cleaners and other consumables, usually with a cap. Set yours in the settings below the document, or set it to zero if you don't charge it.</p>
     <h3>VIN lookup and recalls</h3>
-    <p>Type or paste the 17-character VIN and press <em>Look up</em> to fill in the year, make, model and engine from NHTSA's vehicle database. It also lists the safety recalls NHTSA has on record for that model. Those are recalls for the model, not proof this vehicle still needs one, so check the VIN on <a href="https://www.nhtsa.gov/recalls">nhtsa.gov/recalls</a> before telling the customer. An open recall is repaired free at a dealer, and pointing it out builds trust.</p>
+    <p>Press <em>Scan</em> to take a photo of the VIN with your phone or tablet, or type or paste the 17-character VIN and press <em>Look up</em> to fill in the year, make, model and engine from NHTSA's vehicle database. It also lists the safety recalls NHTSA has on record for that model. Those are recalls for the model, not proof this vehicle still needs one, so check the VIN on <a href="https://www.nhtsa.gov/recalls">nhtsa.gov/recalls</a> before telling the customer. An open recall is repaired free at a dealer, and pointing it out builds trust.</p>
     <h3>Saved jobs</h3>
     <p>Every document is kept in <em>Saved jobs</em> above the form, in this browser only. When an estimate is approved and the work is done, press <em>Make the invoice</em>: it copies the estimate into an invoice with the same number and keeps the estimate as it was. Use the backup button at the bottom of the page now and then, because clearing your browser's data deletes saved jobs.</p>
     <h3>Pricing the lines</h3>

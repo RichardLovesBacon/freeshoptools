@@ -381,21 +381,22 @@ async function getJson(url) {
 
 const OFFLINE = "Couldn't reach NHTSA's vehicle database. Check your internet connection and try again.";
 
-async function lookUpVin() {
+// extra: notes to show first, such as where a scanned VIN came from.
+async function lookUpVin(extra = []) {
   const el = $("vehicle.vin");
   const vin = cleanVin(el.value);
   el.value = vin;
   setPath(doc, "vehicle.vin", vin);
   const problem = vinProblem(vin);
-  if (problem) return vinMessage(problem, true);
-  vinMessage("Looking up the VIN\u2026");
+  if (problem) return vinMessage([...extra, problem].join(" "), true);
+  vinMessage([...extra, "Looking up the VIN\u2026"].join(" "));
   let decoded;
   try {
     decoded = parseDecode(await getJson(decodeUrl(vin)));
   } catch {
-    return vinMessage(OFFLINE, true);
+    return vinMessage([...extra, OFFLINE].join(" "), true);
   }
-  if (decoded.error) return vinMessage(decoded.error, true);
+  if (decoded.error) return vinMessage([...extra, decoded.error].join(" "), true);
   for (const [k, v] of Object.entries(decoded.vehicle)) {
     if (!v) continue;
     setPath(doc, `vehicle.${k}`, v);
@@ -404,10 +405,41 @@ async function lookUpVin() {
   delete doc.sample;
   jobDirty = true;
   update();
-  const notes = [];
+  const notes = [...extra];
   if (decoded.warning) notes.push(decoded.warning);
-  else if (!checkDigitOk(vin)) notes.push("The VIN's check digit doesn't add up, so it may be mistyped.");
+  else if (!checkDigitOk(vin) && !extra.some((n) => /check digit/.test(n))) notes.push("The VIN's check digit doesn't add up, so it may be mistyped.");
   await showRecalls(decoded.vehicle.year, decoded.vehicle.make, decoded.recallModel, notes);
+}
+
+// Read the VIN from a photo, then look it up as if it had been typed.
+async function scanPhoto() {
+  const input = $("vin-scan-input");
+  const file = input.files[0];
+  input.value = "";
+  if (!file) return;
+  vinMessage("Reading the photo\u2026");
+  let scanVin;
+  try {
+    ({ scanVin } = await import("./vin-scan.js"));
+  } catch {
+    return vinMessage("The scanner couldn't load. It needs an internet connection the first time you use it.", true);
+  }
+  let found;
+  try {
+    found = await scanVin(file, (text) => vinMessage(text));
+  } catch {
+    return vinMessage("The scanner couldn't load or couldn't read that photo. The first scan needs an internet connection. You can also type the VIN in.", true);
+  }
+  if (!found) {
+    return vinMessage("No VIN found in that photo. Get close so the VIN or its barcode fills most of the picture, avoid glare and shadows, and hold steady. Or type the VIN in.", true);
+  }
+  $("vehicle.vin").value = found.vin;
+  const notes = [found.source === "barcode"
+    ? `Read ${found.vin} from the barcode.`
+    : `Read ${found.vin} from the photo. Check it against the car before you rely on it.`];
+  if (found.how === "corrected") notes.push("One unclear character was worked out from the VIN's check digit.");
+  if (found.how === "unchecked") notes.push("Its check digit doesn't add up. That's normal for some imports, but it can also mean a misread.");
+  await lookUpVin(notes);
 }
 
 async function checkRecalls() {
@@ -430,7 +462,7 @@ async function showRecalls(year, make, model, notes) {
   const name = `${year} ${make} ${String(model).split(" ")[0]}`;
   vinMessage([...notes, list.length
     ? `NHTSA lists ${list.length} recall${list.length === 1 ? "" : "s"} for the ${name}.`
-    : `NHTSA lists no recalls for the ${name}.`].join(" "), notes.length > 0);
+    : `NHTSA lists no recalls for the ${name}.`].join(" "), notes.some((n) => /flagged|doesn't add up|mistyped/.test(n)));
   if (!list.length) return;
   const box = $("recalls");
   const tip = document.createElement("p");
@@ -485,7 +517,9 @@ function init() {
   document.querySelector(".settings-card").addEventListener("change", onInput);
   $("type").addEventListener("change", (e) => { doc.type = e.target.value; jobDirty = true; update(); });
   $("to-invoice").addEventListener("click", makeInvoice);
-  $("vin-lookup").addEventListener("click", lookUpVin);
+  $("vin-lookup").addEventListener("click", () => lookUpVin());
+  $("vin-scan").addEventListener("click", () => $("vin-scan-input").click());
+  $("vin-scan-input").addEventListener("change", scanPhoto);
   $("recall-check").addEventListener("click", checkRecalls);
   $("vin-close").addEventListener("click", hideVinPanel);
   $("vehicle.vin").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); lookUpVin(); } });

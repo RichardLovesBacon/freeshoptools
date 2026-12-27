@@ -102,3 +102,75 @@ export function parseRecalls(json) {
     }))
     .sort((a, b) => b.date.localeCompare(a.date));
 }
+
+// ---- Reading a VIN from a barcode or a photo ----
+
+// Characters OCR tends to mix up on VIN plates. VINs never contain I, O or Q, so those are
+// always read as 1, 0 and 0 first.
+const LOOKALIKES = {
+  "0": ["D"], D: ["0"], "8": ["B"], B: ["8"], "5": ["S"], S: ["5"], "2": ["Z"], Z: ["2"],
+  "6": ["G"], G: ["6"], "1": ["L", "T"], L: ["1"], T: ["1"], U: ["V"], V: ["U"], "4": ["A"], A: ["4"],
+};
+const VIN_CHARS = /^[A-HJ-NPR-Z0-9]{17}$/;
+
+const normalize = (s) => s.toUpperCase().replace(/I/g, "1").replace(/[OQ]/g, "0");
+
+// 17-character runs that could be a VIN. A token is a run of letters and digits; a line with
+// its spaces taken out counts too, because OCR often splits a VIN into pieces. A door jamb
+// barcode sometimes adds a leading "I" (imported vehicle), giving 18 characters.
+function candidates(text) {
+  const out = new Set();
+  const raw = String(text || "").toUpperCase();
+  for (const line of raw.split(/[\r\n]+/)) {
+    const tokens = line.split(/[^A-Z0-9]+/).filter(Boolean);
+    for (const t of tokens) {
+      if (t.length === 17) out.add(normalize(t));
+      if (t.length === 18 && t[0] === "I") out.add(normalize(t.slice(1)));
+    }
+    const joined = tokens.join("");
+    if (joined.length === 17) out.add(normalize(joined));
+  }
+  return [...out].filter((c) => VIN_CHARS.test(c));
+}
+
+// OCR sometimes adds a character, reading a 3 as "35" for instance. Runs of 18 letters and
+// digits, so each can be tried with one character taken out.
+function overlong(text) {
+  const out = new Set();
+  for (const line of String(text || "").toUpperCase().split(/[\r\n]+/)) {
+    const tokens = line.split(/[^A-Z0-9]+/).filter(Boolean);
+    for (const t of [...tokens, tokens.join("")]) if (t.length === 18) out.add(normalize(t));
+  }
+  return [...out];
+}
+
+// The VIN in some text, or null. how is "checked" when the check digit adds up, "corrected"
+// when one look-alike character had to be swapped, or one extra character taken out, for it
+// to add up (and only one such fix works), and "unchecked" for a
+// VIN-shaped run whose check digit doesn't work (VINs from outside North America may not use one).
+// Barcodes are read exactly, so pass { correct: false } for them: only OCR text gets corrected.
+export function vinFromText(text, { correct = true } = {}) {
+  const found = candidates(text);
+  for (const c of found) if (checkDigitOk(c)) return { vin: c, how: "checked" };
+  for (const c of correct ? found : []) {
+    const fixes = new Set();
+    for (let i = 0; i < 17; i++) {
+      for (const alt of LOOKALIKES[c[i]] || []) {
+        const v = c.slice(0, i) + alt + c.slice(i + 1);
+        if (VIN_CHARS.test(v) && checkDigitOk(v)) fixes.add(v);
+      }
+    }
+    if (fixes.size === 1) return { vin: [...fixes][0], how: "corrected" };
+  }
+  if (correct) {
+    for (const c of overlong(text)) {
+      const fixes = new Set();
+      for (let i = 0; i < 18; i++) {
+        const v = c.slice(0, i) + c.slice(i + 1);
+        if (VIN_CHARS.test(v) && checkDigitOk(v)) fixes.add(v);
+      }
+      if (fixes.size === 1) return { vin: [...fixes][0], how: "corrected" };
+    }
+  }
+  return found.length === 1 ? { vin: found[0], how: "unchecked" } : null;
+}

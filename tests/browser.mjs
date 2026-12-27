@@ -490,6 +490,27 @@ try {
     await jp.click("#jobs summary");
     await rows(3);
   });
+  await step("VIN scan: reads a door sticker barcode, Code 39 and Data Matrix", async () => {
+    for (const f of ["vin-code39.png", "vin-datamatrix.png"]) {
+      await jp.fill("#vehicle\\.vin", "");
+      await jp.setInputFiles("#vin-scan-input", `tests/fixtures/${f}`);
+      await jp.waitForFunction(() => document.querySelector("#vehicle\\.vin").value === "1HGCR2F31GA123456", null, { timeout: 30000 });
+      await jp.waitForFunction(() => /NHTSA lists/.test(document.querySelector("#vin-msg").textContent));
+      assert.match(await jp.locator("#vin-msg").textContent(), /^Read 1HGCR2F31GA123456 from the barcode\./, f);
+    }
+  });
+
+  await step("VIN scan: reads a printed VIN plate", async () => {
+    await jp.setInputFiles("#vin-scan-input", "tests/fixtures/vin-plate.png");
+    await jp.waitForFunction(() => document.querySelector("#vehicle\\.vin").value === "3FA6P0H78HR123456", null, { timeout: 90000 });
+    await jp.waitForFunction(() => /NHTSA lists/.test(document.querySelector("#vin-msg").textContent));
+    assert.match(await jp.locator("#vin-msg").textContent(), /from the photo\. Check it against the car/);
+  });
+
+  await step("VIN scan: a photo without a VIN says so", async () => {
+    await jp.setInputFiles("#vin-scan-input", "assets/img/help/matrix-check.png");
+    await jp.waitForFunction(() => /No VIN found/.test(document.querySelector("#vin-msg").textContent), null, { timeout: 90000 });
+  });
   await jctx.close();
 
   // ---- Help pages ----

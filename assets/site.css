@@ -309,3 +309,9 @@ table[data-mode="gp"] .col-gp { display: none; }
 .tip { background: #fff7ed; border-left: 4px solid var(--accent); padding: .7rem 1rem; border-radius: 0 6px 6px 0; }
 .help-more { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--ink-soft); }
 @media print { .help-shot img { max-height: 9cm; width: auto; } .tip { break-inside: avoid; } }
+@media (max-width: 760px) {
+  .veh-grid .wide { grid-column: 1 / -1; }
+  .vin-row { flex-wrap: wrap; }
+  .vin-row input { flex: 1 0 100%; }
+  .vin-row .btn-small { min-height: 2.4rem; padding-inline: .9rem; font-size: .9rem; }
+}

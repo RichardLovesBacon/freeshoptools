@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { totals, lineTotal, toCents, money, nextNumber, blankLine, SAMPLE } from "../tools/repair-invoice/doc.js";
-import { cleanVin, checkDigit, checkDigitOk, vinProblem, titleMake, engineText, parseDecode, parseRecalls, decodeUrl, recallsUrl } from "../tools/repair-invoice/vin.js";
+import { cleanVin, checkDigit, checkDigitOk, vinProblem, titleMake, engineText, parseDecode, parseRecalls, decodeUrl, recallsUrl, vinFromText } from "../tools/repair-invoice/vin.js";
 import { worthSaving, summary, search, nextFreeNumber, asInvoice, forReturningCustomer } from "../tools/repair-invoice/jobs.js";
 
 test("lineTotal", () => {
@@ -220,4 +220,32 @@ test("new job for a returning customer", () => {
   assert.strictEqual(n.settings.discount, "");
   assert.strictEqual(n.lines.length, 1);
   assert.ok(!("id" in n));
+});
+
+test("find a VIN in scanned text", () => {
+  const v = "1HGCR2F31GA123456";
+  assert.deepStrictEqual(vinFromText(`MFD BY HONDA\nVIN: ${v}\nGVWR 4321 LB`), { vin: v, how: "checked" });
+  assert.deepStrictEqual(vinFromText(`I${v}`), { vin: v, how: "checked" }, "door barcode with a leading I");
+  assert.deepStrictEqual(vinFromText("1HGCR 2F31G A123456"), { vin: v, how: "checked" }, "OCR split it up");
+  assert.deepStrictEqual(vinFromText("1HGCR2F3IGA123456"), { vin: v, how: "checked" }, "an I read for a 1");
+  assert.strictEqual(vinFromText("hello world"), null);
+  assert.strictEqual(vinFromText(""), null);
+});
+
+test("a misread character is fixed with the check digit, only for OCR", () => {
+  const v = "3FA6P0H78HR123456";
+  assert.deepStrictEqual(vinFromText("3FA6P0H7BHR123456"), { vin: v, how: "corrected" }, "B read for 8");
+  assert.deepStrictEqual(vinFromText("3FA6P0H7BHR123456", { correct: false }), { vin: "3FA6P0H7BHR123456", how: "unchecked" });
+});
+
+test("a VIN-shaped run whose check digit fails is offered, but two are not", () => {
+  // Made up to fail the check digit, with nothing that looks like another character.
+  assert.strictEqual(checkDigitOk("WMWXXXXXKXW000001"), false);
+  assert.deepStrictEqual(vinFromText("WMWXXXXXKXW000001", { correct: false }), { vin: "WMWXXXXXKXW000001", how: "unchecked" });
+  assert.strictEqual(vinFromText("WMWXXXXXKXW000001 WMWXXXXXKXW000002", { correct: false }), null);
+});
+
+test("an extra character from OCR is taken out with the check digit", () => {
+  assert.deepStrictEqual(vinFromText("35FA6POH78HR123456"), { vin: "3FA6P0H78HR123456", how: "corrected" });
+  assert.strictEqual(vinFromText("35FA6POH78HR123456", { correct: false }), null, "never for barcodes");
 });
