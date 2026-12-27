@@ -70,14 +70,14 @@ export function applyBackup(storage, backup) {
   return entries.length;
 }
 
-// "4 items, 12 saved jobs and 3 inspections", for messages.
+// "4 items, 12 saved jobs, 3 inspections and 8 cores", for messages.
 export function contentsText(backup) {
   const n = Object.keys(backup.data).length;
   const count = (k, one, many) => {
     const c = backup.stores?.[k]?.length ?? 0;
     return c ? [`${c} ${c === 1 ? one : many}`] : [];
   };
-  const parts = [`${n} item${n === 1 ? "" : "s"}`, ...count("jobs", "saved job", "saved jobs"), ...count("inspections", "inspection", "inspections")];
+  const parts = [`${n} item${n === 1 ? "" : "s"}`, ...count("jobs", "saved job", "saved jobs"), ...count("inspections", "inspection", "inspections"), ...count("cores", "core", "cores")];
   return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0];
 }
 

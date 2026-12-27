@@ -3,7 +3,7 @@
 // otherwise. Every successful fetch refreshes the cache, so updates arrive on the next visit.
 // tests/site.test.mjs checks that every page and script is listed in PRECACHE.
 
-const CACHE = "fst-v5";
+const CACHE = "fst-v6";
 const NETWORK_TIMEOUT_MS = 3000;
 
 const PRECACHE = [
@@ -20,6 +20,7 @@ const PRECACHE = [
   "/assets/img/icon-512.png",
   "/manifest.webmanifest",
   "/help/",
+  "/help/core-tracker/",
   "/help/flat-rate-pay/",
   "/help/inspection/",
   "/help/labor-rate/",
@@ -27,6 +28,10 @@ const PRECACHE = [
   "/help/markup-matrix/",
   "/help/repair-invoice/",
   "/assets/img/help/backup-bar.png",
+  "/assets/img/help/cores-list.png",
+  "/assets/img/help/cores-add.png",
+  "/assets/img/help/cores-return.png",
+  "/assets/img/help/cores-tiles.png",
   "/assets/img/help/flat-rate-results.png",
   "/assets/img/help/inspection-estimate.png",
   "/assets/img/help/inspection-items.png",
@@ -41,6 +46,9 @@ const PRECACHE = [
   "/assets/img/help/margin-discount.png",
   "/assets/img/help/matrix-check.png",
   "/assets/img/help/matrix-tiers.png",
+  "/tools/core-tracker/",
+  "/tools/core-tracker/app.js",
+  "/tools/core-tracker/cores.js",
   "/tools/flat-rate-pay/",
   "/tools/flat-rate-pay/app.js",
   "/tools/flat-rate-pay/pay.js",

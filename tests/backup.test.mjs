@@ -79,6 +79,7 @@ test("saved jobs travel in the backup", () => {
   assert.strictEqual(contentsText(backup), "2 items and 1 saved job");
   assert.strictEqual(contentsText({ data: {}, stores: { jobs: [], inspections: [{ id: "a" }, { id: "b" }] } }), "0 items and 2 inspections");
   assert.strictEqual(contentsText({ data: { a: "1" }, stores: { jobs: [{ id: "j" }], inspections: [{ id: "a" }] } }), "1 item, 1 saved job and 1 inspection");
+  assert.strictEqual(contentsText({ data: {}, stores: { cores: [{ id: "c" }] } }), "0 items and 1 core");
   // Older backups without stores still restore.
   assert.deepStrictEqual(parseBackup(JSON.stringify({ app: APP, format: 1, data: {} })).backup.stores, {});
   assert.match(parseBackup(JSON.stringify({ ...b, stores: { jobs: [{ number: "no id" }] } })).error, /damaged/);

@@ -84,7 +84,7 @@ function addBackupBar() {
     try {
       for (const [name, records] of Object.entries(backup.stores)) await replaceAll(name, records);
     } catch {
-      msg.textContent = "The saved jobs and inspections couldn't be restored in this browser. Nothing was changed.";
+      msg.textContent = "The saved jobs, inspections and cores couldn't be restored in this browser. Nothing was changed.";
       return;
     }
     applyBackup(store, backup);

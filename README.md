@@ -24,6 +24,10 @@ browser, and nothing a shop enters is sent anywhere.
   estimate from this" leaves the flagged items in `fst.meta.handoff` and opens the invoice
   maker, which turns them into a new estimate. The logic is in `inspect.js`; the VIN
   buttons are shared with the invoice maker through `tools/repair-invoice/vin-ui.js`.
+- `tools/core-tracker/` tracks core charges from purchase to credit: statuses, overdue
+  flags against a return window the shop sets, totals for money waiting and money lost,
+  printable return lists by supplier and CSV export. Cores are kept in IndexedDB; the logic
+  is in `cores.js`.
 - `tools/flat-rate-pay/` works out a flat rate technician's pay, with overtime, guarantees
   and comebacks, against an hourly wage.
 - `tools/markup-margin/` converts markup, margin and multiplier and shows what a discount
@@ -75,7 +79,7 @@ every help image loads and every link and section jump on the help pages works.
 installed from the browser. `assets/site.js` adds a backup bar to every footer: it downloads
 everything the tools have saved in this browser as one JSON file and restores it later.
 Tools keep their data in localStorage under keys starting with `fst.`, which is what the
-backup picks up, apart from `fst.meta.` keys. Saved jobs and inspections live in IndexedDB
+backup picks up, apart from `fst.meta.` keys. Saved jobs, inspections and cores live in IndexedDB
 (`assets/db.js`); every store listed there goes into the backup too. Adding a store means
 raising `DB_VERSION`.
 

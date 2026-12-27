@@ -672,8 +672,146 @@ try {
   });
   await jctx.close();
 
+  // ---- Core charge tracker ----
+  const cctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+  const cp = await cctx.newPage();
+  cp.on("pageerror", (e) => errors.push(String(e)));
+  cp.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  cp.on("dialog", (d) => d.accept());
+  const daysAgo = (n) => { const d = new Date(Date.now() - n * 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  const coreRows = (n) => cp.waitForFunction((n) => document.querySelectorAll("#cores tbody tr").length === n, n);
+  const coreRow = (text) => cp.locator("#cores tbody tr", { hasText: text });
+  async function addCore(part, charge, supplier, ago, extra = {}) {
+    await cp.fill("#f-part", part);
+    await cp.fill("#f-charge", charge);
+    await cp.fill("#f-supplier", supplier);
+    await cp.fill("#f-date", daysAgo(ago));
+    for (const [k, v] of Object.entries(extra)) await cp.fill(`#f-${k}`, v);
+    await cp.click("#f-save");
+    await cp.waitForFunction((p) => [...document.querySelectorAll("#cores tbody b")].some((b) => b.textContent === p), part);
+  }
+
+  await step("cores: empty to start, and a core needs a part and a charge", async () => {
+    await cp.goto(`${BASE}/tools/core-tracker/`);
+    await cp.waitForFunction(() => /No cores yet/.test(document.querySelector("#list-note").textContent));
+    assert.equal(await cp.locator("#t-open").textContent(), "$0.00");
+    await cp.click("#f-save");
+    assert.match(await cp.locator("#f-error").textContent(), /Type what the part is\. Type the core charge/);
+    assert.equal(await cp.getAttribute("#f-part", "aria-invalid"), "true");
+  });
+
+  await step("cores: adding keeps the supplier and date for the next one", async () => {
+    await addCore("Alternator, reman", "75", "NAPA Main St", 41, { partNo: "13873", invoice: "448812", ro: "1042" });
+    assert.equal(await cp.inputValue("#f-part"), "");
+    assert.equal(await cp.inputValue("#f-supplier"), "NAPA Main St");
+    assert.equal(await cp.inputValue("#f-date"), daysAgo(41));
+    assert.match(await cp.locator("#status").textContent(), /Added the Alternator, reman, \$75\.00 core from NAPA Main St/);
+    await addCore("Front caliper", "35", "NAPA Main St", 9);
+    await addCore("Starter", "40", "O'Reilly", 3, { vehicle: "2011 Camry" });
+    await addCore("Rack and pinion", "120", "WorldPac", 60);
+    await coreRows(4);
+    assert.deepEqual(await cp.locator("#cores tbody b").allTextContents(), ["Rack and pinion", "Alternator, reman", "Front caliper", "Starter"], "oldest first");
+    assert.equal(await cp.locator("#t-open").textContent(), "$270.00");
+    assert.equal(await cp.locator("#t-overdue").textContent(), "$195.00");
+    assert.equal(await cp.locator("#list-total").textContent(), "$270.00");
+    assert.deepEqual(await cp.locator("#supplier-list option").evaluateAll((o) => o.map((x) => x.value)), ["NAPA Main St", "O'Reilly", "WorldPac"]);
+    assert.match(await coreRow("Alternator").locator("td").first().textContent(), /41 days/);
+    assert.equal(await coreRow("Alternator").getAttribute("class"), "is-overdue");
+  });
+
+  await step("cores: status changes, credits and rejects", async () => {
+    await coreRow("Alternator").locator("select").selectOption("ready");
+    await coreRow("Front caliper").locator("select").selectOption("ready");
+    assert.equal(await cp.locator("#t-ready").textContent(), "$110.00");
+    await coreRow("Rack and pinion").locator("select").selectOption("rejected");
+    assert.equal(await cp.locator("#t-lost").textContent(), "$120.00");
+    assert.equal(await coreRow("Rack and pinion").count(), 0, "closed cores leave the open list");
+    await cp.selectOption("#view", "closed");
+    await coreRows(1);
+    await cp.selectOption("#view", "open");
+    await coreRow("Starter").locator("select").selectOption("credited");
+    assert.match(await cp.locator("#status").textContent(), /Starter: credited \$40\.00/);
+    await cp.selectOption("#view", "all");
+    await coreRow("Starter").locator('[data-act="edit"]').click();
+    assert.equal(await cp.locator("#core-form .edit-only").isVisible(), true);
+    assert.equal(await cp.inputValue("#f-credit"), "40.00");
+    assert.equal(await cp.inputValue("#f-creditedOn"), daysAgo(0));
+    await cp.fill("#f-credit", "30");
+    await cp.fill("#f-memo", "CM-5521");
+    await cp.click("#f-save");
+    assert.equal(await cp.locator("#t-lost").textContent(), "$130.00", "a short credit counts as lost");
+    assert.match(await coreRow("Starter").textContent(), /credited \$30\.00/);
+    assert.equal(await cp.locator("#f-save").textContent(), "Add core");
+    await cp.selectOption("#view", "open");
+  });
+
+  await step("cores: the overdue limit can be changed", async () => {
+    await cp.fill("#flagDays", "60");
+    assert.equal(await cp.locator("#t-overdue").textContent(), "$0.00");
+    assert.equal(await cp.locator("#tile-overdue").getAttribute("class"), "tile tile-warn");
+    await cp.fill("#flagDays", "30");
+    assert.equal(await cp.locator("#t-overdue").textContent(), "$75.00");
+    await cp.selectOption("#view", "overdue");
+    await coreRows(1);
+    await cp.selectOption("#view", "open");
+  });
+
+  await step("cores: return list for one supplier, printed on its own", async () => {
+    const sup = cp.locator("#suppliers tbody tr", { hasText: "NAPA" });
+    assert.match(await sup.textContent(), /NAPA Main St2\$110\.002/);
+    await sup.locator('[data-act="return"]').click();
+    assert.equal(await cp.locator("#return-list").isVisible(), true);
+    assert.equal(await cp.locator("#ret-h").textContent(), "Cores to return to NAPA Main St");
+    assert.equal(await cp.locator("#ret-table tbody tr").count(), 2);
+    assert.equal(await cp.locator("#ret-total").textContent(), "$110.00");
+    await cp.emulateMedia({ media: "print" });
+    await cp.evaluate(() => document.body.classList.add("print-return"));
+    assert.equal(await cp.locator("#return-list").isVisible(), true);
+    for (const s of ["#cores", ".core-tiles", "#entry", ".ret-actions", ".site-footer"]) assert.equal(await cp.locator(s).isVisible(), false, `${s} prints`);
+    await cp.evaluate(() => document.body.classList.remove("print-return"));
+    assert.equal(await cp.locator("#return-list").isVisible(), false, "a normal printout leaves the return list out");
+    assert.equal(await cp.locator("#cores").isVisible(), true);
+    await cp.emulateMedia({ media: "screen" });
+    await cp.click("#ret-done");
+    await cp.waitForFunction(() => /Marked 2 cores returned to NAPA Main St/.test(document.querySelector("#status").textContent));
+    assert.equal(await cp.locator("#return-list").isVisible(), false);
+    assert.equal(await cp.locator("#t-ready").textContent(), "$0.00");
+    assert.match(await coreRow("Alternator").textContent(), /returned today/);
+    assert.equal(await cp.locator("#t-overdue").textContent(), "$0.00", "the clock restarts when a core goes back");
+  });
+
+  await step("cores: search, reload, delete and spreadsheet", async () => {
+    await cp.fill("#search", "448812");
+    await coreRows(1);
+    await cp.fill("#search", "nothing like this");
+    assert.match(await cp.locator("#list-note").textContent(), /No cores match/);
+    await cp.fill("#search", "");
+    await cp.reload();
+    await coreRows(2);
+    assert.deepEqual(await cp.locator("#cores tbody b").allTextContents(), ["Alternator, reman", "Front caliper"], "open cores, kept after a reload");
+    assert.equal(await cp.inputValue("#flagDays"), "30");
+    await coreRow("Front caliper").locator('[data-act="delete"]').click();
+    await coreRows(1);
+    const [dl] = await Promise.all([cp.waitForEvent("download"), cp.click("#csv")]);
+    assert.match(dl.suggestedFilename(), /^core-charges-\d{4}-\d{2}-\d{2}\.csv$/);
+    const csv = fs.readFileSync(await dl.path(), "utf8").trim().split("\r\n");
+    assert.equal(csv.length, 4, "header and three cores");
+    assert.ok(csv.some((l) => l.includes("Starter") && l.includes("CM-5521") && l.includes("30.00")));
+    const [bk] = await Promise.all([cp.waitForEvent("download"), cp.click('[data-backup="download"]')]);
+    assert.equal(JSON.parse(fs.readFileSync(await bk.path(), "utf8")).stores.cores.length, 3);
+    assert.match(await cp.locator(".backup-msg").textContent(), /and 3 cores/);
+  });
+
+  await step("cores: phone layout fits", async () => {
+    await cp.setViewportSize({ width: 390, height: 844 });
+    const overflow = await cp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 1, `${overflow}px wider than the screen`);
+    await cp.screenshot({ path: `${SHOTS}/cores-phone.png`, fullPage: true });
+  });
+  await cctx.close();
+
   // ---- Help pages ----
-  const HELP = ["/help/", "/help/repair-invoice/", "/help/markup-matrix/", "/help/labor-rate/", "/help/flat-rate-pay/", "/help/markup-margin/", "/help/inspection/"];
+  const HELP = ["/help/", "/help/repair-invoice/", "/help/markup-matrix/", "/help/labor-rate/", "/help/flat-rate-pay/", "/help/markup-margin/", "/help/inspection/", "/help/core-tracker/"];
   await step("help: every image loads and every link and section jump goes somewhere", async () => {
     const htmlCache = new Map();
     const getHtml = async (u) => {
@@ -736,6 +874,8 @@ try {
     assert.equal(await op.locator("#t-total").textContent(), "$533.12");
     await op.goto(`${BASE}/tools/inspection/`);
     assert.equal(await op.locator("#sections .insp-item").count(), 27);
+    await op.goto(`${BASE}/tools/core-tracker/`);
+    assert.match(await op.locator("h1").textContent(), /Core Charge Tracker/);
     await op.goto(`${BASE}/no-such-page/`);
     assert.match(await op.locator("h1").textContent(), /isn't here/);
     await octx.close();

@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Core Charge Tracker for Auto Repair Shops | Free Shop Tools</title>
+<meta name="description" content="Free core charge tracker for repair shops. Log core deposits, see which cores to send back, print a return list and catch missing credits.">
+<link rel="canonical" href="https://freeshoptools.com/tools/core-tracker/">
+<meta property="og:title" content="Core Charge Tracker | Free Shop Tools">
+<meta property="og:description" content="Stop losing money on cores. Log every core charge, print a return list for the driver and see which credits never came back.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="module" src="/assets/site.js"></script>
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1c1917">
+<meta property="og:site_name" content="Free Shop Tools">
+<meta property="og:url" content="https://freeshoptools.com/tools/core-tracker/">
+<meta property="og:image" content="https://freeshoptools.com/assets/img/og-core-tracker.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Core Charge Tracker",
+  "url": "https://freeshoptools.com/tools/core-tracker/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "description": "A free core charge tracker for auto repair shops: log core deposits, track each core until it's credited, print return lists by supplier and see money lost to rejected cores.",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
+}
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><img class="brand-mark" src="../../assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Main"><a href="/help/">Help</a><a href="../../">All tools</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="no-print">
+    <p class="tag">Free tool</p>
+    <h1>Core Charge Tracker</h1>
+    <p class="lead">Every rebuilt part you buy comes with a core charge, and every core left on the shelf is your money sitting there. Log each one, send them back in batches, and see which credits never showed up. Free, no signup, and your records stay on this device.</p>
+    <p class="help-link"><a href="/help/core-tracker/">How to use this tool</a></p>
+  </div>
+
+  <section class="core-tiles no-print" aria-label="Totals">
+    <div class="tile"><p class="tile-label">Waiting on cores</p><p class="tile-num" id="t-open"></p><p class="tile-sub" id="t-open-n"></p></div>
+    <div class="tile"><p class="tile-label">Ready to send back</p><p class="tile-num" id="t-ready"></p><p class="tile-sub" id="t-ready-n"></p></div>
+    <div class="tile tile-warn" id="tile-overdue"><p class="tile-label">Overdue</p><p class="tile-num" id="t-overdue"></p><p class="tile-sub" id="t-overdue-n"></p></div>
+    <div class="tile tile-bad" id="tile-lost"><p class="tile-label">Lost</p><p class="tile-num" id="t-lost"></p><p class="tile-sub" id="t-lost-n"></p></div>
+  </section>
+  <p class="status-msg no-print" id="status" role="status"></p>
+
+  <section class="card no-print" id="entry" aria-labelledby="entry-h">
+    <h2 id="entry-h">Add a core</h2>
+    <form id="core-form" class="core-form" novalidate autocomplete="off">
+      <label class="field f-part"><span>Part</span><input type="text" id="f-part" placeholder="Alternator, reman" required></label>
+      <label class="field"><span>Core charge</span>
+        <div class="unit-input"><span class="unit">$</span><input type="number" id="f-charge" min="0" step="0.01" inputmode="decimal" required></div></label>
+      <label class="field"><span>Supplier</span><input type="text" id="f-supplier" list="supplier-list" placeholder="Parts store"></label>
+      <label class="field"><span>Bought on</span><input type="date" id="f-date"></label>
+      <label class="field"><span>Part number <span class="hint">optional</span></span><input type="text" id="f-partNo"></label>
+      <label class="field"><span>Supplier invoice <span class="hint">optional</span></span><input type="text" id="f-invoice"></label>
+      <label class="field"><span>Job or RO <span class="hint">optional</span></span><input type="text" id="f-ro"></label>
+      <label class="field"><span>Vehicle or customer <span class="hint">optional</span></span><input type="text" id="f-vehicle"></label>
+      <div class="edit-only field-row" hidden>
+        <label class="field"><span>Status</span><select id="f-status"></select></label>
+        <label class="field"><span>Returned on</span><input type="date" id="f-returnedOn"></label>
+        <label class="field"><span>Credited on</span><input type="date" id="f-creditedOn"></label>
+        <label class="field"><span>Credit received</span>
+          <div class="unit-input"><span class="unit">$</span><input type="number" id="f-credit" min="0" step="0.01" inputmode="decimal"></div></label>
+        <label class="field"><span>Credit memo <span class="hint">optional</span></span><input type="text" id="f-memo"></label>
+      </div>
+      <label class="field f-notes"><span>Notes <span class="hint">optional</span></span><input type="text" id="f-notes" placeholder="Where it is, who to ask, anything odd"></label>
+      <div class="actions f-actions">
+        <button class="btn btn-primary" type="submit" id="f-save">Add core</button>
+        <button class="btn btn-quiet" type="button" id="f-cancel" hidden>Cancel</button>
+      </div>
+      <p class="note f-error bad" id="f-error" role="alert"></p>
+    </form>
+    <datalist id="supplier-list"></datalist>
+  </section>
+
+  <section class="card core-list-card" aria-labelledby="list-h">
+    <div class="list-head">
+      <h2 id="list-h">Cores</h2>
+      <div class="list-filters no-print">
+        <label class="field"><span class="sr-only">Show</span><select id="view" aria-label="Which cores to show"></select></label>
+        <input type="search" id="search" placeholder="Search part, supplier, invoice, job, vehicle" aria-label="Search cores">
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table id="cores">
+        <thead><tr>
+          <th scope="col">Bought</th><th scope="col">Part</th><th scope="col">Supplier</th><th scope="col">Job</th>
+          <th scope="col" class="num">Core charge</th><th scope="col">Status</th><th scope="col" class="no-print"><span class="sr-only">Actions</span></th>
+        </tr></thead>
+        <tbody></tbody>
+        <tfoot><tr><td colspan="4" id="list-count"></td><td class="num" id="list-total"></td><td colspan="2"></td></tr></tfoot>
+      </table>
+    </div>
+    <p class="note" id="list-note"></p>
+  </section>
+
+  <section class="card no-print" aria-labelledby="sup-h">
+    <h2 id="sup-h">By supplier</h2>
+    <p class="note">Open cores for each supplier. Make a return list when the driver comes, then mark the cores returned.</p>
+    <div class="table-scroll">
+      <table id="suppliers">
+        <thead><tr><th scope="col">Supplier</th><th scope="col" class="num">Open cores</th><th scope="col" class="num">Core charges</th><th scope="col" class="num">Ready to return</th><th scope="col" class="num">Oldest</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note" id="sup-note"></p>
+  </section>
+
+  <section class="card return-list" id="return-list" hidden aria-labelledby="ret-h">
+    <p class="ret-shop" id="ret-shop"></p>
+    <h2 id="ret-h">Cores to return</h2>
+    <p class="ret-meta" id="ret-meta"></p>
+    <table id="ret-table">
+      <thead><tr><th scope="col" class="ret-check"><span class="sr-only">Checked</span></th><th scope="col">Part</th><th scope="col">Part number</th><th scope="col">Supplier invoice</th><th scope="col">Bought</th><th scope="col" class="num">Core charge</th></tr></thead>
+      <tbody></tbody>
+      <tfoot><tr><td colspan="5">Total</td><td class="num" id="ret-total"></td></tr></tfoot>
+    </table>
+    <div class="sign"><div>Picked up by</div><div>Date</div></div>
+    <div class="actions no-print ret-actions">
+      <button class="btn btn-primary" type="button" id="ret-print">Print the return list</button>
+      <button class="btn" type="button" id="ret-done">Mark these returned</button>
+      <button class="btn btn-quiet" type="button" id="ret-close">Close</button>
+    </div>
+  </section>
+
+  <section class="card settings-card no-print" aria-labelledby="set-h">
+    <h2 id="set-h">Settings and export</h2>
+    <div class="controls">
+      <label class="field"><span>Flag a core as overdue after</span>
+        <div class="unit-input"><input type="number" id="flagDays" min="1" max="365" step="1" inputmode="numeric"><span class="unit">days</span></div></label>
+      <button class="btn" type="button" id="csv">Download a spreadsheet (CSV)</button>
+      <button class="btn" type="button" id="print-list">Print this list</button>
+    </div>
+    <p class="note">A core is overdue when it hasn't gone back that many days after you bought it, or when its credit hasn't arrived that many days after you returned it. Check your suppliers' return windows: many give 30 to 90 days. Every core you add is saved in this browser and included in the backup at the bottom of the page. Nothing is sent anywhere.</p>
+  </section>
+
+  <section class="explain prose" aria-labelledby="how-h">
+    <h2 id="how-h">Why track core charges</h2>
+    <p>Alternators, starters, calipers, AC compressors, steering racks, transmissions and batteries are usually sold with a core charge: a deposit, often $20 to several hundred dollars, that the supplier pays back once you return the old part. The money is real, but it comes back weeks later as a credit on a statement, and nobody's job is to chase it.</p>
+    <p>A few things go wrong again and again. Cores sit under the bench until the return window closes. The driver takes cores but the credit never posts. A core comes back rejected because it was cracked, incomplete or drained wrong, and the charge quietly stays on your bill. Ten forgotten $75 cores is $750 out of your pocket.</p>
+    <h3>How to use it</h3>
+    <p>Add the core when you buy the part. When the old part comes off the car, set it to <em>Ready to return</em>. When the driver takes it, make a return list for that supplier, have them sign it, and mark the cores returned. When the credit shows up on your statement, set the core to <em>Credited</em>, with the amount if it was short. Anything still open after your return window turns up as overdue.</p>
+    <h3>Charging the customer</h3>
+    <p>If the customer wants to keep the old part, or it can't be returned, charge them the core on the invoice and set it to <em>Customer kept it</em>. Add it in the <a href="../repair-invoice/">invoice maker</a> as a part or fee line.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>. The tools are free to use. If one saves you time, you can <a href="https://ko-fi.com/richardlovesbacon">chip in on Ko-fi</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

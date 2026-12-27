@@ -108,6 +108,42 @@ try {
   await page.waitForFunction(() => /from the inspection/.test(document.querySelector("#status").textContent));
   await shot(page, [".doc-section:has(#concern)", "#lines", ".line-add"], "inspection-estimate");
 
+  // Core charge tracker: a few cores at different stages, then a return list for one supplier.
+  // Dates are counted back from today so the ages in the pictures stay the same.
+  const daysAgo = (n) => { const d = new Date(Date.now() - n * 86400000); return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`; };
+  await page.goto(`${BASE}/tools/core-tracker/`);
+  for (const [part, charge, supplier, ago, extra, st] of [
+    ["Alternator, reman", "75", "NAPA Main St", 41, { partNo: "13873", invoice: "448812", ro: "1042", vehicle: "2014 F-150, Jones" }, "ready"],
+    ["AC compressor", "150", "O'Reilly", 23, { invoice: "77120", ro: "1051" }, "returned"],
+    ["Rack and pinion", "120", "WorldPac", 60, { ro: "1019" }, "rejected"],
+    ["Front caliper, left", "35", "NAPA Main St", 9, { partNo: "18-4321", invoice: "449930", ro: "1061" }, "ready"],
+    ["Starter", "40", "O'Reilly", 3, { ro: "1066", vehicle: "2011 Camry, Ortiz" }, ""],
+  ]) {
+    await page.fill("#f-part", part);
+    await page.fill("#f-charge", charge);
+    await page.fill("#f-supplier", supplier);
+    await page.fill("#f-date", daysAgo(ago));
+    for (const [k, v] of Object.entries(extra)) await page.fill(`#f-${k}`, v);
+    await page.click("#f-save");
+    await page.waitForFunction((p) => [...document.querySelectorAll("#cores tbody b")].some((b) => b.textContent === p), part);
+    if (st) await page.locator("#cores tbody tr", { hasText: part }).locator("select").selectOption(st);
+  }
+  await page.locator("#cores tbody tr", { hasText: "AC compressor" }).locator('[data-act="edit"]').click();
+  await page.fill("#f-returnedOn", daysAgo(20));
+  await page.click("#f-save");
+  await page.fill("#f-part", "Brake caliper, right");
+  await page.fill("#f-charge", "35");
+  await page.fill("#f-supplier", "NAPA Main St");
+  await page.fill("#f-invoice", "449930");
+  await page.fill("#f-date", daysAgo(0));
+  await page.evaluate(() => document.activeElement?.blur());
+  await page.evaluate(() => { document.querySelector("#status").textContent = ""; });
+  await shot(page, [".core-tiles"], "cores-tiles");
+  await shot(page, ["#entry"], "cores-add");
+  await shot(page, [".core-list-card"], "cores-list");
+  await page.locator("#suppliers tr", { hasText: "NAPA" }).locator('[data-act="return"]').click();
+  await shot(page, ["#return-list"], "cores-return");
+
   // Markup matrix, labor rate, flat rate pay and markup vs margin, with their sample numbers.
   await page.goto(`${BASE}/tools/markup-matrix/`);
   await shot(page, ["#tiers-h", "#tiers", "#add-tier"], "matrix-tiers");
