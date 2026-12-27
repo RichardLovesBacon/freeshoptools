@@ -37,7 +37,7 @@ try {
     await page.screenshot({ path: `/out/${img.out}` });
     console.log("wrote", img.out);
   }
-  for (const [size, out] of [[180, "assets/img/apple-touch-icon.png"], [32, "assets/img/favicon-32.png"], [512, "assets/img/icon-512.png"]]) {
+  for (const [size, out] of [[180, "assets/img/apple-touch-icon.png"], [32, "assets/img/favicon-32.png"], [192, "assets/img/icon-192.png"], [512, "assets/img/icon-512.png"]]) {
     const p = await browser.newPage({ viewport: { width: size, height: size } });
     await p.goto(`${BASE}/assets/img/icon.svg`);
     await p.screenshot({ path: `/out/${out}`, omitBackground: true });

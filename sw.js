@@ -1,0 +1,76 @@
+// Free Shop Tools service worker: keeps the tools working without a connection.
+// Pages and files come from the network when it answers quickly, and from the cache
+// otherwise. Every successful fetch refreshes the cache, so updates arrive on the next visit.
+// tests/site.test.mjs checks that every page and script is listed in PRECACHE.
+
+const CACHE = "fst-v1";
+const NETWORK_TIMEOUT_MS = 3000;
+
+const PRECACHE = [
+  "/",
+  "/404.html",
+  "/assets/site.css",
+  "/assets/site.js",
+  "/assets/backup.js",
+  "/assets/img/icon.svg",
+  "/assets/img/favicon-32.png",
+  "/assets/img/apple-touch-icon.png",
+  "/assets/img/icon-192.png",
+  "/assets/img/icon-512.png",
+  "/manifest.webmanifest",
+  "/tools/flat-rate-pay/",
+  "/tools/flat-rate-pay/app.js",
+  "/tools/flat-rate-pay/pay.js",
+  "/tools/labor-rate/",
+  "/tools/labor-rate/app.js",
+  "/tools/labor-rate/labor.js",
+  "/tools/markup-margin/",
+  "/tools/markup-margin/app.js",
+  "/tools/markup-margin/margin.js",
+  "/tools/markup-matrix/",
+  "/tools/markup-matrix/app.js",
+  "/tools/markup-matrix/matrix.js",
+  "/tools/repair-invoice/",
+  "/tools/repair-invoice/app.js",
+  "/tools/repair-invoice/doc.js",
+];
+
+self.addEventListener("install", (event) => {
+  event.waitUntil(caches.open(CACHE).then((c) => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+});
+
+self.addEventListener("activate", (event) => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key);
+    await self.clients.claim();
+  })());
+});
+
+self.addEventListener("fetch", (event) => {
+  const req = event.request;
+  const url = new URL(req.url);
+  // Only this site's own files. Lookups to other sites (such as the vehicle database) go straight out.
+  if (req.method !== "GET" || url.origin !== self.location.origin) return;
+  event.respondWith(networkFirst(req));
+});
+
+async function networkFirst(req) {
+  const cache = await caches.open(CACHE);
+  const fromNetwork = fetch(req).then((res) => {
+    if (res.ok && res.type === "basic") cache.put(req, res.clone());
+    return res;
+  });
+  const timeout = new Promise((resolve) => setTimeout(resolve, NETWORK_TIMEOUT_MS));
+  try {
+    const res = await Promise.race([fromNetwork, timeout]);
+    if (res) return res;
+  } catch { /* offline: fall through to the cache */ }
+  const cached = await cache.match(req, { ignoreSearch: true });
+  if (cached) return cached;
+  try {
+    return await fromNetwork;
+  } catch {
+    if (req.mode === "navigate") return (await cache.match("/404.html")) || Response.error();
+    return Response.error();
+  }
+}

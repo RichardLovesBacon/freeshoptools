@@ -260,3 +260,9 @@ table[data-mode="gp"] .col-gp { display: none; }
 .ref-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
 .ref-grid caption { text-align: left; font-weight: 700; padding: 0 0 .4rem; }
 @media (max-width: 760px) { .discount-grid, .ref-grid { grid-template-columns: minmax(0, 1fr); } }
+
+/* Backup and restore, in every footer */
+.backup-bar { display: grid; gap: .5rem; padding: 1rem 1.1rem; margin-bottom: 1.2rem; background: #fff; border: 1px solid var(--line); border-radius: 8px; color: var(--ink); }
+.backup-bar p { margin: 0; }
+.backup-last { color: var(--ink-soft); }
+.backup-msg:empty { display: none; }

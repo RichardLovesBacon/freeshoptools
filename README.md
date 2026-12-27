@@ -37,8 +37,18 @@ Icons and social preview images are generated from `assets/img/icon.svg` and
 ## Adding a tool
 
 Put it in `tools/<name>/index.html`, add its URL to `sitemap.xml`, and give it a title,
-description, canonical link, social image and structured data. `tests/site.test.mjs`
-fails until all of those are in place.
+description, canonical link, social image and structured data. Include the manifest link
+and `/assets/site.js` like the other pages, and list the page and its scripts in `PRECACHE`
+in `sw.js` so the tool works offline. `tests/site.test.mjs` fails until all of those are in
+place.
+
+## Offline use and backups
+
+`sw.js` caches every page so the tools open without a connection, and the site can be
+installed from the browser. `assets/site.js` adds a backup bar to every footer: it downloads
+everything the tools have saved in this browser as one JSON file and restores it later.
+Tools keep their data in localStorage under keys starting with `fst.`, which is what the
+backup picks up.
 
 ## Deploy
 

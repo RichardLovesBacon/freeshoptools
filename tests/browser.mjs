@@ -2,6 +2,7 @@
 // Run with scripts/browser-test.sh, which serves the site and mounts Playwright.
 import { createRequire } from "node:module";
 import assert from "node:assert/strict";
+import fs from "node:fs";
 
 const require = createRequire(import.meta.url);
 const { chromium } = require(process.env.PW_MODULE || "playwright");
@@ -333,6 +334,62 @@ try {
     assert.ok(overflow <= 1, `page is ${overflow}px wider than the screen`);
     await p7.screenshot({ path: `${SHOTS}/margin-phone.png`, fullPage: true });
     await phone.close();
+  });
+
+  // ---- Backup and restore (footer of every page) ----
+  const bctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const bp = await bctx.newPage();
+  bp.on("pageerror", (e) => errors.push(String(e)));
+  let backupPath;
+  await step("backup: download holds every tool's data", async () => {
+    await bp.goto(`${BASE}/tools/labor-rate/`);
+    assert.match(await bp.locator(".backup-last").textContent(), /never/);
+    await bp.fill("#billedPct", "90");
+    await bp.goto(`${BASE}/tools/markup-margin/`);
+    const [dl] = await Promise.all([bp.waitForEvent("download"), bp.click('[data-backup="download"]')]);
+    assert.match(dl.suggestedFilename(), /^free-shop-tools-backup-\d{4}-\d{2}-\d{2}\.json$/);
+    backupPath = await dl.path();
+    const b = JSON.parse(fs.readFileSync(backupPath, "utf8"));
+    assert.equal(b.app, "Free Shop Tools");
+    assert.equal(JSON.parse(b.data["fst.laborRate.v1"]).billedPct, 90);
+    assert.deepEqual(Object.keys(b.data), ["fst.laborRate.v1"]);
+    assert.ok(!Object.keys(b.data).some((k) => k.startsWith("fst.meta.")));
+    assert.match(await bp.locator(".backup-last").textContent(), /today/);
+    assert.match(await bp.locator(".backup-msg").textContent(), /Saved 1 item from/);
+  });
+
+  await step("backup: restore brings the data back", async () => {
+    await bp.evaluate(() => localStorage.clear());
+    await bp.goto(`${BASE}/tools/labor-rate/`);
+    assert.equal(await bp.inputValue("#billedPct"), "85");
+    bp.once("dialog", (d) => { assert.match(d.message(), /Restore the backup from/); d.accept(); });
+    await Promise.all([bp.waitForEvent("load"), bp.setInputFiles('.backup-bar input[type="file"]', backupPath)]);
+    assert.equal(await bp.inputValue("#billedPct"), "90");
+  });
+
+  await step("backup: a wrong file is refused", async () => {
+    await bp.setInputFiles('.backup-bar input[type="file"]', { name: "notes.json", mimeType: "application/json", buffer: Buffer.from('{"hello":1}') });
+    await bp.waitForFunction(() => document.querySelector(".backup-msg").textContent.length > 0);
+    assert.match(await bp.locator(".backup-msg").textContent(), /isn't a Free Shop Tools backup/);
+    assert.equal(await bp.inputValue("#billedPct"), "90");
+  });
+  await bctx.close();
+
+  // ---- Offline ----
+  await step("offline: tools still open without a connection", async () => {
+    const octx = await browser.newContext();
+    const op = await octx.newPage();
+    op.on("pageerror", (e) => errors.push(String(e)));
+    await op.goto(`${BASE}/`);
+    await op.evaluate(async () => { await navigator.serviceWorker.ready; });
+    await octx.setOffline(true);
+    await op.goto(`${BASE}/tools/flat-rate-pay/`);
+    assert.ok((await op.locator("#weekly").textContent()).startsWith("$1,347.33"));
+    await op.goto(`${BASE}/tools/repair-invoice/`);
+    assert.equal(await op.locator("#t-total").textContent(), "$533.12");
+    await op.goto(`${BASE}/no-such-page/`);
+    assert.match(await op.locator("h1").textContent(), /isn't here/);
+    await octx.close();
   });
 
   assert.deepEqual(errors, [], `browser errors: ${errors.join(" | ")}`);

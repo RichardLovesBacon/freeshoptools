@@ -44,8 +44,55 @@ for (const file of PAGES) {
     assert.ok(ld.length > 0, "structured data");
     assert.equal(ld[0]["@context"], "https://schema.org");
     assert.ok(html.includes('rel="icon"'), "icon");
+    assert.ok(html.includes('<link rel="manifest" href="/manifest.webmanifest">'), "manifest link");
+    assert.ok(html.includes('<script type="module" src="/assets/site.js"></script>'), "shared site script");
   });
 }
+
+test("service worker precaches every page and script", () => {
+  const precache = [...read("sw.js").match(/const PRECACHE = \[([\s\S]*?)\];/)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
+
+  for (const file of PAGES) {
+    const entry = "/" + file.replace(/index\.html$/, "");
+    assert.ok(precache.includes(entry), `${entry} missing from sw.js PRECACHE`);
+  }
+
+  for (const d of fs.readdirSync(path.join(ROOT, "tools"), { withFileTypes: true })) {
+    if (d.isDirectory()) {
+      const toolDir = path.join(ROOT, "tools", d.name);
+      if (fs.existsSync(toolDir)) {
+        for (const f of fs.readdirSync(toolDir)) {
+          if (f.endsWith(".js")) {
+            const entry = `/tools/${d.name}/${f}`;
+            assert.ok(precache.includes(entry), `${entry} missing from sw.js PRECACHE`);
+          }
+        }
+      }
+    }
+  }
+
+  for (const entry of ["/assets/site.js", "/assets/backup.js", "/assets/site.css"]) {
+    assert.ok(precache.includes(entry), `${entry} missing from sw.js PRECACHE`);
+  }
+
+  for (const entry of precache) {
+    if (/\.[a-z0-9]+$/.test(entry)) {
+      assert.ok(fs.existsSync(path.join(ROOT, entry.slice(1))), `${entry} in PRECACHE does not exist`);
+    }
+  }
+});
+
+test("web app manifest is valid", () => {
+  const manifest = JSON.parse(read("manifest.webmanifest"));
+  assert.equal(manifest.start_url, "/");
+  assert.equal(manifest.display, "standalone");
+  const icons = manifest.icons || [];
+  assert.ok(icons.some((i) => i.sizes === "192x192"), "missing 192x192 icon");
+  assert.ok(icons.some((i) => i.sizes === "512x512"), "missing 512x512 icon");
+  for (const icon of icons) {
+    assert.ok(fs.existsSync(path.join(ROOT, icon.src.slice(1))), `missing icon ${icon.src}`);
+  }
+});
 
 test("404 page exists and is not indexed", () => {
   assert.ok(read("404.html").includes('<meta name="robots" content="noindex">'));
