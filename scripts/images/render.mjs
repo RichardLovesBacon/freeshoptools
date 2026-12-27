@@ -23,6 +23,10 @@ const IMAGES = [
     title: "Markup vs Margin Calculator",
     sub: "Convert markup and margin, price for a target gross profit, and see what discounts cost.",
   } },
+  { out: "assets/img/og-inspection.png", params: {
+    title: "Multi-Point Inspection Form",
+    sub: "Good, soon or now on every item, tread and brake readings, and a printout for the customer.",
+  } },
   { out: "assets/img/og-help.png", params: {
     title: "Help and how-to guides",
     sub: "Step-by-step guides for every tool, written for the shop, not for computer people.",

@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Multi-Point Vehicle Inspection Form | Free Shop Tools</title>
+<meta name="description" content="Free multi-point vehicle inspection form for repair shops. Mark items good, soon or now, record tread and brake pads, print it and turn it into an estimate.">
+<link rel="canonical" href="https://freeshoptools.com/tools/inspection/">
+<meta property="og:title" content="Multi-Point Vehicle Inspection Form | Free Shop Tools">
+<meta property="og:description" content="A free multi-point inspection checklist for repair shops. Good, soon or now on every item, tread and pad readings, and a printout for the customer.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="module" src="/assets/site.js"></script>
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1c1917">
+<meta property="og:site_name" content="Free Shop Tools">
+<meta property="og:url" content="https://freeshoptools.com/tools/inspection/">
+<meta property="og:image" content="https://freeshoptools.com/assets/img/og-inspection.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Multi-Point Inspection Form",
+  "url": "https://freeshoptools.com/tools/inspection/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "description": "A free multi-point vehicle inspection form for auto repair shops. Mark each item good, needs attention soon or needs attention now, record tire tread, pressure and brake pads, print it for the customer and start an estimate from it.",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
+}
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="../../"><img class="brand-mark" src="../../assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Main"><a href="/help/">Help</a><a href="../../">All tools</a></nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="no-print">
+    <p class="tag">Free tool</p>
+    <h1>Multi-Point Inspection Form</h1>
+    <p class="lead">Go over the vehicle and mark each item Good, Soon or Now. Tread and brake pad readings mark themselves. Print it for the customer, and turn what you found into an estimate with one tap. Free, no signup, and your work stays on this device.</p>
+    <p class="help-link"><a href="/help/inspection/">How to use this tool</a></p>
+  </div>
+
+  <div class="toolbar">
+    <button class="btn btn-primary" id="print" type="button">Print or save as PDF</button>
+    <button class="btn" id="to-estimate" type="button">Make an estimate from this</button>
+    <button class="btn" id="new-insp" type="button">Start a new one</button>
+    <button class="btn btn-quiet" id="edit-list" type="button" aria-pressed="false">Change the checklist</button>
+  </div>
+  <p class="status-msg no-print" id="status" role="status"></p>
+  <input type="file" id="vin-scan-input" accept="image/*" capture="environment" hidden aria-label="Photo of the VIN">
+
+  <details class="card jobs-card no-print" id="saved">
+    <summary><span class="jobs-title">Saved inspections</span> <span class="jobs-count" id="saved-count"></span></summary>
+    <p class="note">Every inspection you fill in is kept here, in this browser. Open one to look at it again or reprint it, or start a new one for the same vehicle.</p>
+    <input type="search" id="saved-search" placeholder="Search by customer, phone, vehicle, plate, VIN or date" aria-label="Search saved inspections">
+    <div class="table-scroll">
+      <table id="saved-table">
+        <thead><tr><th scope="col">Date</th><th scope="col">Customer</th><th scope="col">Vehicle</th><th scope="col">Found</th><th scope="col"><span class="sr-only">Actions</span></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note" id="saved-note"></p>
+  </details>
+
+  <div class="edit-bar no-print" id="edit-bar" hidden>
+    <p><b>Changing the checklist.</b> Rename items, remove the ones you don't check, and add your own. Changes apply to this inspection and every new one.</p>
+    <div class="actions">
+      <button class="btn btn-small btn-primary" id="edit-done" type="button">Done</button>
+      <button class="btn btn-small btn-quiet" id="edit-reset" type="button">Put back the standard checklist</button>
+    </div>
+  </div>
+
+  <form id="insp" class="paper insp-paper" novalidate autocomplete="off">
+    <div class="doc-head">
+      <div>
+        <input class="shop-name" id="shop.name" placeholder="Shop name" aria-label="Shop name">
+        <input class="opt" id="shop.address" placeholder="Address" aria-label="Shop address">
+        <input class="opt" id="shop.phone" placeholder="Phone" aria-label="Shop phone">
+      </div>
+      <div>
+        <p class="doc-title">Vehicle Inspection</p>
+        <div class="doc-meta">
+          <label class="lbl" for="date">Date</label><input id="date" type="date">
+          <label class="lbl" for="tech">Technician</label><input id="tech">
+        </div>
+      </div>
+    </div>
+
+    <div class="doc-parties">
+      <div>
+        <h2>Customer</h2>
+        <input id="customer.name" placeholder="Name" aria-label="Customer name">
+        <input class="opt" id="customer.phone" placeholder="Phone" aria-label="Customer phone">
+      </div>
+      <div>
+        <h2>Vehicle</h2>
+        <div class="veh-grid">
+          <div class="opt-cell"><span class="lbl">Year</span><input id="vehicle.year" inputmode="numeric"></div>
+          <div class="opt-cell"><span class="lbl">Make</span><input id="vehicle.make"></div>
+          <div class="opt-cell"><span class="lbl">Model</span><input id="vehicle.model"></div>
+          <div class="wide opt-cell"><span class="lbl">VIN</span><div class="vin-row"><input id="vehicle.vin" maxlength="20" style="text-transform:uppercase" aria-label="VIN"><button class="btn btn-small no-print" id="vin-scan" type="button" title="Take or pick a photo of the VIN or its barcode">Scan</button><button class="btn btn-small no-print" id="vin-lookup" type="button">Look up</button><button class="btn btn-small no-print" id="recall-check" type="button">Recalls</button></div></div>
+          <div class="opt-cell"><span class="lbl">Plate</span><input id="vehicle.plate" style="text-transform:uppercase"></div>
+          <div class="opt-cell"><span class="lbl">Mileage</span><input id="vehicle.mileage" inputmode="numeric"></div>
+          <div class="opt-cell"><span class="lbl">Engine</span><input id="vehicle.engine"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="vin-panel no-print" id="vin-panel" hidden aria-live="polite">
+      <p id="vin-msg"></p>
+      <div id="recalls"></div>
+      <button class="btn-quiet btn btn-small" id="vin-close" type="button">Close</button>
+    </div>
+
+    <div class="insp-summary" id="summary" aria-live="polite">
+      <p class="insp-counts" id="counts"></p>
+      <div class="insp-found">
+        <div id="found-now" class="found found-now"></div>
+        <div id="found-soon" class="found found-soon"></div>
+      </div>
+    </div>
+
+    <p class="insp-legend" aria-hidden="true">
+      <span><i class="mk mk-good">&#10003;</i> Good</span>
+      <span><i class="mk mk-soon">!</i> Needs attention soon</span>
+      <span><i class="mk mk-now">&#10007;</i> Needs attention now</span>
+    </p>
+
+    <div class="insp-sections" id="sections"></div>
+
+    <div class="insp-readings">
+      <div>
+        <h2>Tires</h2>
+        <table class="readings" id="tire-table">
+          <thead><tr><th scope="col">Tire</th><th scope="col">Tread <span class="unit-h">32nds</span></th><th scope="col">Pressure <span class="unit-h">psi</span></th><th scope="col"><span class="sr-only">Result</span></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div>
+        <h2>Brakes</h2>
+        <table class="readings" id="brake-table">
+          <thead><tr><th scope="col">Pads or shoes</th><th scope="col">Left <span class="unit-h">mm</span></th><th scope="col"><span class="sr-only">Result</span></th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+      <div>
+        <h2>Battery test</h2>
+        <table class="readings">
+          <tbody>
+            <tr><th scope="row">Rated <span class="unit-h">CCA</span></th><td><input id="battery.rated" type="number" min="0" step="10" inputmode="numeric" aria-label="Battery rated cold cranking amps"></td></tr>
+            <tr><th scope="row">Tested <span class="unit-h">CCA</span></th><td><input id="battery.tested" type="number" min="0" step="10" inputmode="numeric" aria-label="Battery tested cold cranking amps"></td></tr>
+            <tr><th scope="row">Result</th><td id="battery-pct" class="battery-pct"></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="doc-section">
+      <h2>Notes and recommendations</h2>
+      <textarea id="notes" rows="2" placeholder="Anything else you noticed, and what you recommend" aria-label="Notes and recommendations"></textarea>
+    </div>
+
+    <div class="sign">
+      <div>Technician</div>
+      <div>Date</div>
+    </div>
+  </form>
+
+  <section class="card settings-card" aria-labelledby="limits-h">
+    <h2 id="limits-h">Tread and brake pad limits</h2>
+    <p class="note">A reading at or below a limit marks that tire or brake Soon or Now on its own. Set them to your shop's standards.</p>
+    <div class="controls">
+      <label class="field"><span>Tread: soon at</span>
+        <div class="unit-input"><input type="number" id="limits.treadSoon" min="0" max="32" step="1" inputmode="numeric"><span class="unit">/32"</span></div></label>
+      <label class="field"><span>Tread: now at</span>
+        <div class="unit-input"><input type="number" id="limits.treadNow" min="0" max="32" step="1" inputmode="numeric"><span class="unit">/32"</span></div></label>
+      <label class="field"><span>Pads: soon at</span>
+        <div class="unit-input"><input type="number" id="limits.padSoon" min="0" max="20" step="0.5" inputmode="decimal"><span class="unit">mm</span></div></label>
+      <label class="field"><span>Pads: now at</span>
+        <div class="unit-input"><input type="number" id="limits.padNow" min="0" max="20" step="0.5" inputmode="decimal"><span class="unit">mm</span></div></label>
+    </div>
+    <p class="note">Your shop details, checklist, limits and every inspection save automatically in this browser. A VIN lookup or recall check sends only the VIN, or the year, make and model, to NHTSA, the US government's vehicle safety agency. A VIN photo you scan is read on this device and never sent anywhere.</p>
+  </section>
+
+  <section class="explain prose" aria-labelledby="how-h">
+    <h2 id="how-h">How to run a multi-point inspection</h2>
+    <p>A multi-point inspection is a quick, consistent look over the whole vehicle every time it's in the shop, whatever it came in for. Done the same way every time, it catches problems before they leave the customer stranded, and it shows the customer what you found instead of just telling them.</p>
+    <h3>Good, Soon and Now</h3>
+    <p>Mark each item <em>Good</em> (green), <em>Soon</em> (yellow: plan for it at the next visit or in the next few months) or <em>Now</em> (red: a safety problem or something likely to fail). Add a short note to anything that isn't good, such as "cracked, leaking at the water pump" or "3/32 inside edge". Customers say yes more often when they see the reason. The printout also carries a symbol for each one, so it still reads on a black and white printer.</p>
+    <h3>Tire tread</h3>
+    <p>Measure the tread with a gauge, in 32nds of an inch, at the most worn groove. Most states set 2/32" as the legal minimum, and tires lose a lot of grip on wet roads well before that, which is why many shops recommend replacing at 4/32". Record the pressure as you found it, and check it against the placard in the driver's door jamb.</p>
+    <h3>Brake pads</h3>
+    <p>Pad thickness is measured in millimetres of friction material left. Many shops recommend replacing pads at 3 to 4 mm and treat 2 mm or less as urgent. Set the limits below to match how your shop does it.</p>
+    <h3>From inspection to estimate</h3>
+    <p>Press <em>Make an estimate from this</em> and the <a href="../repair-invoice/">invoice and estimate maker</a> opens with a new estimate holding the customer, the vehicle and one line for each Soon or Now item. Add the hours, prices and parts, and you have a written estimate to go over with the customer. Price the parts with your <a href="../markup-matrix/">markup matrix</a>.</p>
+    <h3>A paper form for the bay</h3>
+    <p>Press <em>Start a new one</em> and print it before filling anything in to get a blank form with your shop name and checklist. Techs can fill it in by pen, then you enter it here later, or not at all.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device, except a VIN or vehicle you choose to look up, which goes to NHTSA. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>. The tools are free to use. If one saves you time, you can <a href="https://ko-fi.com/richardlovesbacon">chip in on Ko-fi</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

@@ -18,6 +18,12 @@ browser, and nothing a shop enters is sent anywhere.
   can be turned into its invoice, and a VIN fills in the vehicle and lists recalls from
   NHTSA's public APIs (`vin.js`). The VIN, or the year, make and model, is the only thing
   any tool sends off the device.
+- `tools/inspection/` is a multi-point inspection form: Good, Soon or Now on each item,
+  tread, brake pad and battery readings that mark themselves against the shop's limits, a
+  one-page printout, saved inspections in IndexedDB and an editable checklist. "Make an
+  estimate from this" leaves the flagged items in `fst.meta.handoff` and opens the invoice
+  maker, which turns them into a new estimate. The logic is in `inspect.js`; the VIN
+  buttons are shared with the invoice maker through `tools/repair-invoice/vin-ui.js`.
 - `tools/flat-rate-pay/` works out a flat rate technician's pay, with overtime, guarantees
   and comebacks, against an hourly wage.
 - `tools/markup-margin/` converts markup, margin and multiplier and shows what a discount
@@ -69,7 +75,9 @@ every help image loads and every link and section jump on the help pages works.
 installed from the browser. `assets/site.js` adds a backup bar to every footer: it downloads
 everything the tools have saved in this browser as one JSON file and restores it later.
 Tools keep their data in localStorage under keys starting with `fst.`, which is what the
-backup picks up.
+backup picks up, apart from `fst.meta.` keys. Saved jobs and inspections live in IndexedDB
+(`assets/db.js`); every store listed there goes into the backup too. Adding a store means
+raising `DB_VERSION`.
 
 ## Deploy
 

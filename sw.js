@@ -3,7 +3,7 @@
 // otherwise. Every successful fetch refreshes the cache, so updates arrive on the next visit.
 // tests/site.test.mjs checks that every page and script is listed in PRECACHE.
 
-const CACHE = "fst-v4";
+const CACHE = "fst-v5";
 const NETWORK_TIMEOUT_MS = 3000;
 
 const PRECACHE = [
@@ -21,12 +21,18 @@ const PRECACHE = [
   "/manifest.webmanifest",
   "/help/",
   "/help/flat-rate-pay/",
+  "/help/inspection/",
   "/help/labor-rate/",
   "/help/markup-margin/",
   "/help/markup-matrix/",
   "/help/repair-invoice/",
   "/assets/img/help/backup-bar.png",
   "/assets/img/help/flat-rate-results.png",
+  "/assets/img/help/inspection-estimate.png",
+  "/assets/img/help/inspection-items.png",
+  "/assets/img/help/inspection-print.png",
+  "/assets/img/help/inspection-readings.png",
+  "/assets/img/help/inspection-summary.png",
   "/assets/img/help/invoice-jobs.png",
   "/assets/img/help/invoice-toolbar.png",
   "/assets/img/help/invoice-vin.png",
@@ -38,6 +44,9 @@ const PRECACHE = [
   "/tools/flat-rate-pay/",
   "/tools/flat-rate-pay/app.js",
   "/tools/flat-rate-pay/pay.js",
+  "/tools/inspection/",
+  "/tools/inspection/app.js",
+  "/tools/inspection/inspect.js",
   "/tools/labor-rate/",
   "/tools/labor-rate/app.js",
   "/tools/labor-rate/labor.js",
@@ -53,6 +62,7 @@ const PRECACHE = [
   "/tools/repair-invoice/jobs.js",
   "/tools/repair-invoice/vin.js",
   "/tools/repair-invoice/vin-scan.js",
+  "/tools/repair-invoice/vin-ui.js",
 ];
 
 self.addEventListener("install", (event) => {

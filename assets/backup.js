@@ -70,13 +70,15 @@ export function applyBackup(storage, backup) {
   return entries.length;
 }
 
-// "4 items and 12 saved jobs", for messages.
+// "4 items, 12 saved jobs and 3 inspections", for messages.
 export function contentsText(backup) {
   const n = Object.keys(backup.data).length;
-  const jobs = backup.stores?.jobs?.length ?? 0;
-  const parts = [`${n} item${n === 1 ? "" : "s"}`];
-  if (jobs) parts.push(`${jobs} saved job${jobs === 1 ? "" : "s"}`);
-  return parts.join(" and ");
+  const count = (k, one, many) => {
+    const c = backup.stores?.[k]?.length ?? 0;
+    return c ? [`${c} ${c === 1 ? one : many}`] : [];
+  };
+  const parts = [`${n} item${n === 1 ? "" : "s"}`, ...count("jobs", "saved job", "saved jobs"), ...count("inspections", "inspection", "inspections")];
+  return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0];
 }
 
 // "today", "yesterday", "3 days ago" or "never", from an ISO time.

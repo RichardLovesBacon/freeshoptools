@@ -67,6 +67,47 @@ try {
   await shot(page, [".backup-bar"], "backup-bar");
   await page.setViewportSize({ width: 1100, height: 900 });
 
+  // Inspection form: a part-done inspection, its printout, and the estimate made from it.
+  await page.goto(`${BASE}/tools/inspection/`);
+  await page.fill("#tech", "Chris");
+  await page.fill("#customer\\.name", "Dana Price");
+  await page.fill("#customer\\.phone", "(555) 010-0175");
+  await page.fill("#vehicle\\.vin", "1HGCR2F31GA123456");
+  await page.click("#vin-lookup");
+  await page.waitForFunction(() => /NHTSA lists/.test(document.querySelector("#vin-msg").textContent));
+  await page.click("#vin-close");
+  await page.fill("#vehicle\\.mileage", "104,220");
+  await page.fill("#vehicle\\.plate", "7KDX213");
+  await page.click('[data-rest="hood"]');
+  await page.click('[data-item="belts"] [data-status="soon"]');
+  await page.fill('[data-item="belts"] .insp-note', "Cracks across the ribs");
+  await page.click('[data-item="cabin-filter"] [data-status="now"]');
+  await page.fill('[data-item="cabin-filter"] .insp-note', "Clogged with leaves");
+  await page.click('[data-rest="lights"]');
+  await page.click('[data-item="wipers"] [data-status="soon"]');
+  await page.fill('[data-item="wipers"] .insp-note', "Streaking");
+  for (const [k, tread, psi] of [["lf", "5", "33"], ["rf", "5", "32"], ["lr", "3", "30"], ["rr", "3", "31"]]) {
+    await page.fill(`#tires\\.${k}\\.tread`, tread);
+    await page.fill(`#tires\\.${k}\\.psi`, psi);
+  }
+  await page.fill("#brakes\\.front", "2");
+  await page.fill("#brakes\\.rear", "6");
+  await page.fill("#battery\\.rated", "550");
+  await page.fill("#battery\\.tested", "410");
+  await page.evaluate(() => document.activeElement?.blur());
+  await shot(page, ['[data-section="hood"]'], "inspection-items");
+  await shot(page, [".insp-readings"], "inspection-readings");
+  await shot(page, ["#summary"], "inspection-summary");
+  await page.setViewportSize({ width: 900, height: 900 });
+  await page.emulateMedia({ media: "print" });
+  await shot(page, ["#insp"], "inspection-print", 24);
+  await page.emulateMedia({ media: "screen" });
+  await page.setViewportSize({ width: 1100, height: 900 });
+  await page.click("#to-estimate");
+  await page.waitForURL(/repair-invoice/);
+  await page.waitForFunction(() => /from the inspection/.test(document.querySelector("#status").textContent));
+  await shot(page, [".doc-section:has(#concern)", "#lines", ".line-add"], "inspection-estimate");
+
   // Markup matrix, labor rate, flat rate pay and markup vs margin, with their sample numbers.
   await page.goto(`${BASE}/tools/markup-matrix/`);
   await shot(page, ["#tiers-h", "#tiers", "#add-tier"], "matrix-tiers");

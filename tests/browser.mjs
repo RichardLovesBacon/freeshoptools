@@ -511,10 +511,169 @@ try {
     await jp.setInputFiles("#vin-scan-input", "assets/img/help/matrix-check.png");
     await jp.waitForFunction(() => /No VIN found/.test(document.querySelector("#vin-msg").textContent), null, { timeout: 90000 });
   });
+
+  // ---- Inspection form (same browser, so it sees the invoice maker's shop and jobs) ----
+  const insp = `${BASE}/tools/inspection/`;
+  const saved = (n) => jp.waitForFunction((n) => document.querySelectorAll("#saved-table tbody tr").length === n, n);
+  const pressed = (item, st) => jp.getAttribute(`[data-item="${item}"] [data-status="${st}"]`, "aria-pressed");
+
+  await step("inspection: shop comes from the invoice maker, nothing saved until used", async () => {
+    await jp.fill("#shop\\.name", "Main Street Auto");
+    await jp.waitForTimeout(100);
+    await jp.goto(insp);
+    assert.equal(await jp.inputValue("#shop\\.name"), "Main Street Auto");
+    assert.equal(await jp.locator("#sections .insp-item").count(), 27);
+    await jp.click("#saved summary");
+    assert.match(await jp.locator("#saved-note").textContent(), /No saved inspections yet/);
+    assert.match(await jp.locator("#counts").textContent(), /Nothing checked yet/);
+  });
+
+  await step("inspection: marking items and readings fills the summary", async () => {
+    await jp.click('[data-rest="hood"]');
+    assert.equal(await pressed("oil", "good"), "true");
+    await jp.click('[data-item="belts"] [data-status="soon"]');
+    assert.equal(await pressed("belts", "soon"), "true");
+    assert.equal(await pressed("belts", "good"), "false");
+    await jp.fill('[data-item="belts"] .insp-note', "Cracked");
+    await jp.click('[data-item="horn"] [data-status="now"]');
+    await jp.click('[data-item="horn"] [data-status="now"]');
+    assert.equal(await pressed("horn", "now"), "false", "tapping again clears it");
+    await jp.click('[data-item="wipers"] [data-status="now"]');
+    await jp.fill("#tires\\.lf\\.tread", "3");
+    await jp.fill("#tires\\.rf\\.tread", "7");
+    await jp.fill("#brakes\\.front", "2");
+    await jp.fill("#battery\\.rated", "600");
+    await jp.fill("#battery\\.tested", "450");
+    assert.equal(await jp.locator("#counts").textContent(), "2 now \u00b7 2 soon \u00b7 11 good \u00b7 15 not checked");
+    assert.deepEqual(await jp.locator("#found-now li").allTextContents(), ["\u2717Wiper blades", "\u2717Front brake pads: 2 mm"]);
+    assert.deepEqual(await jp.locator("#found-soon li").allTextContents(), ["!Drive belts: Cracked", "!Left front tire: 3/32\" tread"]);
+    assert.equal(await jp.locator("#res-tire-lf .res-soon").count(), 1);
+    assert.equal(await jp.locator("#res-tire-rf .res-good").count(), 1);
+    assert.equal(await jp.locator("#battery-pct").textContent(), "75% of rated");
+  });
+
+  await step("inspection: changing the limits re-marks the readings", async () => {
+    await jp.fill("#limits\\.treadSoon", "7");
+    assert.equal(await jp.locator("#res-tire-rf .res-soon").count(), 1);
+    await jp.fill("#limits\\.treadSoon", "4");
+    assert.equal(await jp.locator("#res-tire-rf .res-good").count(), 1);
+  });
+
+  await step("inspection: VIN lookup fills the vehicle", async () => {
+    await jp.fill("#customer\\.name", "Dana Price");
+    await jp.fill("#vehicle\\.vin", "1HGCR2F31GA123456");
+    await jp.click("#vin-lookup");
+    await jp.waitForFunction(() => document.querySelectorAll("#recalls .recall").length === 2);
+    assert.equal(await jp.inputValue("#vehicle\\.make"), "Toyota");
+    assert.equal(await jp.inputValue("#vehicle\\.engine"), "2.5L 4-cyl");
+    await jp.fill("#vehicle\\.mileage", "84,210");
+    await saved(1);
+    assert.match(await jp.locator("#saved-table tbody tr").first().textContent(), /Dana Price.*2018 Toyota Camry SE.*2 now, 2 soon/);
+  });
+
+  await step("inspection: kept after a reload", async () => {
+    await jp.waitForTimeout(800);
+    await jp.reload();
+    await jp.click("#saved summary");
+    await saved(1);
+    assert.equal(await jp.inputValue("#customer\\.name"), "Dana Price");
+    assert.equal(await pressed("belts", "soon"), "true");
+    assert.equal(await jp.inputValue('[data-item="belts"] .insp-note'), "Cracked");
+    assert.equal(await jp.inputValue("#tires\\.lf\\.tread"), "3");
+  });
+
+  await step("inspection: printout fits one page and hides the controls", async () => {
+    await jp.emulateMedia({ media: "print" });
+    for (const s of [".toolbar", "#saved", "#vin-lookup", '[data-rest="hood"]', ".settings-card"]) {
+      assert.equal(await jp.locator(s).isVisible(), false, `${s} prints`);
+    }
+    assert.equal(await jp.locator('[data-item="horn"] .insp-note').isVisible(), false, "empty notes don't print");
+    assert.equal(await jp.locator('[data-item="belts"] .insp-note').isVisible(), true);
+    const pdf = await jp.pdf({ printBackground: true });
+    assert.equal(pdf.toString("latin1").match(/\/Type\s*\/Page(?![s\w])/g).length, 1, "one page");
+    await jp.emulateMedia({ media: "screen" });
+  });
+
+  await step("inspection: Make an estimate opens the invoice maker with the flagged items", async () => {
+    await jp.click("#to-estimate");
+    await jp.waitForURL(/\/tools\/repair-invoice\/$/);
+    await jp.waitForFunction(() => /from the inspection/.test(document.querySelector("#status").textContent));
+    assert.equal(await jp.inputValue("#customer\\.name"), "Dana Price");
+    assert.equal(await jp.inputValue("#vehicle\\.make"), "Toyota");
+    assert.equal(await jp.inputValue("#vehicle\\.mileageIn"), "84,210");
+    assert.equal(await jp.inputValue("#number"), "1003");
+    assert.match(await jp.inputValue("#concern"), /^Found on multi-point inspection \d+\/\d+\/\d{4}\.$/);
+    const descs = await jp.locator("#lines textarea.desc").evaluateAll((els) => els.map((e) => e.value));
+    assert.deepEqual(descs, ["Wiper blades (needs attention now)", "Front brake pads: 2 mm (needs attention now)",
+      "Drive belts: Cracked (needs attention soon)", "Left front tire: 3/32\" tread (needs attention soon)"]);
+    assert.equal(await jp.evaluate(() => localStorage.getItem("fst.meta.handoff")), null, "used once");
+    await jp.click("#jobs summary");
+    await rows(4);
+    await jp.reload();
+    assert.equal(await jp.inputValue("#number"), "1003", "a reload doesn't make another one");
+  });
+
+  await step("inspection: the checklist can be changed, and new inspections use it", async () => {
+    await jp.goto(insp);
+    await jp.click("#edit-list");
+    assert.equal(await jp.locator("#edit-bar").isVisible(), true);
+    await jp.click('[data-section="hood"] [data-add]');
+    await jp.keyboard.type("Spark plug wires");
+    await jp.click('[data-drop="ps-fluid"]');
+    await jp.click('[data-section="lights"] [data-add]');
+    await jp.click("#edit-done");
+    assert.equal(await jp.locator("#sections .insp-item").count(), 27, "one added, one removed, the blank one dropped");
+    assert.equal(await jp.locator(".insp-label", { hasText: "Spark plug wires" }).count(), 1);
+    await jp.click("#new-insp");
+    assert.equal(await jp.inputValue("#customer\\.name"), "");
+    assert.equal(await jp.inputValue("#shop\\.name"), "Main Street Auto");
+    assert.equal(await jp.locator(".insp-label", { hasText: "Spark plug wires" }).count(), 1);
+    assert.equal(await jp.locator('[data-item="ps-fluid"]').count(), 0);
+    await jp.click("#edit-list");
+    await jp.click("#edit-reset");
+    await jp.click("#edit-done");
+    assert.equal(await jp.locator('[data-item="ps-fluid"]').count(), 1);
+    assert.equal(await jp.locator(".insp-label", { hasText: "Spark plug wires" }).count(), 0);
+  });
+
+  await step("inspection: search, start again for the same vehicle, and back up", async () => {
+    await jp.click("#saved summary");
+    await saved(1);
+    await jp.fill("#saved-search", "camry");
+    await saved(1);
+    await jp.fill("#saved-search", "nobody");
+    assert.match(await jp.locator("#saved-note").textContent(), /No saved inspections match/);
+    await jp.fill("#saved-search", "");
+    await jp.locator('#saved-table [data-act="again"]').click();
+    assert.equal(await jp.inputValue("#customer\\.name"), "Dana Price");
+    assert.equal(await jp.inputValue("#vehicle\\.vin"), "1HGCR2F31GA123456");
+    assert.equal(await jp.inputValue("#vehicle\\.mileage"), "");
+    assert.equal(await pressed("belts", "soon"), "false");
+    await jp.waitForTimeout(800);
+    assert.equal(await jp.locator("#saved-table tbody tr").count(), 1, "not saved until something is entered");
+    await jp.fill("#vehicle\\.mileage", "90,115");
+    await saved(2);
+    const [dl] = await Promise.all([jp.waitForEvent("download"), jp.click('[data-backup="download"]')]);
+    const b = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
+    assert.equal(b.stores.inspections.length, 2);
+    assert.equal(b.stores.jobs.length, 4);
+    assert.match(await jp.locator(".backup-msg").textContent(), /4 saved jobs and 2 inspections/);
+  });
+
+  await step("inspection: phone layout fits", async () => {
+    await jp.setViewportSize({ width: 390, height: 844 });
+    const overflow = await jp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 1, `${overflow}px wider than the screen`);
+    assert.equal(await jp.locator('[data-item="oil"] .insp-note').isVisible(), false, "note box waits for Soon or Now");
+    await jp.click('[data-item="oil"] [data-status="soon"]');
+    assert.equal(await jp.locator('[data-item="oil"] .insp-note').isVisible(), true);
+    await jp.screenshot({ path: `${SHOTS}/inspection-phone.png`, fullPage: true });
+    await jp.setViewportSize({ width: 1280, height: 900 });
+  });
   await jctx.close();
 
   // ---- Help pages ----
-  const HELP = ["/help/", "/help/repair-invoice/", "/help/markup-matrix/", "/help/labor-rate/", "/help/flat-rate-pay/", "/help/markup-margin/"];
+  const HELP = ["/help/", "/help/repair-invoice/", "/help/markup-matrix/", "/help/labor-rate/", "/help/flat-rate-pay/", "/help/markup-margin/", "/help/inspection/"];
   await step("help: every image loads and every link and section jump goes somewhere", async () => {
     const htmlCache = new Map();
     const getHtml = async (u) => {
@@ -575,6 +734,8 @@ try {
     assert.ok((await op.locator("#weekly").textContent()).startsWith("$1,347.33"));
     await op.goto(`${BASE}/tools/repair-invoice/`);
     assert.equal(await op.locator("#t-total").textContent(), "$533.12");
+    await op.goto(`${BASE}/tools/inspection/`);
+    assert.equal(await op.locator("#sections .insp-item").count(), 27);
     await op.goto(`${BASE}/no-such-page/`);
     assert.match(await op.locator("h1").textContent(), /isn't here/);
     await octx.close();

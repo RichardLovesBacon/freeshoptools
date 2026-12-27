@@ -1,10 +1,11 @@
 // Free Shop Tools: a small IndexedDB store for records that outgrow localStorage, such as
-// saved jobs. One database, "fst", with one object store per kind of record, keyed by "id".
-// assets/backup.js includes every store listed in STORES.
+// saved jobs and inspections. One database, "fst", with one object store per kind of record,
+// keyed by "id". assets/backup.js includes every store listed in STORES. Adding a store means
+// raising DB_VERSION.
 
 export const DB_NAME = "fst";
-export const DB_VERSION = 1;
-export const STORES = ["jobs"];
+export const DB_VERSION = 2;
+export const STORES = ["jobs", "inspections"];
 
 let opening = null;
 
@@ -15,7 +16,12 @@ export function openDb() {
     req.onupgradeneeded = () => {
       for (const s of STORES) if (!req.result.objectStoreNames.contains(s)) req.result.createObjectStore(s, { keyPath: "id" });
     };
-    req.onsuccess = () => resolve(req.result);
+    req.onsuccess = () => {
+      const db = req.result;
+      // Another tab is opening a newer version: let it, and reopen on the next use.
+      db.onversionchange = () => { db.close(); opening = null; };
+      resolve(db);
+    };
     req.onerror = () => { opening = null; reject(req.error); };
     req.onblocked = () => { opening = null; reject(new Error("The database is open in another tab with an older version. Close other tabs and reload.")); };
   });

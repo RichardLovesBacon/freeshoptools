@@ -315,3 +315,112 @@ table[data-mode="gp"] .col-gp { display: none; }
   .vin-row input { flex: 1 0 100%; }
   .vin-row .btn-small { min-height: 2.4rem; padding-inline: .9rem; font-size: .9rem; }
 }
+
+/* Multi-point inspection */
+:root { --good: #15803d; --soon: #d97706; --now: #dc2626; }
+.mk { display: inline-grid; place-items: center; width: 1.35em; height: 1.35em; border-radius: 4px; font-style: normal; font-weight: 800; font-size: .9em; line-height: 1; color: #fff; vertical-align: -.2em; }
+.mk-good { background: var(--good); }
+.mk-soon { background: var(--soon); }
+.mk-now { background: var(--now); }
+.res { display: inline-flex; align-items: center; gap: .35rem; font-weight: 700; white-space: nowrap; }
+.res-good { color: var(--good); } .res-soon { color: #92400e; } .res-now { color: var(--bad-ink); }
+.edit-bar { background: var(--accent-soft); border: 1px solid #fed7aa; border-radius: 8px; padding: .8rem 1rem; margin-bottom: 1rem; }
+.edit-bar p { margin: 0 0 .5rem; }
+#edit-list[aria-pressed="true"] { color: var(--accent); }
+.insp-summary { margin-top: 1.1rem; padding: .8rem 1rem; border-radius: 8px; background: #fafaf9; border: 1px solid var(--line-soft); }
+.insp-counts { margin: 0; font-weight: 700; }
+.insp-found { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: .4rem 1.5rem; }
+.found h3 { font-size: .95rem; margin: .7rem 0 .3rem; }
+.found-now h3 { color: var(--bad-ink); } .found-soon h3 { color: #92400e; }
+.found ul { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; font-size: .95rem; }
+.found li .mk { margin-right: .3rem; }
+.insp-legend { display: flex; flex-wrap: wrap; gap: .4rem 1.3rem; font-size: .88rem; color: var(--ink-soft); margin: 1rem 0 0; }
+.insp-sections { display: grid; gap: 0 2rem; }
+.insp-section { margin-top: 1.1rem; }
+.insp-section-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; border-bottom: 2px solid var(--ink); padding-bottom: .2rem; }
+.insp-section-head h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink); margin: 0; }
+.insp-section-head .btn { min-height: 2rem; padding: .1rem .6rem; font-size: .85rem; margin-bottom: .25rem; white-space: nowrap; }
+.insp-section-head .btn:hover { color: var(--good); border-color: var(--good); }
+.insp-section > .btn { margin-top: .5rem; }
+.insp-item { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(9rem, .8fr) auto; gap: .3rem .6rem; align-items: center; padding: .35rem 0; border-bottom: 1px solid var(--line-soft); }
+.insp-item:not(:has(.x-btn)) { grid-template-columns: minmax(0, 1fr) auto minmax(9rem, .8fr); }
+.insp-label { font-weight: 600; }
+.insp-status { display: inline-flex; gap: .3rem; }
+.st { font: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; display: inline-flex; align-items: center; gap: .3rem; min-height: 2.6rem; min-width: 4.4rem; justify-content: center; padding: .2rem .55rem; border: 1px solid var(--line); border-radius: 6px; background: #fff; color: var(--ink-soft); }
+.st .mk { background: #fff; color: var(--line); border: 1px solid var(--line); }
+.st:hover { border-color: var(--ink-soft); color: var(--ink); }
+.st-good[aria-pressed="true"] { background: var(--good); border-color: var(--good); color: #fff; }
+.st-soon[aria-pressed="true"] { background: var(--soon); border-color: var(--soon); color: #fff; }
+.st-now[aria-pressed="true"] { background: var(--now); border-color: var(--now); color: #fff; }
+.st[aria-pressed="true"] .mk { background: transparent; border-color: transparent; color: #fff; }
+.insp-paper .insp-note { min-height: 2.3rem; }
+.insp-readings { display: grid; grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr) minmax(0, 1fr); gap: 0 1.6rem; margin-top: 1.2rem; }
+.insp-readings h2 { font-size: .85rem; text-transform: uppercase; letter-spacing: .06em; margin: 0 0 .2rem; border-bottom: 2px solid var(--ink); padding-bottom: .2rem; }
+.insp-readings h2 + table { margin-bottom: 1rem; }
+.readings th, .readings td { padding: .25rem .35rem; }
+.readings thead th { font-size: .72rem; }
+.readings tbody th { font-weight: 600; text-transform: none; letter-spacing: 0; color: var(--ink); font-size: .95rem; }
+.readings .unit-h { font-weight: 400; text-transform: none; }
+.paper .readings input { width: 4.6rem; text-align: right; font-variant-numeric: tabular-nums; border-color: var(--line); background: #fff; }
+.battery-pct { font-weight: 700; }
+@media (max-width: 760px) {
+  .insp-found, .insp-readings { grid-template-columns: minmax(0, 1fr); }
+  .insp-item, .insp-item:not(:has(.x-btn)) { grid-template-columns: minmax(0, 1fr) auto; padding: .55rem 0; }
+  .insp-label, .insp-label-edit { grid-column: 1 / -1; }
+  .insp-status { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .insp-note { grid-column: 1 / 2; }
+  .insp-item:not(:has(.x-btn)) .insp-note { grid-column: 1 / -1; }
+  /* On a phone the note box appears once an item needs attention, or already has a note. */
+  .insp-item:not(.is-flagged):not(.has-note):not(:focus-within) .insp-note { display: none; }
+  .st { min-height: 2.9rem; }
+}
+@media print {
+  .insp-paper, .insp-paper * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .edit-bar { display: none !important; }
+  .insp-summary { margin-top: .5rem; padding: .35rem .6rem; }
+  .found h3 { margin: .3rem 0 .15rem; font-size: 9.5pt; }
+  .found ul { font-size: 9.5pt; gap: .05rem; }
+  .insp-legend { margin-top: .4rem; font-size: 8.5pt; }
+  .insp-sections { display: block; column-count: 3; column-gap: 1.1rem; }
+  .insp-section { margin-top: .45rem; break-inside: avoid-column; }
+  .insp-section-head { break-after: avoid; }
+  .insp-section:first-child { margin-top: .3rem; }
+  .insp-section-head h2 { font-size: 8.5pt; }
+  .insp-item, .insp-item:not(:has(.x-btn)) { grid-template-columns: auto minmax(0, 1fr); gap: 0 .4rem; padding: .06rem 0; font-size: 9pt; line-height: 1.3; break-inside: avoid; }
+  .insp-status { order: -1; gap: .12rem; }
+  .st { min-height: 0; min-width: 0; padding: 0; border: 0; background: none !important; }
+  .st .st-label { display: none; }
+  .st .mk { width: 1.25em; height: 1.25em; font-size: 8pt; color: transparent; background: #fff; border: 1px solid #a8a29e; }
+  .st-good[aria-pressed="true"] .mk { background: var(--good); border-color: var(--good); color: #fff; }
+  .st-soon[aria-pressed="true"] .mk { background: var(--soon); border-color: var(--soon); color: #fff; }
+  .st-now[aria-pressed="true"] .mk { background: var(--now); border-color: var(--now); color: #fff; }
+  .insp-label { font-weight: 400; }
+  .insp-paper .insp-note { grid-column: 2; font-size: 8.5pt; font-style: italic; min-height: 0; padding: 0 .2rem; }
+  .insp-item:not(.has-note) .insp-note { display: none; }
+  .insp-readings { margin-top: .5rem; break-inside: avoid; }
+  .insp-readings h2 { font-size: 8.5pt; }
+  .insp-readings h2 + table { margin-bottom: .4rem; }
+  .readings th, .readings td { padding: .05rem .3rem; font-size: 9pt; }
+  .paper .readings input { width: 3rem; border-bottom: 1px solid #a8a29e !important; }
+  .insp-paper .veh-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); grid-auto-flow: dense; }
+  .insp-summary .found h3 { margin-top: .2rem; }
+  .insp-paper .sign { margin-top: .7rem; }
+  .insp-paper .doc-section { margin-top: .4rem; }
+  .insp-paper .doc-head { padding-bottom: .5rem; }
+  .insp-paper .doc-parties { margin-top: .5rem; }
+  .insp-paper .doc-title { font-size: 1.5rem; }
+}
+@media print {
+  .paper input::-webkit-calendar-picker-indicator { display: none; }
+  .paper input[type="number"] { -moz-appearance: textfield; }
+  .paper input::-webkit-inner-spin-button, .paper input::-webkit-outer-spin-button { -webkit-appearance: none; margin: 0; }
+  .readings tbody th, .readings td { font-size: 9pt; line-height: 1.25; }
+  .readings .res-label { display: none; }
+  .insp-readings { grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) minmax(0, 1fr); }
+  .insp-paper .insp-item { line-height: 1.25; }
+  .insp-paper .insp-legend { margin-top: .3rem; }
+  .insp-paper #notes { min-height: 2.6rem; }
+  .insp-paper .doc-meta input { min-height: 0; }
+  .insp-paper .insp-item { font-size: 8.5pt; }
+  .insp-paper .veh-grid .lbl { margin-top: .15rem; }
+}

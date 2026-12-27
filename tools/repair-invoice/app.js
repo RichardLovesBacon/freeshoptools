@@ -1,7 +1,7 @@
 // Free Shop Tools: repair estimate, repair order and invoice maker. Everything stays in this browser.
 import { DOC_TYPES, LINE_TYPES, SAMPLE, totals, lineTotal, money, blankLine } from "./doc.js";
 import { newId, worthSaving, search, nextFreeNumber, asInvoice, forReturningCustomer } from "./jobs.js";
-import { cleanVin, vinProblem, checkDigitOk, decodeUrl, recallsUrl, parseDecode, parseRecalls } from "./vin.js";
+import { wireVin } from "./vin-ui.js";
 import { getAll, put, remove } from "../../assets/db.js";
 
 const STORE_KEY = "fst.repairInvoice.v1";
@@ -358,144 +358,50 @@ function makeInvoice() {
 }
 
 // ---- VIN lookup and recalls ----
-function hideVinPanel() { $("vin-panel").hidden = true; }
+const vin = wireVin({
+  vehicle: () => doc.vehicle,
+  fill(fields) {
+    for (const [k, v] of Object.entries(fields)) {
+      setPath(doc, `vehicle.${k}`, v);
+      $(`vehicle.${k}`).value = v;
+    }
+    if (Object.keys(fields).some((k) => k !== "vin")) {
+      delete doc.sample;
+      jobDirty = true;
+      update();
+    }
+  },
+});
+const hideVinPanel = () => vin.hide();
 
-function vinMessage(text, isBad = false) {
-  $("vin-panel").hidden = false;
-  $("vin-msg").textContent = text;
-  $("vin-msg").className = isBad ? "bad" : "";
-  $("recalls").textContent = "";
-}
+// ---- An estimate started from the inspection form ----
+const HANDOFF_KEY = "fst.meta.handoff";
 
-async function getJson(url) {
-  const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 12000);
+// The inspection form leaves the flagged items here and opens this page.
+function takeHandoff() {
+  let h;
   try {
-    const res = await fetch(url, { signal: ctl.signal });
-    if (!res.ok) throw new Error(String(res.status));
-    return await res.json();
-  } finally {
-    clearTimeout(t);
-  }
-}
-
-const OFFLINE = "Couldn't reach NHTSA's vehicle database. Check your internet connection and try again.";
-
-// extra: notes to show first, such as where a scanned VIN came from.
-async function lookUpVin(extra = []) {
-  const el = $("vehicle.vin");
-  const vin = cleanVin(el.value);
-  el.value = vin;
-  setPath(doc, "vehicle.vin", vin);
-  const problem = vinProblem(vin);
-  if (problem) return vinMessage([...extra, problem].join(" "), true);
-  vinMessage([...extra, "Looking up the VIN\u2026"].join(" "));
-  let decoded;
-  try {
-    decoded = parseDecode(await getJson(decodeUrl(vin)));
-  } catch {
-    return vinMessage([...extra, OFFLINE].join(" "), true);
-  }
-  if (decoded.error) return vinMessage([...extra, decoded.error].join(" "), true);
-  for (const [k, v] of Object.entries(decoded.vehicle)) {
-    if (!v) continue;
-    setPath(doc, `vehicle.${k}`, v);
-    $(`vehicle.${k}`).value = v;
-  }
-  delete doc.sample;
+    h = JSON.parse(localStorage.getItem(HANDOFF_KEY) || "null");
+    localStorage.removeItem(HANDOFF_KEY);
+  } catch { return; }
+  if (!h || h.kind !== "estimate" || !Array.isArray(h.lines)) return;
+  flushJob();
+  const next = {
+    ...doc,
+    type: "estimate",
+    number: nextFreeNumber(doc.number, jobs),
+    date: today(),
+    customer: { name: "", phone: "", email: "", ...h.customer },
+    vehicle: { year: "", make: "", model: "", engine: "", vin: "", plate: "", mileageIn: "", mileageOut: "", ...h.vehicle },
+    concern: String(h.concern || ""),
+    lines: h.lines.length ? h.lines.map((l) => ({ ...blankLine(l.type), ...l })) : [blankLine("labor"), blankLine("part")],
+    settings: { ...doc.settings, discount: "", paid: "" },
+  };
+  for (const k of ["id", "savedAt", "fromId", "sample"]) delete next[k];
+  showDoc(next);
   jobDirty = true;
   update();
-  const notes = [...extra];
-  if (decoded.warning) notes.push(decoded.warning);
-  else if (!checkDigitOk(vin) && !extra.some((n) => /check digit/.test(n))) notes.push("The VIN's check digit doesn't add up, so it may be mistyped.");
-  await showRecalls(decoded.vehicle.year, decoded.vehicle.make, decoded.recallModel, notes);
-}
-
-// Read the VIN from a photo, then look it up as if it had been typed.
-async function scanPhoto() {
-  const input = $("vin-scan-input");
-  const file = input.files[0];
-  input.value = "";
-  if (!file) return;
-  vinMessage("Reading the photo\u2026");
-  let scanVin;
-  try {
-    ({ scanVin } = await import("./vin-scan.js"));
-  } catch {
-    return vinMessage("The scanner couldn't load. It needs an internet connection the first time you use it.", true);
-  }
-  let found;
-  try {
-    found = await scanVin(file, (text) => vinMessage(text));
-  } catch {
-    return vinMessage("The scanner couldn't load or couldn't read that photo. The first scan needs an internet connection. You can also type the VIN in.", true);
-  }
-  if (!found) {
-    return vinMessage("No VIN found in that photo. Get close so the VIN or its barcode fills most of the picture, avoid glare and shadows, and hold steady. Or type the VIN in.", true);
-  }
-  $("vehicle.vin").value = found.vin;
-  const notes = [found.source === "barcode"
-    ? `Read ${found.vin} from the barcode.`
-    : `Read ${found.vin} from the photo. Check it against the car before you rely on it.`];
-  if (found.how === "corrected") notes.push("One unclear character was worked out from the VIN's check digit.");
-  if (found.how === "unchecked") notes.push("Its check digit doesn't add up. That's normal for some imports, but it can also mean a misread.");
-  await lookUpVin(notes);
-}
-
-async function checkRecalls() {
-  const v = doc.vehicle;
-  if (!v.year || !v.make || !v.model) return vinMessage("Fill in the year, make and model first, or look up the VIN.", true);
-  await showRecalls(v.year, v.make, v.model, []);
-}
-
-async function showRecalls(year, make, model, notes) {
-  vinMessage([...notes, "Checking recalls\u2026"].join(" "));
-  let list;
-  try {
-    list = parseRecalls(await getJson(recallsUrl(year, make, model)));
-    // A model typed with its trim ("Accord EX-L") may need the plain name.
-    const plain = String(model).split(" ")[0];
-    if (!list.length && plain !== model) list = parseRecalls(await getJson(recallsUrl(year, make, plain)));
-  } catch {
-    return vinMessage([...notes, OFFLINE].join(" "), true);
-  }
-  const name = `${year} ${make} ${String(model).split(" ")[0]}`;
-  vinMessage([...notes, list.length
-    ? `NHTSA lists ${list.length} recall${list.length === 1 ? "" : "s"} for the ${name}.`
-    : `NHTSA lists no recalls for the ${name}.`].join(" "), notes.some((n) => /flagged|doesn't add up|mistyped/.test(n)));
-  if (!list.length) return;
-  const box = $("recalls");
-  const tip = document.createElement("p");
-  tip.className = "note";
-  tip.append("These are recalls for the model. To see whether this vehicle's have been done, enter its VIN at ");
-  const a = document.createElement("a");
-  a.href = "https://www.nhtsa.gov/recalls";
-  a.target = "_blank";
-  a.rel = "noopener";
-  a.textContent = "nhtsa.gov/recalls";
-  tip.append(a, ".");
-  box.append(tip);
-  for (const r of list) {
-    const d = document.createElement("details");
-    d.className = "recall";
-    const s = document.createElement("summary");
-    if (r.parkIt || r.parkOutside) {
-      const w = document.createElement("b");
-      w.className = "bad";
-      w.textContent = r.parkIt ? "Don't drive: " : "Park outside: ";
-      s.append(w);
-    }
-    s.append(`${r.component.toLowerCase().split(":").map((x) => x.trim()).join(" \u203a ")} (${r.campaign}, ${r.date})`);
-    d.append(s);
-    for (const [label, text] of [["", r.summary], ["Risk: ", r.consequence], ["Fix: ", r.remedy]]) {
-      if (!text) continue;
-      const p = document.createElement("p");
-      if (label) { const b = document.createElement("b"); b.textContent = label; p.append(b); }
-      p.append(text);
-      d.append(p);
-    }
-    box.append(d);
-  }
+  status(`New estimate ${doc.number} from the inspection, with ${h.lines.length} line${h.lines.length === 1 ? "" : "s"}. Add the hours and prices, and parts for each repair.`);
 }
 
 function onBlur(e) {
@@ -517,12 +423,6 @@ function init() {
   document.querySelector(".settings-card").addEventListener("change", onInput);
   $("type").addEventListener("change", (e) => { doc.type = e.target.value; jobDirty = true; update(); });
   $("to-invoice").addEventListener("click", makeInvoice);
-  $("vin-lookup").addEventListener("click", () => lookUpVin());
-  $("vin-scan").addEventListener("click", () => $("vin-scan-input").click());
-  $("vin-scan-input").addEventListener("change", scanPhoto);
-  $("recall-check").addEventListener("click", checkRecalls);
-  $("vin-close").addEventListener("click", hideVinPanel);
-  $("vehicle.vin").addEventListener("keydown", (e) => { if (e.key === "Enter") { e.preventDefault(); lookUpVin(); } });
   $("jobs-table").addEventListener("click", onJobAction);
   $("jobs-search").addEventListener("input", renderJobs);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flushJob(); });
@@ -543,7 +443,7 @@ function init() {
     flushJob();
     showDoc(freshSample());
   });
-  loadJobs();
+  loadJobs().then(takeHandoff);
 }
 
 init();
