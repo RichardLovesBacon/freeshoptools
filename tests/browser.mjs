@@ -492,6 +492,56 @@ try {
   });
   await jctx.close();
 
+  // ---- Help pages ----
+  const HELP = ["/help/", "/help/repair-invoice/", "/help/markup-matrix/", "/help/labor-rate/", "/help/flat-rate-pay/", "/help/markup-margin/"];
+  await step("help: every image loads and every link and section jump goes somewhere", async () => {
+    const htmlCache = new Map();
+    const getHtml = async (u) => {
+      if (!htmlCache.has(u)) {
+        const res = await page.request.get(`${BASE}${u}`);
+        assert.equal(res.status(), 200, `${u} returned ${res.status()}`);
+        htmlCache.set(u, await res.text());
+      }
+      return htmlCache.get(u);
+    };
+    for (const h of HELP) {
+      await page.goto(`${BASE}${h}`);
+      const broken = await page.evaluate(async () => {
+        const imgs = [...document.querySelectorAll("main img")];
+        await Promise.all(imgs.map((i) => { i.loading = "eager"; return i.decode().catch(() => {}); }));
+        return imgs.filter((i) => !i.naturalWidth).map((i) => i.src);
+      });
+      assert.deepEqual(broken, [], `broken images on ${h}`);
+      const links = await page.evaluate(() => [...document.querySelectorAll("main a[href]")].map((a) => a.href));
+      for (const href of links) {
+        const u = new URL(href);
+        if (u.origin !== new URL(BASE).origin) continue;
+        const html = await getHtml(u.pathname);
+        if (u.hash) assert.ok(html.includes(`id="${u.hash.slice(1)}"`), `${h} links to missing section ${u.pathname}${u.hash}`);
+      }
+    }
+  });
+
+  await step("help: tool pages link to their guide, and guides fit a phone", async () => {
+    await page.goto(`${BASE}/tools/labor-rate/`);
+    await page.click("text=How to use this tool");
+    assert.match(page.url(), /\/help\/labor-rate\/$/);
+    assert.match(await page.locator("h1").textContent(), /labor rate/i);
+    const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+    const hp = await phone.newPage();
+    hp.on("pageerror", (e) => errors.push(String(e)));
+    for (const h of HELP) {
+      await hp.goto(`${BASE}${h}`);
+      const overflow = await hp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert.ok(overflow <= 1, `${h} is ${overflow}px wider than the screen`);
+    }
+    await hp.goto(`${BASE}/help/repair-invoice/`);
+    await hp.screenshot({ path: `${SHOTS}/help-invoice-phone.png`, fullPage: true });
+    await phone.close();
+    await page.goto(`${BASE}/help/`);
+    await page.screenshot({ path: `${SHOTS}/help-desktop.png`, fullPage: true });
+  });
+
   // ---- Offline ----
   await step("offline: tools still open without a connection", async () => {
     const octx = await browser.newContext();

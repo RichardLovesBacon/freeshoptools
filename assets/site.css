@@ -286,3 +286,26 @@ table[data-mode="gp"] .col-gp { display: none; }
 .recall { border-top: 1px solid var(--line-soft); padding: .4rem 0; }
 .recall summary { cursor: pointer; }
 .recall p { font-size: .92rem; }
+
+/* Help pages and links to them */
+.site-header nav { display: flex; gap: 1.3rem; }
+.site-header nav a[aria-current="page"] { color: #fff; text-decoration: underline; text-underline-offset: .3em; }
+.help-link { margin: -.2rem 0 1rem; font-weight: 600; }
+.crumbs { font-size: .9rem; color: var(--ink-soft); margin: 0 0 .2rem; }
+.help .tool-grid { margin-top: .5rem; }
+.jump-list { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(15rem, 1fr)); gap: .5rem; }
+.jump-list a { display: block; padding: .75rem 1rem; background: #fff; border: 1px solid var(--line); border-radius: 8px; font-weight: 600; text-decoration: none; }
+.jump-list a:hover { border-color: var(--accent); }
+.toc { display: flex; flex-wrap: wrap; gap: .4rem; margin: .5rem 0 1rem; }
+.toc a { padding: .35rem .75rem; border: 1px solid var(--line); border-radius: 999px; background: #fff; font-size: .92rem; text-decoration: none; }
+.toc a:hover { border-color: var(--accent); }
+.help h2 { scroll-margin-top: 1rem; }
+.steps { counter-reset: step; list-style: none; padding: 0; }
+.steps > li { counter-increment: step; position: relative; padding: .1rem 0 .1rem 2.6rem; margin: 0 0 .85rem; line-height: 1.55; }
+.steps > li::before { content: counter(step); position: absolute; left: 0; top: 0; width: 1.8rem; height: 1.8rem; border-radius: 50%; background: var(--accent); color: var(--accent-ink); font-weight: 800; display: grid; place-items: center; font-size: .95rem; }
+.help-shot { margin: 1rem 0 1.3rem; }
+.help-shot img { display: block; max-width: 100%; height: auto; border: 1px solid var(--line); border-radius: 8px; box-shadow: 0 1px 3px rgba(0,0,0,.06); }
+.help-shot figcaption { font-size: .88rem; color: var(--ink-soft); margin-top: .4rem; }
+.tip { background: #fff7ed; border-left: 4px solid var(--accent); padding: .7rem 1rem; border-radius: 0 6px 6px 0; }
+.help-more { margin-top: 2.5rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--ink-soft); }
+@media print { .help-shot img { max-height: 9cm; width: auto; } .tip { break-inside: avoid; } }

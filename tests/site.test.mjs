@@ -8,10 +8,12 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const SITE = "https://freeshoptools.com";
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 
-const PAGES = ["index.html"];
-for (const d of fs.readdirSync(path.join(ROOT, "tools"), { withFileTypes: true })) {
-  if (d.isDirectory() && fs.existsSync(path.join(ROOT, "tools", d.name, "index.html"))) {
-    PAGES.push(`tools/${d.name}/index.html`);
+const PAGES = ["index.html", "help/index.html"];
+for (const dir of ["tools", "help"]) {
+  for (const d of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
+    if (d.isDirectory() && fs.existsSync(path.join(ROOT, dir, d.name, "index.html"))) {
+      PAGES.push(`${dir}/${d.name}/index.html`);
+    }
   }
 }
 const urlFor = (file) => `${SITE}/${file.replace(/index\.html$/, "")}`;

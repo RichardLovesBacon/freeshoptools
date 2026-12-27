@@ -1,0 +1,17 @@
+{
+ "Results": [
+  {
+   "ErrorCode": "0",
+   "ErrorText": "0 - VIN decoded clean. Check Digit (9th position) is correct",
+   "ModelYear": "2016",
+   "Make": "HONDA",
+   "Model": "Accord",
+   "Trim": "LX",
+   "DisplacementL": "2.4",
+   "EngineCylinders": "4",
+   "EngineConfiguration": "In-Line",
+   "FuelTypePrimary": "Gasoline",
+   "ElectrificationLevel": ""
+  }
+ ]
+}

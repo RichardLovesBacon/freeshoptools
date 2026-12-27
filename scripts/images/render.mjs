@@ -23,6 +23,10 @@ const IMAGES = [
     title: "Markup vs Margin Calculator",
     sub: "Convert markup and margin, price for a target gross profit, and see what discounts cost.",
   } },
+  { out: "assets/img/og-help.png", params: {
+    title: "Help and how-to guides",
+    sub: "Step-by-step guides for every tool, written for the shop, not for computer people.",
+  } },
   { out: "assets/img/og-markup-matrix.png", params: {
     title: "Parts Markup Matrix",
     sub: "Build your parts pricing tiers and catch price cliffs. Free for repair shops.",

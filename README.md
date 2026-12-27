@@ -52,6 +52,15 @@ and `/assets/site.js` like the other pages, and list the page and its scripts in
 in `sw.js` so the tool works offline. `tests/site.test.mjs` fails until all of those are in
 place.
 
+## Help pages
+
+`help/` has a how-to guide for each tool plus a general page on saving, backups, installing
+and printing, written for people in the shop rather than for developers: short numbered
+steps, plain words, real screenshots. When a tool's buttons or labels change, update its
+guide and rerun `scripts/make-images.sh`, which retakes the screenshots in
+`assets/img/help/` (see `scripts/images/help-shots.mjs`). The browser tests check that
+every help image loads and every link and section jump on the help pages works.
+
 ## Offline use and backups
 
 `sw.js` caches every page so the tools open without a connection, and the site can be

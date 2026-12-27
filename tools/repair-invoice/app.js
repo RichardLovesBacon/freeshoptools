@@ -58,7 +58,9 @@ const JOB_SAVE_DELAY_MS = 600;
 
 function status(text) { $("status").textContent = text; }
 
-async function writeJob() {
+// Copies the open document into history right away; the database write finishes on its own,
+// so switching to another document never waits for it.
+function writeJob() {
   clearTimeout(jobTimer);
   jobTimer = null;
   if (!jobsReady || !worthSaving(doc)) return;
@@ -70,7 +72,7 @@ async function writeJob() {
   const i = jobs.findIndex((j) => j.id === record.id);
   if (i >= 0) jobs[i] = record; else jobs.push(record);
   renderJobs();
-  try { await put("jobs", record); } catch { status("Saved jobs aren't available in this browser, so this one wasn't kept in history."); }
+  put("jobs", record).catch(() => status("Saved jobs aren't available in this browser, so this one wasn't kept in history."));
 }
 
 function scheduleJobSave() {
@@ -79,7 +81,7 @@ function scheduleJobSave() {
 }
 
 // Save the open document now, before switching to another.
-const flushJob = () => (jobTimer ? writeJob() : Promise.resolve());
+const flushJob = () => { if (jobTimer) writeJob(); };
 
 const JOB_ROWS = 50;
 function renderJobs() {
@@ -131,7 +133,7 @@ async function onJobAction(e) {
   if (!b) return;
   const job = jobs.find((j) => j.id === b.closest("tr").dataset.id);
   if (!job) return;
-  await flushJob();
+  flushJob();
   const name = `${(DOC_TYPES[job.type] || DOC_TYPES.estimate).label} ${job.number}`;
   if (b.dataset.job === "open") {
     showDoc(withDefaults(structuredClone(job)));
@@ -325,7 +327,7 @@ async function newDocument() {
   if (!confirm(kept
     ? "Start a new document? This one stays in Saved jobs. Your shop details and settings carry over."
     : "Start a new document? Your shop details and settings stay. The current customer, vehicle and lines are cleared.")) return;
-  await flushJob();
+  flushJob();
   const next = {
     ...doc,
     type: "estimate",
@@ -344,11 +346,11 @@ async function newDocument() {
   $("customer.name").focus();
 }
 
-async function makeInvoice() {
-  await flushJob();
+function makeInvoice() {
+  flushJob();
   const from = DOC_TYPES[doc.type]?.label || "estimate";
   const hadJob = worthSaving(doc) && jobsReady;
-  if (hadJob && !doc.id) await writeJob();
+  if (hadJob && !doc.id) writeJob();
   showDoc(asInvoice(doc, today()));
   jobDirty = true;
   update();
@@ -451,7 +453,7 @@ async function showRecalls(year, make, model, notes) {
       w.textContent = r.parkIt ? "Don't drive: " : "Park outside: ";
       s.append(w);
     }
-    s.append(`${r.component.toLowerCase()} (${r.campaign}, ${r.date})`);
+    s.append(`${r.component.toLowerCase().split(":").map((x) => x.trim()).join(" \u203a ")} (${r.campaign}, ${r.date})`);
     d.append(s);
     for (const [label, text] of [["", r.summary], ["Risk: ", r.consequence], ["Fix: ", r.remedy]]) {
       if (!text) continue;
