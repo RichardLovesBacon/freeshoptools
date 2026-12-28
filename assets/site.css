@@ -621,3 +621,24 @@ table[data-mode="gp"] .col-gp { display: none; }
   #history th, #history td { line-height: 1.2; font-size: 9pt; }
   .kpi-tips li { line-height: 1.3; }
 }
+
+/* How-to guides */
+.guide h2 { scroll-margin-top: 1rem; }
+.short-answer { max-width: 46rem; background: var(--accent-soft); border: 1px solid #fed7aa; border-left: 5px solid var(--accent); border-radius: 0 8px 8px 0; padding: .9rem 1.1rem; margin: .6rem 0 1rem; font-size: 1.05rem; }
+.short-answer p { margin: 0; }
+.short-answer .short-label { font-size: .78rem; font-weight: 800; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); margin-bottom: .25rem; }
+.guide .prose table { margin: .6rem 0 1rem; }
+.guide .prose th { white-space: normal; }
+.guide .prose tbody th { text-transform: none; letter-spacing: 0; font-size: inherit; color: var(--ink); font-weight: 700; white-space: normal; }
+.guide .chart-table td { text-align: right; }
+.guide .chart-table td:first-child { text-align: left; font-weight: 700; }
+.formula { font-weight: 700; font-size: 1.05rem; padding: .5rem .8rem; background: #fff; border: 1px solid var(--line); border-radius: 6px; display: inline-block; }
+.guide-cta { max-width: 46rem; border-left: 5px solid var(--accent); margin-top: 2rem; }
+.guide-cta p { margin: .3rem 0; }
+.guide-cta .guide-cta-title { font-weight: 800; font-size: 1.1rem; }
+.guide-related { max-width: 46rem; }
+.guide-related ul { padding-left: 1.2rem; }
+.guide-related li { margin: .3rem 0; }
+.guide-meta { margin-top: 2rem; padding-top: 1rem; border-top: 1px solid var(--line); color: var(--ink-soft); font-size: .9rem; max-width: 46rem; }
+@media (max-width: 600px) { .guide .prose table { width: 100%; font-size: .92rem; } .guide .prose th, .guide .prose td { padding: .45rem .35rem; } }
+a.btn { text-decoration: none; }

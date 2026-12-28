@@ -37,6 +37,14 @@ browser, and nothing a shop enters is sent anywhere.
   against targets the shop sets and against the month before. Each month is kept in
   localStorage (`fst.shopKpi.v1`) and can be exported as CSV. The logic is in `kpi.js`.
 
+## Guides
+
+`guides/` holds plain-language articles for shop owners (labor rate, effective labor rate,
+markup vs margin, diagnostic and shop supplies fees, flat rate pay, core charges, KPIs). Each
+has a short answer at the top, a worked example whose numbers match the tool it links to,
+and related guides. Tool pages link to their guides at the end of their explanations, and
+the home page lists them all.
+
 ## Run locally
 
 ES modules need a web server, so opening the file directly won't work:

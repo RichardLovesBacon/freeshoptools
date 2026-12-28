@@ -1026,6 +1026,58 @@ try {
     await page.screenshot({ path: `${SHOTS}/help-desktop.png`, fullPage: true });
   });
 
+  // ---- Guides ----
+  await step("guides: the hub lists every guide, and every link and section jump goes somewhere", async () => {
+    await page.goto(`${BASE}/guides/`);
+    const guides = await page.locator("main a.card").evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
+    assert.equal(guides.length, 8);
+    assert.equal(await page.locator('.site-header a[href="/guides/"]').getAttribute("aria-current"), "page");
+    await page.goto(`${BASE}/`);
+    const home = await page.locator("main .home-guides a").evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
+    assert.deepEqual([...home].sort(), [...guides].sort(), "the home page lists the same guides");
+    const seen = new Map();
+    for (const g of ["/guides/", ...guides]) {
+      await page.goto(`${BASE}${g}`);
+      if (g !== "/guides/") {
+        assert.equal(await page.locator('.site-header a[href="/guides/"]').getAttribute("aria-current"), "true");
+        assert.equal(await page.locator(".short-answer").count(), 1, `${g} has a short answer`);
+        assert.ok(await page.locator(".guide-cta a.btn").count() === 1, `${g} links to its tool`);
+      }
+      const links = await page.evaluate(() => [...document.querySelectorAll("main a[href]")].map((a) => a.href));
+      for (const href of links) {
+        const u = new URL(href);
+        if (u.origin !== new URL(BASE).origin) continue;
+        if (!seen.has(u.pathname)) {
+          const res = await page.request.get(`${BASE}${u.pathname}`);
+          assert.equal(res.status(), 200, `${g} links to ${u.pathname}, which returned ${res.status()}`);
+          seen.set(u.pathname, await res.text());
+        }
+        if (u.hash) assert.ok(seen.get(u.pathname).includes(`id="${u.hash.slice(1)}"`), `${g} links to missing section ${u.pathname}${u.hash}`);
+      }
+    }
+  });
+
+  await step("guides: tools link to their guides, and guides fit a phone", async () => {
+    await page.goto(`${BASE}/tools/core-tracker/`);
+    await page.click(".guide-links-line a");
+    assert.match(page.url(), /\/guides\/core-charges\/$/);
+    const phone = await browser.newContext({ viewport: { width: 390, height: 844 }, deviceScaleFactor: 2 });
+    const gp = await phone.newPage();
+    gp.on("pageerror", (e) => errors.push(String(e)));
+    await gp.goto(`${BASE}/guides/`);
+    const guides = await gp.locator("main a.card").evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
+    for (const g of ["/guides/", ...guides]) {
+      await gp.goto(`${BASE}${g}`);
+      const overflow = await gp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+      assert.ok(overflow <= 1, `${g} is ${overflow}px wider than the screen`);
+    }
+    await gp.goto(`${BASE}/guides/markup-vs-margin/`);
+    await gp.screenshot({ path: `${SHOTS}/guide-phone.png`, fullPage: true });
+    await phone.close();
+    await page.goto(`${BASE}/guides/auto-repair-labor-rate/`);
+    await page.screenshot({ path: `${SHOTS}/guide-desktop.png`, fullPage: true });
+  });
+
   // ---- Offline ----
   await step("offline: tools still open without a connection", async () => {
     const octx = await browser.newContext();
@@ -1044,6 +1096,8 @@ try {
     assert.match(await op.locator("h1").textContent(), /Core Charge Tracker/);
     await op.goto(`${BASE}/tools/shop-kpi/`);
     assert.equal(await op.locator("#k-aro .kpi-val").textContent(), "$500.00");
+    await op.goto(`${BASE}/guides/shop-kpis/`);
+    assert.match(await op.locator("h1").textContent(), /KPIs/);
     await op.goto(`${BASE}/no-such-page/`);
     assert.match(await op.locator("h1").textContent(), /isn't here/);
     await octx.close();

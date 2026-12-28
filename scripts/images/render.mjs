@@ -35,6 +35,42 @@ const IMAGES = [
     title: "Shop KPI Calculator",
     sub: "Car count, average repair order, effective labor rate and gross profit, month by month.",
   } },
+  { out: "assets/img/og-guides.png", params: {
+    title: "Guides for independent repair shops",
+    sub: "Pricing, pay and the numbers behind the shop, in plain language.",
+  } },
+  { out: "assets/img/og-guide-labor-rate.png", params: {
+    title: "How much should a shop charge per hour?",
+    sub: "Work out your labor rate from your own costs, with a worked example.",
+  } },
+  { out: "assets/img/og-guide-effective-labor-rate.png", params: {
+    title: "Effective labor rate",
+    sub: "What you really collect per billed hour, and how to raise it.",
+  } },
+  { out: "assets/img/og-guide-markup-vs-margin.png", params: {
+    title: "Markup vs margin for auto parts",
+    sub: "Why a 50% markup is only a 33% gross profit, with a chart.",
+  } },
+  { out: "assets/img/og-guide-diagnostic-fees.png", params: {
+    title: "How to charge for diagnostic time",
+    sub: "Pricing diagnosis and explaining it to customers.",
+  } },
+  { out: "assets/img/og-guide-shop-supplies-fee.png", params: {
+    title: "Shop supplies fees",
+    sub: "What they cover, how to work them out and how to show them.",
+  } },
+  { out: "assets/img/og-guide-flat-rate-vs-hourly.png", params: {
+    title: "Flat rate vs hourly pay for mechanics",
+    sub: "How each works, and what overtime law still requires.",
+  } },
+  { out: "assets/img/og-guide-core-charges.png", params: {
+    title: "How core charges work",
+    sub: "Deposits, returns and credits, and how shops lose core money.",
+  } },
+  { out: "assets/img/og-guide-shop-kpis.png", params: {
+    title: "Auto repair shop KPIs",
+    sub: "The numbers worth checking every month.",
+  } },
   { out: "assets/img/og-help.png", params: {
     title: "Help and how-to guides",
     sub: "Step-by-step guides for every tool, written for the shop, not for computer people.",
