@@ -1030,7 +1030,7 @@ try {
   await step("guides: the hub lists every guide, and every link and section jump goes somewhere", async () => {
     await page.goto(`${BASE}/guides/`);
     const guides = await page.locator("main a.card").evaluateAll((as) => as.map((a) => new URL(a.href).pathname));
-    assert.equal(guides.length, 8);
+    assert.equal(guides.length, 13);
     assert.equal(await page.locator('.site-header a[href="/guides/"]').getAttribute("aria-current"), "page");
     await page.goto(`${BASE}/`);
     const home = await page.locator("main .home-guides a").evaluateAll((as) => as.map((a) => new URL(a.href).pathname));

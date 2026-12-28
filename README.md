@@ -39,8 +39,9 @@ browser, and nothing a shop enters is sent anywhere.
 
 ## Guides
 
-`guides/` holds plain-language articles for shop owners (labor rate, effective labor rate,
-markup vs margin, diagnostic and shop supplies fees, flat rate pay, core charges, KPIs). Each
+`guides/` holds plain-language articles for shop owners (writing estimates, inspections,
+reading a VIN, labor rate, effective labor rate, markup vs margin, building a parts matrix,
+diagnostic and shop supplies fees, flat rate pay, core charges, KPIs, starting a shop). Each
 has a short answer at the top, a worked example whose numbers match the tool it links to,
 and related guides. Tool pages link to their guides at the end of their explanations, and
 the home page lists them all.

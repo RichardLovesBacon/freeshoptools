@@ -71,6 +71,26 @@ const IMAGES = [
     title: "Auto repair shop KPIs",
     sub: "The numbers worth checking every month.",
   } },
+  { out: "assets/img/og-guide-estimate.png", params: {
+    title: "How to write an auto repair estimate",
+    sub: "What goes on it, pricing the lines and getting a clear OK.",
+  } },
+  { out: "assets/img/og-guide-inspection.png", params: {
+    title: "Multi-point inspections",
+    sub: "Why every car should get one, and how to show the customer.",
+  } },
+  { out: "assets/img/og-guide-vin.png", params: {
+    title: "How to find and read a VIN",
+    sub: "Where it is, what the 17 characters mean, and the model year chart.",
+  } },
+  { out: "assets/img/og-guide-parts-matrix.png", params: {
+    title: "How to build a parts markup matrix",
+    sub: "Tiered parts pricing, the margin you really make, and price cliffs.",
+  } },
+  { out: "assets/img/og-guide-starting-a-shop.png", params: {
+    title: "Starting an auto repair shop",
+    sub: "Registration, insurance, waste rules, equipment and first customers.",
+  } },
   { out: "assets/img/og-help.png", params: {
     title: "Help and how-to guides",
     sub: "Step-by-step guides for every tool, written for the shop, not for computer people.",
