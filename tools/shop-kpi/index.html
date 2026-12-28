@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Auto Repair Shop KPI Calculator: ARO, Effective Labor Rate, Gross Profit | Free Shop Tools</title>
+<meta name="description" content="Free monthly KPI calculator for auto repair shops: car count, average repair order, effective labor rate, gross profit and tech productivity. No signup.">
+<link rel="canonical" href="https://freeshoptools.com/tools/shop-kpi/">
+<meta property="og:title" content="Shop KPI Calculator | Free Shop Tools">
+<meta property="og:description" content="Car count, average repair order, effective labor rate, gross profit and tech productivity, month by month. Free for independent repair shops.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="module" src="/assets/site.js"></script>
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1c1917">
+<meta property="og:site_name" content="Free Shop Tools">
+<meta property="og:url" content="https://freeshoptools.com/tools/shop-kpi/">
+<meta property="og:image" content="https://freeshoptools.com/assets/img/og-shop-kpi.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Shop KPI Calculator",
+  "url": "https://freeshoptools.com/tools/shop-kpi/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "description": "Free monthly scorecard for independent auto repair shops: car count, average repair order, effective labor rate, labor and parts gross profit, tech productivity and net profit, with month-to-month history.",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
+}
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body class="has-mobile-rate kpi-page">
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-mark" src="/assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Help"><a href="/help/">Help</a></nav>
+  </div>
+  <nav class="quick-nav" aria-label="Everyday tools">
+    <div class="wrap">
+      <a href="/tools/repair-invoice/"><span class="qn-long">Invoices &amp; estimates</span><span class="qn-short">Invoices</span></a>
+      <a href="/tools/inspection/">Inspections</a>
+      <a href="/tools/core-tracker/">Cores</a>
+      <a href="/">All tools</a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <p class="tag">Free tool</p>
+  <h1>Shop KPI Calculator</h1>
+  <p class="lead">Type in last month's numbers and see your car count, average repair order, effective labor rate, gross profit and tech productivity, checked against your targets and the month before. Free, no signup. Your numbers stay on this device.</p>
+  <p class="help-link no-print"><a href="/help/shop-kpi/">How to use this tool</a></p>
+
+  <div class="month-bar" aria-label="Month">
+    <button class="btn month-step no-print" type="button" id="prev-month" aria-label="Previous month">&lsaquo;<span class="month-step-text"> Previous</span></button>
+    <h2 class="month-name" id="month-name" aria-live="polite">Month</h2>
+    <button class="btn month-step no-print" type="button" id="next-month" aria-label="Next month"><span class="month-step-text">Next </span>&rsaquo;</button>
+  </div>
+  <p class="sample-note no-print" id="sample-note" hidden>These are sample numbers for a three-tech shop. Type over them with your own, or <button class="link-btn" type="button" id="clear-sample">clear them</button> to start with empty boxes.</p>
+
+  <div class="calc-grid">
+    <div class="kpi-left">
+    <form id="calc" novalidate>
+      <section class="card" aria-labelledby="cars-h">
+        <h2 id="cars-h">Cars and hours</h2>
+        <div class="fields">
+          <label class="field"><span>Repair orders <span class="hint">cars you invoiced this month</span></span>
+            <div class="unit-input"><input type="number" id="ros" min="0" step="1" inputmode="numeric"></div></label>
+          <label class="field"><span>Days open <span class="hint">optional</span></span>
+            <div class="unit-input"><input type="number" id="daysOpen" min="1" max="31" step="1" inputmode="numeric"></div></label>
+          <label class="field"><span>Hours billed <span class="hint">labor hours on those invoices</span></span>
+            <div class="unit-input"><input type="number" id="billedHours" min="0" step="0.1" inputmode="decimal"><span class="unit">hrs</span></div></label>
+          <label class="field"><span>Hours techs were paid <span class="hint">clock or payroll hours, optional</span></span>
+            <div class="unit-input"><input type="number" id="paidHours" min="0" step="1" inputmode="decimal"><span class="unit">hrs</span></div></label>
+        </div>
+      </section>
+
+      <section class="card" aria-labelledby="money-h">
+        <h2 id="money-h">Sales and costs</h2>
+        <div class="fields">
+          <label class="field"><span>Labor sales <span class="hint">before sales tax</span></span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="laborSales" min="0" step="100" inputmode="decimal"></div></label>
+          <label class="field"><span>Tech pay <span class="hint">wages, bonuses, payroll taxes, benefits</span></span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="techPay" min="0" step="100" inputmode="decimal"></div></label>
+          <label class="field"><span>Parts sales <span class="hint">include tires and sublet</span></span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="partsSales" min="0" step="100" inputmode="decimal"></div></label>
+          <label class="field"><span>Parts cost <span class="hint">what you paid for those parts</span></span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="partsCost" min="0" step="100" inputmode="decimal"></div></label>
+          <label class="field"><span>Posted labor rate <span class="hint">optional</span></span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="postedRate" min="0" step="1" inputmode="decimal"><span class="unit">/hr</span></div></label>
+          <label class="field"><span>Everything else you spent <span class="hint">rent, office staff, your pay, bills; optional</span></span>
+            <div class="unit-input"><span class="unit">$</span><input type="number" id="otherExpenses" min="0" step="100" inputmode="decimal"></div></label>
+        </div>
+      </section>
+      <ul class="issues" id="issues" aria-live="polite"></ul>
+      <div class="actions no-print" style="margin-top:1rem">
+        <button class="btn" id="print" type="button">Print</button>
+        <button class="btn btn-quiet" id="clear-month" type="button">Clear this month</button>
+      </div>
+      <p class="note no-print" id="save-note">Changes save by themselves in this browser. Each month is kept, so you can compare.</p>
+    </form>
+    <section class="card kpi-tips" id="tips-card" aria-labelledby="tips-h" hidden>
+      <h2 id="tips-h">Worth a look</h2>
+      <ul id="tips"></ul>
+    </section>
+    </div>
+
+    <aside class="card calc-results kpi-card" id="results" aria-labelledby="results-h">
+      <h2 id="results-h" class="kpi-title">Scorecard</h2>
+      <p class="kpi-compare" id="compare-note"></p>
+      <div class="kpi-list">
+        <div class="kpi" id="k-cars"><div class="kpi-main"><span class="kpi-name">Car count</span><b class="kpi-val"></b></div><div class="kpi-meta"><span class="kpi-sub"></span><span class="kpi-chg"></span></div></div>
+        <div class="kpi" id="k-aro"><div class="kpi-main"><span class="kpi-name">Average repair order</span><b class="kpi-val"></b></div><div class="kpi-meta"><span class="kpi-sub"></span><span class="kpi-chg"></span></div></div>
+        <div class="kpi" id="k-elr"><div class="kpi-main"><span class="kpi-name">Effective labor rate</span><b class="kpi-val"></b></div><div class="kpi-meta"><span class="kpi-sub"></span><span class="kpi-chg"></span></div></div>
+        <div class="kpi" id="k-hours"><div class="kpi-main"><span class="kpi-name">Hours per repair order</span><b class="kpi-val"></b></div><div class="kpi-meta"><span class="kpi-sub"></span><span class="kpi-chg"></span></div></div>
+        <div class="kpi" id="k-laborGpPct"><div class="kpi-main"><span class="kpi-name">Labor gross profit</span><b class="kpi-val"></b></div><div class="kpi-meta"><span class="kpi-sub"></span><span class="kpi-chg"></span></div><p class="kpi-flag"></p></div>
+        <div class="kpi" id="k-partsGpPct"><div class="kpi-main"><span class="kpi-name">Parts gross profit</span><b class="kpi-val"></b></div><div class="kpi-meta"><span class="kpi-sub"></span><span class="kpi-chg"></span></div><p class="kpi-flag"></p></div>
+        <div class="kpi" id="k-grossProfitPct"><div class="kpi-main"><span class="kpi-name">Total gross profit</span><b class="kpi-val"></b></div><div class="kpi-meta"><span class="kpi-sub"></span><span class="kpi-chg"></span></div><p class="kpi-flag"></p></div>
+        <div class="kpi" id="k-productivity"><div class="kpi-main"><span class="kpi-name">Tech productivity</span><b class="kpi-val"></b></div><div class="kpi-meta"><span class="kpi-sub"></span><span class="kpi-chg"></span></div><p class="kpi-flag"></p></div>
+        <div class="kpi" id="k-netProfitPct"><div class="kpi-main"><span class="kpi-name">Net profit</span><b class="kpi-val"></b></div><div class="kpi-meta"><span class="kpi-sub"></span><span class="kpi-chg"></span></div><p class="kpi-flag"></p></div>
+      </div>
+    </aside>
+  </div>
+
+  <section class="card" id="history-card" aria-labelledby="history-h">
+    <div class="list-head">
+      <h2 id="history-h">Month by month</h2>
+      <div class="actions no-print">
+        <button class="btn" type="button" id="csv">Download a spreadsheet (CSV)</button>
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table id="history">
+        <thead><tr><th scope="col">Month</th><th scope="col">Cars</th><th scope="col">Avg RO</th><th scope="col">Eff. labor rate</th><th scope="col">Labor GP</th><th scope="col">Parts GP</th><th scope="col">Total GP</th><th scope="col">Net profit</th><th scope="col" class="no-print"><span class="sr-only">Open</span></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note" id="history-empty" hidden>Months you fill in show up here, newest first.</p>
+  </section>
+
+  <details class="card no-print" id="targets-card">
+    <summary>Your targets</summary>
+    <p class="note">The starting targets are common rules of thumb for independent shops, not rules. Set your own. Within 5 points under a target shows as close.</p>
+    <div class="fields" id="targets">
+      <label class="field"><span>Labor gross profit</span>
+        <div class="unit-input"><input type="number" id="t-laborGpPct" min="0" max="100" step="1" inputmode="decimal"><span class="unit">%</span></div></label>
+      <label class="field"><span>Parts gross profit</span>
+        <div class="unit-input"><input type="number" id="t-partsGpPct" min="0" max="100" step="1" inputmode="decimal"><span class="unit">%</span></div></label>
+      <label class="field"><span>Total gross profit</span>
+        <div class="unit-input"><input type="number" id="t-grossProfitPct" min="0" max="100" step="1" inputmode="decimal"><span class="unit">%</span></div></label>
+      <label class="field"><span>Tech productivity</span>
+        <div class="unit-input"><input type="number" id="t-productivity" min="0" max="200" step="1" inputmode="decimal"><span class="unit">%</span></div></label>
+      <label class="field"><span>Net profit</span>
+        <div class="unit-input"><input type="number" id="t-netProfitPct" min="0" max="100" step="1" inputmode="decimal"><span class="unit">%</span></div></label>
+    </div>
+    <div class="actions" style="margin-top:1rem"><button class="btn btn-quiet" type="button" id="reset-targets">Put back the usual targets</button></div>
+  </details>
+
+  <section class="explain prose no-print" aria-labelledby="how-h">
+    <h2 id="how-h">What each number means</h2>
+    <p>Your shop software's month-end sales report has most of these numbers. Your payroll report has tech pay, and your profit and loss statement has the rest. Leave out sales tax, and use the same report every month so the months compare fairly.</p>
+
+    <h3>Car count and average repair order</h3>
+    <p>Car count is the number of repair orders you invoiced. Average repair order (ARO) is your labor and parts sales divided by that count. Together they are your sales: more cars, or more on each car. If your car count is steady but ARO is falling, your inspections and estimates are worth a look.</p>
+
+    <h3>Effective labor rate</h3>
+    <p>Effective labor rate (ELR) is labor sales divided by hours billed: what you really collected for each hour, after discounts, free diagnosis and jobs priced under the book time. It's almost always below your posted rate. The gap is money you're giving away, and the <a href="../labor-rate/">labor rate calculator</a> shows whether the rate you collect covers your costs.</p>
+
+    <h3>Gross profit</h3>
+    <p>Labor gross profit is labor sales minus what you paid technicians, including payroll taxes and benefits. Parts gross profit is parts sales minus what the parts cost you. Total gross profit is the two together, as a share of all sales. It's what pays the rent, the office and you. A <a href="../markup-matrix/">parts markup matrix</a> is the usual fix for a low parts margin.</p>
+
+    <h3>Tech productivity</h3>
+    <p>Hours billed for every hour techs were paid. A tech paid for 40 hours who bills 36 is at 90%. Waiting for parts or approvals, diagnosis you didn't charge for and slow days pull it down. Flat rate techs who beat the book time can go over 100%. The <a href="../flat-rate-pay/">flat rate pay calculator</a> shows what that means for their pay.</p>
+
+    <h3>Net profit</h3>
+    <p>Gross profit minus everything else you spent: rent, utilities, insurance, office and service writer pay, your own pay, loan payments, software, marketing. Don't count parts or tech pay again here. Many shop owners aim for 10% or more of sales.</p>
+  </section>
+</main>
+
+<div class="mobile-rate no-print" aria-hidden="true"><span>Avg RO <span id="mobile-aro">&mdash;</span> &middot; GP <span id="mobile-gp">&mdash;</span></span><a href="#results">Scorecard</a></div>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>. The tools are free to use. If one saves you time, you can <a href="https://ko-fi.com/richardlovesbacon">chip in on Ko-fi</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

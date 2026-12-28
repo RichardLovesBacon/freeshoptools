@@ -115,8 +115,9 @@ try {
     await page.goto(`${BASE}/`);
     const order = await page.locator("main a.card").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
     assert.deepEqual(order.slice(0, 3), ["tools/repair-invoice/", "tools/inspection/", "tools/core-tracker/"]);
-    assert.equal(order.length, 7);
-    const [first, calc] = await Promise.all([page.locator(".daily-card").first().boundingBox(), page.locator(".tool-card").first().boundingBox()]);
+    assert.equal(order.length, 8);
+    assert.equal(order[3], "tools/shop-kpi/", "the monthly numbers lead the calculators");
+    const [first, calc] = await Promise.all([page.locator(".daily-card").first().boundingBox(), page.locator('.tool-card[href="tools/markup-matrix/"]').boundingBox()]);
     assert.ok(first.width > calc.width * 1.8, "everyday tools run the full width");
     assert.equal(await page.locator(".daily-status:not(:empty)").count(), 0, "nothing saved yet, so no status lines");
     await page.click("text=Parts Markup Matrix");
@@ -843,8 +844,140 @@ try {
   });
   await cctx.close();
 
+  // ---- Shop KPI calculator ----
+  const kctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+  const kp = await kctx.newPage();
+  kp.on("pageerror", (e) => errors.push(String(e)));
+  kp.on("dialog", (d) => d.accept());
+  const kpiUrl = `${BASE}/tools/shop-kpi/`;
+  const MONTHS = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+  const monthOf = (back) => { const d = new Date(); d.setDate(1); d.setMonth(d.getMonth() - back); return d; };
+  const nameOf = (d) => `${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
+  const kval = (id) => kp.locator(`#${id} .kpi-val`).textContent();
+  const fillMonth = async (vals) => { for (const [k, v] of Object.entries(vals)) await kp.fill(`#${k}`, String(v)); };
+  const OCT = { ros: 170, daysOpen: 21, billedHours: 400, paidHours: 500, laborSales: 47000, techPay: 19500, partsSales: 36000, partsCost: 20000, postedRate: 130, otherExpenses: 35000 };
+
+  await step("kpi: first visit shows a sample of last month", async () => {
+    await kp.goto(kpiUrl);
+    assert.equal(await kp.locator("#month-name").textContent(), nameOf(monthOf(1)));
+    assert.equal(await kp.locator("#sample-note").isVisible(), true);
+    assert.equal(await kval("k-cars"), "180");
+    assert.equal(await kval("k-aro"), "$500.00");
+    assert.equal(await kval("k-elr"), "$117.65/hr");
+    assert.equal(await kval("k-laborGpPct"), "61.5%");
+    assert.equal(await kp.locator("#k-laborGpPct").getAttribute("class"), "kpi is-low");
+    assert.match(await kp.locator("#k-partsGpPct .kpi-flag").textContent(), /Close to your 50% target/);
+    assert.match(await kp.locator("#k-netProfitPct .kpi-flag").textContent(), /On target/);
+    assert.equal(await kp.locator("#tips li").count(), 3);
+    assert.match(await kp.locator("#history tbody").textContent(), /\(sample\)/);
+    assert.equal(await kp.locator("#next-month").isDisabled(), false);
+  });
+  await kp.screenshot({ path: `${SHOTS}/kpi-desktop.png`, fullPage: true });
+
+  await step("kpi: moving off the untouched sample drops it", async () => {
+    await kp.click("#prev-month");
+    assert.equal(await kp.locator("#month-name").textContent(), nameOf(monthOf(2)));
+    assert.equal(await kp.inputValue("#ros"), "");
+    assert.equal(await kval("k-aro"), "\u2014");
+    assert.equal(await kp.locator("#k-aro .kpi-sub").textContent(), "Add repair orders, labor sales and parts sales");
+    assert.equal(await kp.locator("#history-empty").isVisible(), true);
+    assert.equal(await kp.locator("#tips-card").isVisible(), false);
+  });
+
+  await step("kpi: two months compare, and survive a reload", async () => {
+    await fillMonth(OCT);
+    await kp.click("#next-month");
+    assert.equal(await kp.inputValue("#ros"), "", "the sample is gone, so last month starts empty");
+    await fillMonth({ ...OCT, ros: 180, daysOpen: 22, billedHours: 442, paidHours: 510, laborSales: 52000, techPay: 20000, partsSales: 38000, partsCost: 20500, otherExpenses: 36000 });
+    assert.equal(await kp.locator("#compare-note").textContent(), `Arrows compare with ${nameOf(monthOf(2))}.`);
+    const short = MONTHS[monthOf(2).getMonth()].slice(0, 3);
+    assert.equal(await kp.locator("#k-cars .kpi-chg").textContent(), `\u25B2 10 from ${short}`);
+    assert.equal(await kp.locator("#k-aro .kpi-chg").textContent(), `\u25B2 $11.76 from ${short}`);
+    assert.equal(await kp.locator("#k-laborGpPct .kpi-chg").textContent(), `\u25B2 3.0 pts from ${short}`);
+    assert.equal(await kp.locator("#history tbody tr").count(), 2);
+    await kp.reload();
+    assert.equal(await kp.locator("#month-name").textContent(), nameOf(monthOf(1)));
+    assert.equal(await kp.inputValue("#ros"), "180");
+    assert.equal(await kp.locator("#sample-note").isVisible(), false);
+    assert.equal(await kp.locator("#history tbody tr").count(), 2);
+  });
+
+  await step("kpi: a blank box says what's missing, a bad one shows an error", async () => {
+    await kp.fill("#paidHours", "");
+    assert.equal(await kval("k-productivity"), "\u2014");
+    assert.equal(await kp.locator("#k-productivity .kpi-sub").textContent(), "Add hours techs were paid");
+    await kp.fill("#paidHours", "510");
+    await kp.fill("#laborSales", "-5");
+    assert.match(await kp.locator("#issues").textContent(), /Labor sales can't be negative/);
+    assert.match(await kp.locator("#results").getAttribute("class"), /is-stale/);
+    await kp.fill("#laborSales", "52000");
+    assert.equal(await kp.locator("#issues li").count(), 0);
+  });
+
+  await step("kpi: changing a target changes the flag", async () => {
+    await kp.click("#targets-card summary");
+    await kp.fill("#t-laborGpPct", "60");
+    assert.equal(await kp.locator("#k-laborGpPct").getAttribute("class"), "kpi is-good");
+    assert.equal(await kp.locator("#tips li").count(), 2);
+    await kp.reload();
+    assert.equal(await kp.inputValue("#t-laborGpPct"), "60");
+    await kp.click("#targets-card summary");
+    await kp.click("#reset-targets");
+    assert.equal(await kp.inputValue("#t-laborGpPct"), "70");
+  });
+
+  await step("kpi: can't go past this month, history opens a month", async () => {
+    await kp.click("#next-month");
+    assert.equal(await kp.locator("#month-name").textContent(), nameOf(monthOf(0)));
+    assert.equal(await kp.locator("#next-month").isDisabled(), true);
+    await kp.locator("#history button[data-key]").first().click();
+    assert.equal(await kp.locator("#month-name").textContent(), nameOf(monthOf(1)));
+    assert.equal(await kp.inputValue("#ros"), "180");
+  });
+
+  await step("kpi: spreadsheet, backup and clearing a month", async () => {
+    const [dl] = await Promise.all([kp.waitForEvent("download"), kp.click("#csv")]);
+    assert.match(dl.suggestedFilename(), /^shop-kpis-\d{4}-\d{2}\.csv$/);
+    const csv = fs.readFileSync(await dl.path(), "utf8").trim().split("\r\n");
+    assert.equal(csv.length, 3, "header and two months");
+    assert.ok(csv[2].includes(",180,442,510,52000,"));
+    const [bk] = await Promise.all([kp.waitForEvent("download"), kp.click('[data-backup="download"]')]);
+    const saved = JSON.parse(JSON.parse(fs.readFileSync(await bk.path(), "utf8")).data["fst.shopKpi.v1"]);
+    assert.equal(Object.keys(saved.months).length, 2);
+    await kp.click("#clear-month");
+    assert.equal(await kp.inputValue("#ros"), "");
+    assert.equal(await kp.locator("#history tbody tr").count(), 1);
+  });
+
+  await step("kpi: a year of months prints on one page", async () => {
+    await kp.evaluate(() => {
+      const m = { daysOpen: 22, ros: 180, billedHours: 442, paidHours: 510, laborSales: 52000, techPay: 20000, partsSales: 38000, partsCost: 20500, postedRate: 130, otherExpenses: 36000 };
+      const months = {};
+      for (let i = 1; i <= 12; i++) months[`2025-${String(i).padStart(2, "0")}`] = { ...m, ros: 150 + i };
+      localStorage.setItem("fst.shopKpi.v1", JSON.stringify({ open: "2025-12", targets: {}, months }));
+    });
+    await kp.reload();
+    await kp.emulateMedia({ media: "print" });
+    const pdf = (await kp.pdf({ format: "Letter", margin: { top: "0.4in", bottom: "0.4in", left: "0.4in", right: "0.4in" } })).toString("latin1");
+    await kp.emulateMedia({ media: "screen" });
+    assert.equal(pdf.match(/\/Type\s*\/Page(?![s\w])/g).length, 1);
+  });
+
+  await step("kpi: phone layout fits, scorecard comes before the tips", async () => {
+    await kp.setViewportSize({ width: 390, height: 844 });
+    await kp.reload();
+    const overflow = await kp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 1, `${overflow}px wider than the screen`);
+    assert.equal(await kp.locator(".mobile-rate").isVisible(), true);
+    assert.equal(await kp.locator("#mobile-aro").textContent(), "$556");
+    const [card, tips] = await Promise.all([kp.locator("#results").boundingBox(), kp.locator("#tips-card").boundingBox()]);
+    assert.ok(card.y < tips.y, "scorecard above the tips");
+    await kp.screenshot({ path: `${SHOTS}/kpi-phone.png`, fullPage: true });
+  });
+  await kctx.close();
+
   // ---- Help pages ----
-  const HELP = ["/help/", "/help/repair-invoice/", "/help/markup-matrix/", "/help/labor-rate/", "/help/flat-rate-pay/", "/help/markup-margin/", "/help/inspection/", "/help/core-tracker/"];
+  const HELP = ["/help/", "/help/repair-invoice/", "/help/markup-matrix/", "/help/labor-rate/", "/help/flat-rate-pay/", "/help/markup-margin/", "/help/inspection/", "/help/core-tracker/", "/help/shop-kpi/"];
   await step("help: every image loads and every link and section jump goes somewhere", async () => {
     const htmlCache = new Map();
     const getHtml = async (u) => {
@@ -909,6 +1042,8 @@ try {
     assert.equal(await op.locator("#sections .insp-item").count(), 27);
     await op.goto(`${BASE}/tools/core-tracker/`);
     assert.match(await op.locator("h1").textContent(), /Core Charge Tracker/);
+    await op.goto(`${BASE}/tools/shop-kpi/`);
+    assert.equal(await op.locator("#k-aro .kpi-val").textContent(), "$500.00");
     await op.goto(`${BASE}/no-such-page/`);
     assert.match(await op.locator("h1").textContent(), /isn't here/);
     await octx.close();

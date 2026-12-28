@@ -31,6 +31,10 @@ const IMAGES = [
     title: "Core Charge Tracker",
     sub: "Log every core charge, print return lists, and catch the credits that never came back.",
   } },
+  { out: "assets/img/og-shop-kpi.png", params: {
+    title: "Shop KPI Calculator",
+    sub: "Car count, average repair order, effective labor rate and gross profit, month by month.",
+  } },
   { out: "assets/img/og-help.png", params: {
     title: "Help and how-to guides",
     sub: "Step-by-step guides for every tool, written for the shop, not for computer people.",

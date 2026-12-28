@@ -158,6 +158,17 @@ try {
   await page.goto(`${BASE}/tools/markup-margin/`);
   await shot(page, ["#convert"], "margin-convert");
   await shot(page, ["#discount"], "margin-discount");
+
+  // Shop KPIs: two filled-in months, so the scorecard shows the change from October.
+  await page.goto(`${BASE}/tools/shop-kpi/`);
+  await page.evaluate(() => {
+    const oct = { daysOpen: 21, ros: 170, billedHours: 400, paidHours: 500, laborSales: 47000, techPay: 19500, partsSales: 36000, partsCost: 20000, postedRate: 130, otherExpenses: 35000 };
+    const nov = { daysOpen: 22, ros: 180, billedHours: 442, paidHours: 510, laborSales: 52000, techPay: 20000, partsSales: 38000, partsCost: 20500, postedRate: 130, otherExpenses: 36000 };
+    localStorage.setItem("fst.shopKpi.v1", JSON.stringify({ open: "2026-11", targets: {}, months: { "2026-10": oct, "2026-11": nov } }));
+  });
+  await page.reload();
+  await shot(page, ["#results"], "kpi-scorecard");
+  await shot(page, ["#history-card"], "kpi-history");
 } finally {
   await browser.close();
 }

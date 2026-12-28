@@ -544,3 +544,80 @@ table[data-mode="gp"] .col-gp { display: none; }
 .tool-intro h1 { font-size: clamp(1.45rem, 3.4vw, 1.9rem); margin: .2rem 0 .2rem; }
 .tool-intro .help-link { margin: 0; white-space: nowrap; }
 .tool-intro .lead { flex-basis: 100%; font-size: 1rem; margin: 0; }
+
+/* Shop KPI calculator */
+.month-bar { display: flex; align-items: center; gap: .8rem; margin: 1.2rem 0 .4rem; }
+.month-bar .month-name { margin: 0; font-size: 1.5rem; min-width: 11ch; text-align: center; }
+.month-step { min-height: 2.8rem; min-width: 2.8rem; font-weight: 700; }
+.month-step:disabled { opacity: .4; cursor: default; }
+.link-btn { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; text-decoration: underline; cursor: pointer; }
+.sample-note { background: var(--warn-bg); color: var(--warn-ink); padding: .6rem .8rem; border-radius: 6px; font-weight: 600; margin: .4rem 0 0; }
+.sample-note .link-btn { color: var(--warn-ink); font-weight: 800; }
+.kpi-card .kpi-title { margin: 0; font-size: 1.15rem; }
+.kpi-compare { margin: .15rem 0 .4rem; font-size: .88rem; color: var(--ink-soft); }
+.kpi-card.is-stale { opacity: .45; }
+.kpi { padding: .55rem 0 .55rem .7rem; border-bottom: 1px solid var(--line-soft); border-left: 4px solid transparent; margin-left: -.7rem; }
+.kpi:last-child { border-bottom: 0; }
+.kpi-main { display: flex; justify-content: space-between; align-items: baseline; gap: .8rem; }
+.kpi-name { font-weight: 700; }
+.kpi-val { font-size: 1.35rem; font-weight: 800; letter-spacing: -.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.kpi.is-empty .kpi-val { color: var(--line); }
+.kpi-meta { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 0 .8rem; font-size: .85rem; color: var(--ink-soft); }
+.kpi-meta span:empty { display: none; }
+.kpi-chg { font-weight: 700; font-variant-numeric: tabular-nums; margin-left: auto; }
+.chg-up { color: var(--ok-ink); }
+.chg-down { color: var(--bad-ink); }
+.kpi-flag { margin: .2rem 0 0; font-size: .85rem; font-weight: 700; }
+.kpi.is-good { border-left-color: #22c55e; }
+.kpi.is-good .kpi-flag { color: var(--ok-ink); }
+.kpi.is-close { border-left-color: #f59e0b; }
+.kpi.is-close .kpi-flag { color: var(--warn-ink); }
+.kpi.is-low { border-left-color: #dc2626; }
+.kpi.is-low .kpi-flag, .kpi.is-low .kpi-val { color: var(--bad-ink); }
+.kpi-tips ul { margin: 0; padding-left: 1.2rem; display: grid; gap: .5rem; }
+#history th[scope="row"] { text-align: left; white-space: nowrap; font-size: 1rem; text-transform: none; letter-spacing: 0; color: var(--ink); }
+#history th[scope="row"] small { font-weight: 400; color: var(--ink-soft); }
+#history tr.is-current td, #history tr.is-current th { background: var(--accent-soft); }
+#history td.bad { font-weight: 700; }
+.tool-card-wide { grid-column: 1 / -1; }
+@media screen and (max-width: 900px) {
+  .kpi-left { display: contents; }
+  .kpi-left #calc { order: 1; }
+  .kpi-page .calc-results { order: 2; }
+  .kpi-left .kpi-tips { order: 3; margin: 0; }
+}
+@media (max-width: 420px) { .month-step-text { display: none; } .month-bar .month-name { font-size: 1.25rem; } }
+@media print {
+  .kpi-page main.wrap { padding-block: 0; }
+  .kpi-page .tag, .kpi-page .lead { display: none; }
+  .kpi-page h1 { font-size: 16pt; margin: 0; }
+  .kpi-page .month-bar { margin: 0 0 .3rem; }
+  .kpi-page .month-bar .month-name { text-align: left; font-size: 14pt; }
+  .kpi-page .calc-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 1.2rem; }
+  .kpi-page #calc .card { margin: 0 0 .4rem; }
+  .kpi-page #calc h2, .kpi-page .kpi-tips h2, .kpi-page #history-card h2 { font-size: 11pt; margin: 0 0 .2rem; }
+  .kpi-page #calc .fields { grid-template-columns: minmax(0, 1fr); gap: .15rem; }
+  .kpi-page #calc .field { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; border-bottom: 1px solid var(--line-soft); font-size: 9.5pt; }
+  .kpi-page #calc .field .hint { display: none; }
+  .kpi-page #calc .unit-input .unit { background: none; border: 0; padding: 0 .15rem; }
+  .kpi-page #calc input[type="number"] { text-align: right; width: 7rem; }
+  .kpi-card { break-inside: avoid; margin: 0; }
+  .kpi { padding-block: .2rem; }
+  .kpi-val { font-size: 12pt; }
+  .kpi-tips { font-size: 9pt; margin: .4rem 0 0; }
+  .kpi-tips ul { gap: .15rem; }
+  #history-card { margin: .4rem 0 0; font-size: 9.5pt; }
+  #history-card .list-head { margin-bottom: .2rem; }
+  #history-card .list-head .actions { display: none; }
+  #history th, #history td { padding: .15rem .3rem; }
+  #history th[scope="row"] { font-size: 9.5pt; }
+  .kpi-page .unit-input { display: inline-flex; }
+  .kpi-compare { margin: 0 0 .2rem; font-size: 8.5pt; }
+  .kpi-meta, .kpi-flag { font-size: 8.5pt; line-height: 1.3; }
+  .kpi-flag { margin: 0; }
+  .kpi-main { line-height: 1.25; }
+  .kpi-page #calc .field { line-height: 1.25; padding-block: .1rem; }
+  .kpi-page #calc input[type="number"] { min-height: 0; padding: 0; font-size: 9.5pt; }
+  #history th, #history td { line-height: 1.2; font-size: 9pt; }
+  .kpi-tips li { line-height: 1.3; }
+}

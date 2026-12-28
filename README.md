@@ -32,6 +32,10 @@ browser, and nothing a shop enters is sent anywhere.
   and comebacks, against an hourly wage.
 - `tools/markup-margin/` converts markup, margin and multiplier and shows what a discount
   costs.
+- `tools/shop-kpi/` is a monthly scorecard: car count, average repair order, effective
+  labor rate, labor, parts and total gross profit, tech productivity and net profit, checked
+  against targets the shop sets and against the month before. Each month is kept in
+  localStorage (`fst.shopKpi.v1`) and can be exported as CSV. The logic is in `kpi.js`.
 
 ## Run locally
 
@@ -61,9 +65,10 @@ Icons and social preview images are generated from `assets/img/icon.svg` and
 The tools a shop uses all day (the invoice maker, the inspection form and the core tracker)
 come first on the home page, full width, each with a status line from `assets/home.js`.
 They are also in the bar under every page's header, so staff can switch between them in one
-tap, and they are the installed app's shortcuts in `manifest.webmanifest`. The calculators
-that get set up once sit in a grid below. Every page has the same header; copy it from an
-existing page and mark the current tool with `aria-current="page"`.
+tap, and they are the installed app's shortcuts in `manifest.webmanifest`. The monthly KPI
+calculator and the calculators that get set up once sit in a grid below. Every page has the
+same header; copy it from an existing page and mark the current tool with
+`aria-current="page"`.
 
 ## Adding a tool
 
