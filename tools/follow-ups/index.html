@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Customer Follow-Up List for Auto Repair Shops | Free Shop Tools</title>
+<meta name="description" content="Free follow-up list for repair shops. Turns declined work and Soon items from inspections and estimates into a call list, with one-tap call and text.">
+<link rel="canonical" href="https://freeshoptools.com/tools/follow-ups/">
+<meta property="og:title" content="Follow-Up List | Free Shop Tools">
+<meta property="og:description" content="Never forget the work a customer put off. Inspections and estimates become a call list with one-tap call and text, saved on your device.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="module" src="/assets/site.js"></script>
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1c1917">
+<meta property="og:site_name" content="Free Shop Tools">
+<meta property="og:url" content="https://freeshoptools.com/tools/follow-ups/">
+<meta property="og:image" content="https://freeshoptools.com/assets/img/og-follow-ups.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Follow-Up List",
+  "url": "https://freeshoptools.com/tools/follow-ups/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "description": "A free follow-up list for auto repair shops: declined work and Soon items from inspections and estimates become a call list, with one-tap call and text and a message written for you.",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
+}
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-mark" src="/assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Guides and help"><a href="/guides/">Guides</a><a href="/help/">Help</a></nav>
+  </div>
+  <nav class="quick-nav" aria-label="Everyday tools">
+    <div class="wrap">
+      <a href="/tools/repair-invoice/"><span class="qn-long">Invoices &amp; estimates</span><span class="qn-short">Invoices</span></a>
+      <a href="/tools/inspection/">Inspections</a>
+      <a href="/tools/follow-ups/" aria-current="page">Follow-ups</a>
+      <a href="/tools/core-tracker/">Cores</a>
+      <a href="/"><span class="qn-long">All tools</span><span class="qn-short">All</span></a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="no-print tool-intro">
+    <h1>Follow-Up List</h1>
+    <p class="help-link"><a href="/help/follow-ups/">How to use this tool</a></p>
+    <p class="lead">Work a customer put off, from your inspections and estimates, becomes a call list. Tap to call or text, with the message written for you. Free, no signup, and saved on this device.</p>
+  </div>
+
+  <section class="core-tiles fu-tiles no-print" aria-label="Totals">
+    <div class="tile tile-warn" id="tile-now"><p class="tile-label">To call today</p><p class="tile-num" id="t-now"></p><p class="tile-sub" id="t-now-sub"></p></div>
+    <div class="tile"><p class="tile-label">This week</p><p class="tile-num" id="t-week"></p><p class="tile-sub">due in the next 7 days</p></div>
+    <div class="tile"><p class="tile-label">Later</p><p class="tile-num" id="t-later"></p><p class="tile-sub">due after that</p></div>
+    <div class="tile"><p class="tile-label">Booked</p><p class="tile-num" id="t-booked"></p><p class="tile-sub">waiting for the visit</p></div>
+  </section>
+  <p class="status-msg no-print" id="status" role="status"></p>
+
+  <section class="card fu-suggest no-print" id="suggest" hidden aria-labelledby="sug-h">
+    <h2 id="sug-h">New from your inspections and estimates</h2>
+    <p class="note">Soon and Now items customers didn't have done, and estimates they didn't approve. Add the ones worth a call. Anything a later invoice shows was done is left out.</p>
+    <div id="sug-list" class="fu-sug-list"></div>
+    <div class="actions">
+      <button class="btn btn-small" type="button" id="sug-more" hidden></button>
+      <button class="btn btn-small" type="button" id="sug-all">Add them all</button>
+      <button class="btn btn-small btn-quiet" type="button" id="sug-none">Not needed, hide them all</button>
+    </div>
+  </section>
+
+  <section class="card fu-list-card" aria-labelledby="list-h">
+    <div class="list-head">
+      <h2 id="list-h">Follow-ups</h2>
+      <div class="list-filters no-print">
+        <label class="field"><span class="sr-only">Show</span><select id="view" aria-label="Which follow-ups to show"></select></label>
+        <input type="search" id="search" placeholder="Search name, phone, vehicle, work" aria-label="Search follow-ups">
+        <button class="btn btn-primary" type="button" id="add-open">+ Add one</button>
+      </div>
+    </div>
+
+    <form id="fu-form" class="core-form fu-form no-print" novalidate autocomplete="off" hidden>
+      <h3 class="fu-form-title" id="form-title">Add a follow-up</h3>
+      <label class="field f-wide"><span>Customer</span><input type="text" id="f-name"></label>
+      <label class="field"><span>Phone</span><input type="tel" id="f-phone" inputmode="tel"></label>
+      <label class="field"><span>Email <span class="hint">optional</span></span><input type="email" id="f-email"></label>
+      <label class="field"><span>Year</span><input type="text" id="f-year" inputmode="numeric"></label>
+      <label class="field"><span>Make</span><input type="text" id="f-make"></label>
+      <label class="field"><span>Model</span><input type="text" id="f-model"></label>
+      <label class="field"><span>Plate <span class="hint">optional</span></span><input type="text" id="f-plate"></label>
+      <label class="field f-wide"><span>What to follow up about <span class="hint">one per line</span></span><textarea id="f-items" rows="3" placeholder="Rear brakes, 3 mm&#10;Front tires"></textarea></label>
+      <label class="field"><span>Follow up on</span><input type="date" id="f-due"></label>
+      <label class="field f-notes"><span>Notes <span class="hint">optional</span></span><input type="text" id="f-notes" placeholder="Best time to call, what they said"></label>
+      <div class="actions f-actions">
+        <button class="btn btn-primary" type="submit" id="f-save">Add follow-up</button>
+        <button class="btn btn-quiet" type="button" id="f-cancel">Cancel</button>
+      </div>
+      <p class="note f-error bad" id="f-error" role="alert"></p>
+    </form>
+
+    <p class="print-only fu-print-title" id="print-title"></p>
+    <div id="fu-list"></div>
+    <p class="note" id="list-note"></p>
+  </section>
+
+  <section class="card settings-card no-print" aria-labelledby="set-h">
+    <h2 id="set-h">Message and settings</h2>
+    <label class="field fu-message"><span>Text and email message</span><textarea id="message" rows="4"></textarea></label>
+    <p class="note">These fill themselves in: <code>{name}</code> the customer's first name, <code>{shop}</code> your shop name from the <a href="/tools/repair-invoice/">invoice maker</a>, <code>{vehicle}</code>, <code>{date}</code> of the visit, <code>{items}</code> the work, and <code>{phone}</code> your shop phone. <button class="link-btn" type="button" id="message-reset">Put back the standard message</button></p>
+    <div class="controls fu-days">
+      <label class="field"><span>Now items: call after</span>
+        <div class="unit-input"><input type="number" id="nowDays" min="0" max="365" step="1" inputmode="numeric"><span class="unit">days</span></div></label>
+      <label class="field"><span>Soon items: call after</span>
+        <div class="unit-input"><input type="number" id="soonDays" min="0" max="730" step="1" inputmode="numeric"><span class="unit">days</span></div></label>
+      <label class="field"><span>Estimates not approved: call after</span>
+        <div class="unit-input"><input type="number" id="estimateDays" min="0" max="365" step="1" inputmode="numeric"><span class="unit">days</span></div></label>
+    </div>
+    <p class="note">Counted from the day of the inspection or estimate, for new suggestions. Change any one follow-up's date with <b>Remind me again</b> or <b>Edit</b>.</p>
+    <div class="actions">
+      <button class="btn" type="button" id="print-list">Print this list</button>
+      <button class="btn" type="button" id="undismiss">Show hidden suggestions again</button>
+    </div>
+    <p class="note">Follow-ups are saved in this browser and included in the backup at the bottom of the page. Nothing is sent anywhere: Call and Text open your own phone's dialer and messages app.</p>
+  </section>
+
+  <section class="explain prose" aria-labelledby="how-h">
+    <h2 id="how-h">Why follow up</h2>
+    <p>Every inspection turns up work the customer can't do today: tires at 4/32", brakes at 3 mm, a weeping water pump. Most of it never gets booked, not because the customer said no, but because nobody called. A short call or text at the right time brings that work back to your shop instead of the one down the road, and customers appreciate the reminder.</p>
+    <h3>How it works</h3>
+    <p>Do your inspections in the <a href="/tools/inspection/">inspection form</a> and your estimates in the <a href="/tools/repair-invoice/">invoice maker</a> on this device, and this page suggests a follow-up for each Soon and Now item the customer didn't have done, and for each estimate that wasn't approved, or was only partly approved. Add the ones worth a call. When one is due, tap <b>Call</b> or <b>Text</b>. Then mark it <b>Booked</b>, <b>Done</b> or <b>Not interested</b>, or pick when to try again.</p>
+    <h3>A word on texting</h3>
+    <p>Text customers about their own car and work, from your shop phone, and stop if they ask you to. Marketing texts to people who haven't agreed to them have their own rules, so keep these to the work you found.</p>
+    <p class="guide-links-line"><b>Guides:</b> <a href="/guides/multi-point-inspection/">Multi-point inspections: why every car should get one</a> and <a href="/guides/auto-repair-estimate/">How to write an auto repair estimate customers approve</a>.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>. The tools are free to use. If one saves you time, you can <a href="https://ko-fi.com/richardlovesbacon">chip in on Ko-fi</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

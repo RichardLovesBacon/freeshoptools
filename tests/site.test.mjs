@@ -16,7 +16,7 @@ for (const dir of ["tools", "help", "guides"]) {
     }
   }
 }
-const EVERYDAY = ["/tools/repair-invoice/", "/tools/inspection/", "/tools/core-tracker/", "/"];
+const EVERYDAY = ["/tools/repair-invoice/", "/tools/inspection/", "/tools/follow-ups/", "/tools/core-tracker/", "/"];
 const urlFor = (file) => `${SITE}/${file.replace(/index\.html$/, "")}`;
 const fileFor = (url) => `${url.slice(SITE.length + 1)}index.html`;
 const SITEMAP_URLS = [...read("sitemap.xml").matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
@@ -103,7 +103,7 @@ test("web app manifest is valid", () => {
   }
   // Long-press shortcuts on the installed app go straight to the everyday tools.
   const precache = [...read("sw.js").match(/const PRECACHE = \[([\s\S]*?)\];/)[1].matchAll(/"([^"]+)"/g)].map((m) => m[1]);
-  assert.deepEqual((manifest.shortcuts || []).map((s) => s.url), EVERYDAY.slice(0, 3));
+  assert.deepEqual((manifest.shortcuts || []).map((s) => s.url), EVERYDAY.slice(0, 4));
   for (const s of manifest.shortcuts) {
     assert.ok(s.name && s.short_name && s.short_name.length <= 12, `shortcut ${s.url} needs a name and a short name`);
     assert.ok(precache.includes(s.url), `shortcut ${s.url} isn't cached for offline use`);

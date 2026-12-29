@@ -24,6 +24,14 @@ browser, and nothing a shop enters is sent anywhere.
   estimate from this" leaves the flagged items in `fst.meta.handoff` and opens the invoice
   maker, which turns them into a new estimate. The logic is in `inspect.js`; the VIN
   buttons are shared with the invoice maker through `tools/repair-invoice/vin-ui.js`.
+- `tools/follow-ups/` is a call list for work customers put off. It reads the saved
+  inspections and jobs (never changing them) and suggests a follow-up for each inspection's
+  Soon and Now items that no later invoice shows were done, and for each estimate that was
+  not approved or only partly approved. Each follow-up has call, text and email links
+  (`tel:`, `sms:` and `mailto:`, with a message from a template the shop can edit), a
+  contact log, Booked / Done / Not interested, snoozing, and "Start an estimate", which
+  hands it to the invoice maker through `fst.meta.handoff`. Follow-ups are kept in IndexedDB;
+  the logic is in `followups.js`.
 - `tools/core-tracker/` tracks core charges from purchase to credit: statuses, overdue
   flags against a return window the shop sets, totals for money waiting and money lost,
   printable return lists by supplier and CSV export. Cores are kept in IndexedDB; the logic
@@ -71,7 +79,8 @@ Icons and social preview images are generated from `assets/img/icon.svg` and
 
 ## Layout
 
-The tools a shop uses all day (the invoice maker, the inspection form and the core tracker)
+The tools a shop uses all day (the invoice maker, the inspection form, the follow-up list
+and the core tracker)
 come first on the home page, full width, each with a status line from `assets/home.js`.
 They are also in the bar under every page's header, so staff can switch between them in one
 tap, and they are the installed app's shortcuts in `manifest.webmanifest`. The monthly KPI
@@ -102,7 +111,7 @@ every help image loads and every link and section jump on the help pages works.
 installed from the browser. `assets/site.js` adds a backup bar to every footer: it downloads
 everything the tools have saved in this browser as one JSON file and restores it later.
 Tools keep their data in localStorage under keys starting with `fst.`, which is what the
-backup picks up, apart from `fst.meta.` keys. Saved jobs, inspections and cores live in IndexedDB
+backup picks up, apart from `fst.meta.` keys. Saved jobs, inspections, cores and follow-ups live in IndexedDB
 (`assets/db.js`); every store listed there goes into the backup too. Adding a store means
 raising `DB_VERSION`.
 

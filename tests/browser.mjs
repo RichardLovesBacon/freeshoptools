@@ -114,9 +114,9 @@ try {
   await step("home page puts the everyday tools first, then links to every tool", async () => {
     await page.goto(`${BASE}/`);
     const order = await page.locator("main a.card").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    assert.deepEqual(order.slice(0, 3), ["tools/repair-invoice/", "tools/inspection/", "tools/core-tracker/"]);
-    assert.equal(order.length, 8);
-    assert.equal(order[3], "tools/shop-kpi/", "the monthly numbers lead the calculators");
+    assert.deepEqual(order.slice(0, 4), ["tools/repair-invoice/", "tools/inspection/", "tools/follow-ups/", "tools/core-tracker/"]);
+    assert.equal(order.length, 9);
+    assert.equal(order[4], "tools/shop-kpi/", "the monthly numbers lead the calculators");
     const [first, calc] = await Promise.all([page.locator(".daily-card").first().boundingBox(), page.locator('.tool-card[href="tools/markup-matrix/"]').boundingBox()]);
     assert.ok(first.width > calc.width * 1.8, "everyday tools run the full width");
     assert.equal(await page.locator(".daily-status:not(:empty)").count(), 0, "nothing saved yet, so no status lines");
@@ -687,7 +687,8 @@ try {
     await jp.setViewportSize({ width: 390, height: 844 });
     const bar = await jp.evaluate(() => { const w = document.querySelector(".quick-nav .wrap"); return w.scrollWidth - w.clientWidth; });
     assert.ok(bar <= 1, `the tools bar needs ${bar}px of scrolling on a phone`);
-    assert.equal(await jp.locator(".qn-short").isVisible(), true);
+    for (const short of await jp.locator(".qn-short").all()) assert.equal(await short.isVisible(), true);
+    assert.equal(await jp.locator(".quick-nav a").count(), 5);
     await jp.setViewportSize({ width: 1280, height: 900 });
   });
 
@@ -976,8 +977,176 @@ try {
   });
   await kctx.close();
 
+  // ---- Follow-up list ----
+  const fctx = await browser.newContext({ viewport: { width: 1280, height: 900 }, acceptDownloads: true });
+  const fp = await fctx.newPage();
+  fp.on("pageerror", (e) => errors.push(String(e)));
+  fp.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  fp.on("dialog", (d) => d.accept());
+  const fuUrl = `${BASE}/tools/follow-ups/`;
+  const fuCard = (text) => fp.locator(".fu-card", { hasText: text });
+  const fuToday = daysAgo(0);
+
+  await step("follow-ups: empty to start, and a hand-added one needs a way to reach them", async () => {
+    await fp.goto(fuUrl);
+    await fp.waitForFunction(() => /Nothing to follow up yet/.test(document.querySelector("#list-note").textContent));
+    assert.equal(await fp.locator("#suggest").isVisible(), false);
+    assert.equal(await fp.locator("#t-now").textContent(), "0");
+    await fp.click("#add-open");
+    assert.equal(await fp.inputValue("#f-due"), fuToday);
+    await fp.fill("#f-name", "Chris Wong");
+    await fp.fill("#f-items", "Front tires\nAlignment");
+    await fp.click("#f-save");
+    assert.match(await fp.locator("#f-error").textContent(), /phone number or email/);
+    await fp.fill("#f-phone", "555-010-0111");
+    await fp.click("#f-save");
+    await fp.waitForSelector(".fu-card");
+    assert.equal(await fp.locator("#fu-form").isVisible(), false);
+    assert.match(await fuCard("Chris Wong").locator(".fu-due").textContent(), /Due today/);
+    assert.equal(await fuCard("Chris Wong").locator(".fu-items li").count(), 2);
+    assert.equal(await fp.locator("#t-now").textContent(), "1");
+  });
+
+  await step("follow-ups: suggested from inspections and estimates, added or hidden", async () => {
+    await fp.evaluate(async ([d9, d3, d40, d0]) => {
+      const db = await import("/assets/db.js");
+      const { blankInspection } = await import("/tools/inspection/inspect.js");
+      localStorage.setItem("fst.repairInvoice.v1", JSON.stringify({ shop: { name: "Main Street Auto", phone: "(555) 010-0000" } }));
+      const i = blankInspection(d9);
+      Object.assign(i, { id: "fi1", savedAt: `${d9}T10:00:00Z`, customer: { name: "Dana Ruiz", phone: "(555) 010-0142" },
+        vehicle: { year: "2015", make: "Ford", model: "F-150", engine: "", vin: "1FTEW1EF5FFA00001", plate: "", mileage: "" },
+        items: { wipers: { status: "soon", note: "streaking" }, "brake-lines": { status: "now", note: "rusted at rear" } } });
+      await db.put("inspections", i);
+      const car = (model) => ({ year: "2012", make: "Toyota", model, engine: "", vin: "", plate: "" });
+      const labor = (desc) => ({ type: "labor", desc, partNo: "", qty: "1.0", price: "100" });
+      const base = { settings: {}, concern: "" };
+      await db.put("jobs", { ...base, id: "fj1", type: "estimate", number: "2001", date: d3, savedAt: d3, customer: { name: "Sam Lee", phone: "555-010-0177", email: "sam@example.com" }, vehicle: car("Camry"), lines: [labor("Replace water pump")] });
+      await db.put("jobs", { ...base, id: "fj2", type: "estimate", number: "2002", date: d40, savedAt: d40, customer: { name: "Pat Moore", phone: "555-010-0188" }, vehicle: car("RAV4"), lines: [labor("Front struts"), labor("Alignment")] });
+      await db.put("jobs", { ...base, id: "fj3", type: "invoice", number: "2002", fromId: "fj2", date: d40, savedAt: d40, customer: { name: "Pat Moore", phone: "555-010-0188" }, vehicle: car("RAV4"), lines: [labor("Alignment")] });
+      await db.put("jobs", { ...base, id: "fj4", type: "estimate", number: "2003", date: d0, savedAt: d0, customer: { name: "Lee Park", phone: "555-010-0199" }, vehicle: car("Corolla"), lines: [labor("Brakes")] });
+    }, [daysAgo(9), daysAgo(3), daysAgo(40), fuToday]);
+    await fp.reload();
+    await fp.waitForSelector(".fu-sug");
+    const names = await fp.locator(".fu-sug-head b").allTextContents();
+    assert.deepEqual(names.sort(), ["Dana Ruiz", "Pat Moore", "Sam Lee"], "today's estimate isn't suggested yet");
+    const pat = fp.locator(".fu-sug", { hasText: "Pat Moore" });
+    assert.match(await pat.textContent(), /Declined on estimate 2002/);
+    assert.deepEqual(await pat.locator(".fu-items li").allTextContents(), ["Front struts"], "only what was left off the invoice");
+    await pat.locator('[data-act="dismiss"]').click();
+    assert.equal(await fp.locator(".fu-sug").count(), 2);
+    await fp.locator(".fu-sug", { hasText: "Dana Ruiz" }).locator('[data-act="add"]').click();
+    await fp.waitForFunction(() => /Added Dana Ruiz, to call now/.test(document.querySelector("#status").textContent));
+    assert.match(await fuCard("Dana Ruiz").locator(".fu-due").textContent(), /Due today/, "added late, it's due today rather than overdue");
+    assert.match(await fuCard("Dana Ruiz").textContent(), /Brake lines and hoses \(rusted at rear\)/);
+    assert.equal(await fp.locator(".fu-sug").count(), 1);
+    await fp.reload();
+    await fp.waitForSelector(".fu-sug");
+    assert.deepEqual(await fp.locator(".fu-sug-head b").allTextContents(), ["Sam Lee"], "added and hidden ones stay gone after a reload");
+    await fp.click("#undismiss");
+    assert.equal(await fp.locator(".fu-sug").count(), 2);
+    await fp.click("#sug-none");
+    assert.equal(await fp.locator("#suggest").isVisible(), false);
+  });
+
+  await step("follow-ups: call and text links, the written message and the contact log", async () => {
+    const dana = fuCard("Dana Ruiz");
+    assert.equal(await dana.locator('a[data-how="call"]').getAttribute("href"), "tel:5550100142");
+    const sms = await dana.locator('a[data-how="text"]').getAttribute("href");
+    assert.ok(sms.startsWith("sms:5550100142?&body="));
+    const body = decodeURIComponent(sms.split("body=")[1]);
+    assert.match(body, /^Hi Dana, it's Main Street Auto\. When your 2015 Ford F-150 was in on \d+\/\d+, we noted brake lines and hoses \(rusted at rear\) and wiper blades \(streaking\)\./);
+    assert.equal(await dana.locator('a[data-how="email"]').count(), 0, "no email address, no email button");
+    await fp.evaluate(() => document.addEventListener("click", (e) => { if (e.target.closest("a[data-how]")) e.preventDefault(); }, true));
+    await dana.locator('a[data-how="text"]').click();
+    await fp.waitForFunction(() => /Texted Dana Ruiz/.test(document.querySelector("#status").textContent));
+    assert.match(await dana.locator(".fu-log").textContent(), /^Texted \d+\/\d+$/);
+    await fp.fill("#message", "{name}, your {vehicle} is due: {items}. {shop} {phone}");
+    const sms2 = decodeURIComponent((await dana.locator('a[data-how="text"]').getAttribute("href")).split("body=")[1]);
+    assert.equal(sms2, "Dana, your 2015 Ford F-150 is due: brake lines and hoses (rusted at rear) and wiper blades (streaking). Main Street Auto (555) 010-0000");
+    await fp.click("#message-reset");
+    assert.match(await fp.inputValue("#message"), /^Hi \{name\}/);
+  });
+
+  await step("follow-ups: remind me again, booked, done and back on the list", async () => {
+    await fuCard("Chris Wong").locator(".fu-snooze").selectOption("7");
+    await fp.waitForFunction(() => document.querySelector(".fu-group-week")?.textContent.includes("Chris Wong"));
+    assert.equal(await fp.locator("#t-week").textContent(), "1");
+    await fuCard("Dana Ruiz").locator('[data-act="booked"]').click();
+    assert.equal(await fuCard("Dana Ruiz").count(), 0, "off the call list");
+    assert.equal(await fp.locator("#t-booked").textContent(), "1");
+    await fp.selectOption("#view", "booked");
+    await fuCard("Dana Ruiz").locator('[data-act="done"]').click();
+    assert.equal(await fp.locator(".fu-card").count(), 0);
+    await fp.selectOption("#view", "closed");
+    assert.match(await fuCard("Dana Ruiz").locator(".fu-due").textContent(), /^Done$/);
+    await fuCard("Dana Ruiz").locator('[data-act="reopen"]').click();
+    await fp.selectOption("#view", "todo");
+    assert.equal(await fuCard("Dana Ruiz").count(), 1);
+  });
+
+  await step("follow-ups: edit, search, a later invoice, reload and delete", async () => {
+    await fuCard("Chris Wong").locator('[data-act="edit"]').click();
+    assert.equal(await fp.inputValue("#f-items"), "Front tires\nAlignment");
+    await fp.fill("#f-notes", "Best after 4 pm");
+    await fp.click("#f-save");
+    assert.equal(await fuCard("Chris Wong").locator(".fu-notes").textContent(), "Best after 4 pm");
+    await fp.fill("#search", "f-150");
+    assert.deepEqual(await fp.locator(".fu-head h4").allTextContents(), ["Dana Ruiz"]);
+    await fp.fill("#search", "");
+    await fp.evaluate(async (d0) => {
+      const db = await import("/assets/db.js");
+      await db.put("jobs", { id: "fj5", type: "invoice", number: "2004", date: d0, savedAt: d0, settings: {}, customer: { name: "Dana Ruiz" },
+        vehicle: { year: "2015", make: "Ford", model: "F-150", vin: "1FTEW1EF5FFA00001" }, lines: [] });
+    }, fuToday);
+    await fp.reload();
+    await fp.waitForSelector(".fu-card");
+    assert.match(await fuCard("Dana Ruiz").locator(".fu-hint").textContent(), /Invoice 2004 .* Was the work done then\?/);
+    assert.equal(await fuCard("Chris Wong").locator(".fu-hint").count(), 0);
+    await fuCard("Chris Wong").locator('[data-act="delete"]').click();
+    assert.equal(await fuCard("Chris Wong").count(), 0);
+    await fp.reload();
+    await fp.waitForSelector(".fu-card");
+    assert.deepEqual(await fp.locator(".fu-head h4").allTextContents(), ["Dana Ruiz"]);
+  });
+
+  await step("follow-ups: start an estimate, backup, and the home page", async () => {
+    await fuCard("Dana Ruiz").locator('[data-act="estimate"]').click();
+    await fp.waitForURL(/\/tools\/repair-invoice\/$/);
+    await fp.waitForFunction(() => /from the follow-up/.test(document.querySelector("#status").textContent));
+    assert.equal(await fp.inputValue("#customer\\.name"), "Dana Ruiz");
+    assert.equal(await fp.inputValue("#vehicle\\.make"), "Ford");
+    assert.match(await fp.inputValue("#concern"), /^Follow-up on work noted \d+\/\d+\/\d{4}\.$/);
+    const descs = await fp.locator("#lines textarea.desc").evaluateAll((els) => els.map((e) => e.value));
+    assert.deepEqual(descs, ["Brake lines and hoses (rusted at rear)", "Wiper blades (streaking)"]);
+    const [dl] = await Promise.all([fp.waitForEvent("download"), fp.click('[data-backup="download"]')]);
+    const b = JSON.parse(fs.readFileSync(await dl.path(), "utf8"));
+    assert.equal(b.stores.followups.length, 1);
+    assert.match(await fp.locator(".backup-msg").textContent(), /1 follow-up/);
+    await fp.goto(`${BASE}/`);
+    await fp.waitForFunction(() => document.querySelector('[data-status="followups"]').textContent.length > 0);
+    assert.match(await fp.locator('[data-status="followups"]').textContent(), /^1 customer to call today$/);
+  });
+
+  await step("follow-ups: phone layout fits, and the printout leaves out the buttons", async () => {
+    await fp.goto(fuUrl);
+    await fp.waitForSelector(".fu-card");
+    await fp.setViewportSize({ width: 390, height: 844 });
+    const overflow = await fp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 1, `page is ${overflow}px wider than the screen`);
+    const call = await fuCard("Dana Ruiz").locator('a[data-how="call"]').boundingBox();
+    assert.ok(call.height >= 44, "Call is easy to tap");
+    await fp.screenshot({ path: `${SHOTS}/followups-phone.png`, fullPage: true });
+    await fp.setViewportSize({ width: 1280, height: 900 });
+    await fp.emulateMedia({ media: "print" });
+    assert.equal(await fuCard("Dana Ruiz").locator(".fu-actions").isVisible(), false);
+    assert.equal(await fp.locator("#suggest").isVisible(), false);
+    assert.equal(await fp.locator("#print-title").isVisible(), true);
+    await fp.emulateMedia({ media: "screen" });
+  });
+  await fctx.close();
+
   // ---- Help pages ----
-  const HELP = ["/help/", "/help/repair-invoice/", "/help/markup-matrix/", "/help/labor-rate/", "/help/flat-rate-pay/", "/help/markup-margin/", "/help/inspection/", "/help/core-tracker/", "/help/shop-kpi/"];
+  const HELP = ["/help/", "/help/repair-invoice/", "/help/markup-matrix/", "/help/labor-rate/", "/help/flat-rate-pay/", "/help/markup-margin/", "/help/inspection/", "/help/core-tracker/", "/help/follow-ups/", "/help/shop-kpi/"];
   await step("help: every image loads and every link and section jump goes somewhere", async () => {
     const htmlCache = new Map();
     const getHtml = async (u) => {
@@ -1094,6 +1263,8 @@ try {
     assert.equal(await op.locator("#sections .insp-item").count(), 27);
     await op.goto(`${BASE}/tools/core-tracker/`);
     assert.match(await op.locator("h1").textContent(), /Core Charge Tracker/);
+    await op.goto(`${BASE}/tools/follow-ups/`);
+    assert.match(await op.locator("h1").textContent(), /Follow-Up List/);
     await op.goto(`${BASE}/tools/shop-kpi/`);
     assert.equal(await op.locator("#k-aro .kpi-val").textContent(), "$500.00");
     await op.goto(`${BASE}/guides/shop-kpis/`);

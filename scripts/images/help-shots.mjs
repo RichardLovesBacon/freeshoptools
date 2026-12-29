@@ -169,6 +169,42 @@ try {
   await page.reload();
   await shot(page, ["#results"], "kpi-scorecard");
   await shot(page, ["#history-card"], "kpi-history");
+
+  // Follow-ups: an inspection and two estimates in a fresh browser, so only these show.
+  const fctx = await browser.newContext({ viewport: { width: 1100, height: 900 } });
+  const fp = await fctx.newPage();
+  await fp.goto(`${BASE}/tools/follow-ups/`);
+  await fp.evaluate(async ([d9, d3, d40]) => {
+    const db = await import("/assets/db.js");
+    const { blankInspection } = await import("/tools/inspection/inspect.js");
+    localStorage.setItem("fst.repairInvoice.v1", JSON.stringify({ shop: { name: "Main Street Auto", phone: "(555) 010-0000" } }));
+    const i = blankInspection(d9);
+    Object.assign(i, { id: "i1", savedAt: `${d9}T10:00:00Z`, customer: { name: "Dana Ruiz", phone: "(555) 010-0142" },
+      vehicle: { year: "2015", make: "Ford", model: "F-150", engine: "", vin: "", plate: "8KTR221", mileage: "101,220" },
+      items: { wipers: { status: "soon", note: "streaking" }, "brake-lines": { status: "now", note: "rusted at rear" } }, brakes: { front: "7", rear: "3" } });
+    await db.put("inspections", i);
+    const car = (year, make, model) => ({ year, make, model, engine: "", vin: "", plate: "" });
+    await db.put("jobs", { id: "j1", type: "estimate", number: "1084", date: d3, savedAt: d3, concern: "", settings: {},
+      customer: { name: "Sam Lee", phone: "(555) 010-0177", email: "sam@example.com" }, vehicle: car("2012", "Toyota", "Camry"),
+      lines: [{ type: "labor", desc: "Replace water pump", qty: "2.5", price: "135" }, { type: "labor", desc: "Replace serpentine belt", qty: "0.5", price: "135" }] });
+    const pat = { customer: { name: "Pat Moore", phone: "(555) 010-0188", email: "" }, vehicle: car("2018", "Honda", "CR-V"), settings: {}, concern: "" };
+    await db.put("jobs", { ...pat, id: "j2", type: "estimate", number: "1031", date: d40, savedAt: d40,
+      lines: [{ type: "labor", desc: "Replace front struts", qty: "3", price: "135" }, { type: "labor", desc: "Four wheel alignment", qty: "1", price: "120" }] });
+    await db.put("jobs", { ...pat, id: "j3", type: "invoice", number: "1031", fromId: "j2", date: d40, savedAt: d40,
+      lines: [{ type: "labor", desc: "Four wheel alignment", qty: "1", price: "120" }] });
+  }, [daysAgo(9), daysAgo(3), daysAgo(40)]);
+  await fp.reload();
+  await fp.waitForSelector(".fu-sug");
+  await shot(fp, ["#suggest"], "followups-suggest");
+  await fp.click("#sug-all");
+  await fp.waitForSelector(".fu-card");
+  // Note a text to Dana without opening a messages app.
+  await fp.evaluate(() => document.addEventListener("click", (e) => { if (e.target.closest("a[data-how]")) e.preventDefault(); }, true));
+  await fp.locator(".fu-card", { hasText: "Dana Ruiz" }).locator('a[data-how="text"]').click();
+  await fp.locator(".fu-card", { hasText: "Pat Moore" }).locator(".fu-snooze").selectOption("7");
+  await fp.evaluate(() => { document.querySelector("#status").textContent = ""; });
+  await shot(fp, [".fu-list-card"], "followups-list");
+  await fctx.close();
 } finally {
   await browser.close();
 }

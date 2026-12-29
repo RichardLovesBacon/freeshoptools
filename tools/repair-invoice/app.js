@@ -401,7 +401,7 @@ function takeHandoff() {
   showDoc(next);
   jobDirty = true;
   update();
-  status(`New estimate ${doc.number} from the inspection, with ${h.lines.length} line${h.lines.length === 1 ? "" : "s"}. Add the hours and prices, and parts for each repair.`);
+  status(`New estimate ${doc.number} from the ${h.from === "follow-up" ? "follow-up" : "inspection"}, with ${h.lines.length} line${h.lines.length === 1 ? "" : "s"}. Add the hours and prices, and parts for each repair.`);
 }
 
 function onBlur(e) {

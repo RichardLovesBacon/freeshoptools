@@ -1,9 +1,10 @@
 // Free Shop Tools: home page. Shows, under each everyday tool, where things stand in this
-// browser: saved jobs and inspections, and money waiting on cores. Nothing is sent anywhere.
+// browser: saved jobs and inspections, calls due, and money waiting on cores. Nothing is sent anywhere.
 import { getAll } from "./db.js";
 import { search, vehicleText } from "../tools/repair-invoice/jobs.js";
 import { DOC_TYPES } from "../tools/repair-invoice/doc.js";
 import { totals, money, DEFAULT_SETTINGS } from "../tools/core-tracker/cores.js";
+import { counts, suggestions } from "../tools/follow-ups/followups.js";
 
 const line = (key) => document.querySelector(`[data-status="${key}"]`);
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -53,6 +54,21 @@ async function cores() {
   show("cores", parts, t.overdueCount > 0);
 }
 
+async function followups() {
+  const [list, insp, saved] = await Promise.all([records("followups"), records("inspections"), records("jobs")]);
+  let settings = {};
+  try { settings = JSON.parse(localStorage.getItem("fst.followUps.v1") || "{}") || {}; } catch { /* default */ }
+  const fresh = suggestions({ inspections: insp, jobs: saved, followups: list, dismissed: settings.dismissed || [], today: today(), settings }).length;
+  if (!list.length && !fresh) return;
+  const c = counts(list, today());
+  const due = c.overdue + c.today;
+  const parts = [due ? `${plural(due, "customer")} to call today` : "Nothing to call today"];
+  if (c.overdue) parts.push(`${c.overdue} overdue`);
+  if (fresh) parts.push(plural(fresh, "new suggestion"));
+  show("followups", parts, c.overdue > 0);
+}
+
 jobs();
 inspections();
+followups();
 cores();

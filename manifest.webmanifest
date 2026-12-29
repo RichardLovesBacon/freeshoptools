@@ -48,6 +48,17 @@
       ]
     },
     {
+      "name": "Follow-up list",
+      "short_name": "Follow-ups",
+      "url": "/tools/follow-ups/",
+      "icons": [
+        {
+          "src": "/assets/img/icon-192.png",
+          "sizes": "192x192"
+        }
+      ]
+    },
+    {
       "name": "Core charges",
       "short_name": "Cores",
       "url": "/tools/core-tracker/",

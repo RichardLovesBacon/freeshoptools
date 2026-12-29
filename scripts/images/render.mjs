@@ -27,6 +27,10 @@ const IMAGES = [
     title: "Multi-Point Inspection Form",
     sub: "Good, soon or now on every item, tread and brake readings, and a printout for the customer.",
   } },
+  { out: "assets/img/og-follow-ups.png", params: {
+    title: "Follow-Up List",
+    sub: "Call or text customers about the work they put off, from your inspections and estimates.",
+  } },
   { out: "assets/img/og-core-tracker.png", params: {
     title: "Core Charge Tracker",
     sub: "Log every core charge, print return lists, and catch the credits that never came back.",

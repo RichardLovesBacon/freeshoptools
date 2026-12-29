@@ -77,7 +77,7 @@ export function contentsText(backup) {
     const c = backup.stores?.[k]?.length ?? 0;
     return c ? [`${c} ${c === 1 ? one : many}`] : [];
   };
-  const parts = [`${n} item${n === 1 ? "" : "s"}`, ...count("jobs", "saved job", "saved jobs"), ...count("inspections", "inspection", "inspections"), ...count("cores", "core", "cores")];
+  const parts = [`${n} item${n === 1 ? "" : "s"}`, ...count("jobs", "saved job", "saved jobs"), ...count("inspections", "inspection", "inspections"), ...count("cores", "core", "cores"), ...count("followups", "follow-up", "follow-ups")];
   return parts.length > 1 ? `${parts.slice(0, -1).join(", ")} and ${parts.at(-1)}` : parts[0];
 }
 

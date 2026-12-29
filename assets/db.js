@@ -1,11 +1,11 @@
 // Free Shop Tools: a small IndexedDB store for records that outgrow localStorage, such as
-// saved jobs, inspections and cores. One database, "fst", with one object store per kind of record,
+// saved jobs, inspections, cores and follow-ups. One database, "fst", with one object store per kind of record,
 // keyed by "id". assets/backup.js includes every store listed in STORES. Adding a store means
 // raising DB_VERSION.
 
 export const DB_NAME = "fst";
-export const DB_VERSION = 3;
-export const STORES = ["jobs", "inspections", "cores"];
+export const DB_VERSION = 4;
+export const STORES = ["jobs", "inspections", "cores", "followups"];
 
 let opening = null;
 
