@@ -205,6 +205,32 @@ try {
   await fp.evaluate(() => { document.querySelector("#status").textContent = ""; });
   await shot(fp, [".fu-list-card"], "followups-list");
   await fctx.close();
+
+  // Canned jobs in a fresh browser: the starters, one of them priced and saved again.
+  const nctx = await browser.newContext({ viewport: { width: 1100, height: 900 } });
+  const np = await nctx.newPage();
+  np.on("dialog", (d) => d.accept());
+  await np.goto(`${BASE}/tools/repair-invoice/`);
+  await np.fill("#shop\\.name", "Main Street Auto");
+  await np.click("#new-doc");
+  await np.fill("#customer\\.name", "Dana Ruiz");
+  await np.click("#canned-open");
+  await np.click('#canned [data-canned="starters"]');
+  await np.locator("#canned .canned-item", { hasText: "Front brakes, pads and rotors" }).click();
+  const fillLine = (i, f, v) => np.fill(`#lines tbody tr[data-index="${i}"] [data-field="${f}"]`, v);
+  await fillLine(0, "qty", "1.8");
+  await fillLine(0, "price", "135.00");
+  await fillLine(1, "price", "74.99");
+  await fillLine(2, "price", "89.50");
+  await np.click("#canned-open");
+  await np.click('#canned [data-canned="save"]');
+  await np.fill("#canned .canned-name", "Front brakes, pads and rotors");
+  await np.evaluate(() => document.activeElement?.blur());
+  await shot(np, ["#canned"], "invoice-canned-save");
+  await np.click('#canned [data-canned="commit"]');
+  await np.evaluate(() => document.activeElement?.blur());
+  await shot(np, ["#lines", "#canned"], "invoice-canned");
+  await nctx.close();
 } finally {
   await browser.close();
 }

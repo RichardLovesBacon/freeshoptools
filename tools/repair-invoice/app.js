@@ -2,6 +2,8 @@
 import { DOC_TYPES, LINE_TYPES, SAMPLE, totals, lineTotal, money, blankLine } from "./doc.js";
 import { newId, worthSaving, search, nextFreeNumber, asInvoice, forReturningCustomer } from "./jobs.js";
 import { wireVin } from "./vin-ui.js";
+import { wireCanned } from "./canned-ui.js";
+import { withCanned, isEmptyLine } from "./canned.js";
 import { getAll, put, remove } from "../../assets/db.js";
 
 const STORE_KEY = "fst.repairInvoice.v1";
@@ -299,6 +301,7 @@ function update() {
 
 function onInput(e) {
   const el = e.target;
+  if (el.closest("#canned")) return;   // the canned jobs panel handles its own fields
   const tr = el.closest("#lines tbody tr");
   if (tr && el.dataset.field) {
     const line = doc.lines[Number(tr.dataset.index)];
@@ -373,6 +376,29 @@ const vin = wireVin({
   },
 });
 const hideVinPanel = () => vin.hide();
+
+// ---- Canned jobs ----
+const blank = (v) => !String(v ?? "").trim();
+wireCanned({
+  status,
+  lines: () => doc.lines,
+  add(job) {
+    const start = doc.lines.filter((l) => !isEmptyLine(l)).length;
+    doc.lines = withCanned(doc.lines, job);
+    delete doc.sample;
+    tidyDocMoney();
+    jobDirty = true;
+    renderLines();
+    const added = doc.lines.slice(start);
+    const rows = [...document.querySelectorAll("#lines tbody tr")].slice(start);
+    const gaps = added.some((l) => blank(l.qty) || blank(l.price));
+    status(`Added \u201c${job.name}\u201d, ${added.length} line${added.length === 1 ? "" : "s"}.${gaps ? " Fill in the hours and prices that are blank." : ""}`);
+    // Go straight to the first blank hours or price, so the counter person can type it.
+    const i = added.findIndex((l) => blank(l.qty) || blank(l.price));
+    if (i >= 0) rows[i].querySelector(`[data-field="${blank(added[i].qty) ? "qty" : "price"}"]`).focus();
+    else rows[0]?.scrollIntoView({ block: "nearest" });
+  },
+});
 
 // ---- An estimate started from the inspection form ----
 const HANDOFF_KEY = "fst.meta.handoff";

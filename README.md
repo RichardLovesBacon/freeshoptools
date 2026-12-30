@@ -15,7 +15,8 @@ browser, and nothing a shop enters is sent anywhere.
   from a photo on the device (`vin-scan.js`, barcode first, then OCR; libraries in
   `assets/vendor/`, see its README). Every document is
   kept in a searchable job history in IndexedDB (`jobs.js`, `assets/db.js`), an estimate
-  can be turned into its invoice, and a VIN fills in the vehicle and lists recalls from
+  can be turned into its invoice, canned jobs (`canned.js`, `canned-ui.js`, kept in
+  localStorage `fst.cannedJobs.v1`) add a saved set of lines in one tap, and a VIN fills in the vehicle and lists recalls from
   NHTSA's public APIs (`vin.js`). The VIN, or the year, make and model, is the only thing
   any tool sends off the device.
 - `tools/inspection/` is a multi-point inspection form: Good, Soon or Now on each item,

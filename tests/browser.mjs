@@ -1145,6 +1145,133 @@ try {
   });
   await fctx.close();
 
+  // ---- Invoice maker: canned jobs ----
+  const nctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const np = await nctx.newPage();
+  np.on("pageerror", (e) => errors.push(String(e)));
+  np.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  np.on("dialog", (d) => d.accept());
+  const cannedItems = () => np.locator("#canned .canned-item b").allTextContents();
+  const cannedItem = (name) => np.locator("#canned .canned-item", { has: np.locator("b", { hasText: new RegExp(`^${name}$`) }) });
+  const lineDescs = () => np.locator('#lines tbody [data-field="desc"]').evaluateAll((els) => els.map((e) => e.value));
+
+  await step("canned: none to start, and the common starters can be added", async () => {
+    await np.goto(`${BASE}/tools/repair-invoice/`);
+    await np.click("#new-doc");
+    assert.equal(await np.locator("#canned").isVisible(), false);
+    await np.click("#canned-open");
+    assert.equal(await np.locator("#canned-open").getAttribute("aria-expanded"), "true");
+    assert.match(await np.locator("#canned .canned-hint").textContent(), /No canned jobs yet/);
+    assert.equal(await np.locator('#canned [data-canned="manage"]').isVisible(), false);
+    await np.click('#canned [data-canned="starters"]');
+    assert.equal((await cannedItems()).length, 8);
+    assert.equal(await np.locator('#canned [data-canned="starters"]').isVisible(), false);
+    assert.match(await np.locator("#status").textContent(), /Added 8 common jobs/);
+    assert.equal(await cannedItem("Battery replacement").locator("span span").textContent(), "2 lines, prices not set");
+  });
+
+  await step("canned: tapping one replaces the blank lines and goes to the first blank hours", async () => {
+    await cannedItem("Front brakes, pads and rotors").click();
+    assert.equal(await np.locator("#canned").isVisible(), false);
+    assert.deepEqual(await lineDescs(), ["Replace front brake pads and rotors", "Front brake pads", "Front brake rotor"]);
+    assert.match(await np.locator("#status").textContent(), /^Added “Front brakes, pads and rotors”, 3 lines\. Fill in the hours and prices that are blank\.$/);
+    assert.equal(await np.evaluate(() => [document.activeElement.dataset.field, document.activeElement.closest("tr").dataset.index].join()), "qty,0");
+  });
+
+  await step("canned: saving the priced lines under the same name replaces the starter", async () => {
+    const row = (i) => np.locator(`#lines tbody tr[data-index="${i}"]`);
+    await row(0).locator('[data-field="qty"]').fill("1.8");
+    await row(0).locator('[data-field="price"]').fill("135");
+    await row(1).locator('[data-field="partNo"]').fill("D1234");
+    await row(1).locator('[data-field="price"]').fill("74.99");
+    await row(2).locator('[data-field="price"]').fill("89.50");
+    await np.click("#canned-open");
+    await np.click('#canned [data-canned="save"]');
+    assert.equal(await np.locator("#canned .canned-edit").isVisible(), true);
+    assert.equal(await np.locator("#canned .canned-pick").isVisible(), false);
+    assert.equal(await np.inputValue("#canned .canned-name"), "Replace front brake pads and rotors");
+    assert.equal(await np.locator("#canned .canned-row").count(), 3);
+    await np.fill("#canned .canned-name", "front brakes, pads and rotors");
+    await np.click('#canned [data-canned="commit"]');
+    assert.match(await np.locator("#status").textContent(), /^Updated the canned job “front brakes, pads and rotors”, 3 lines\.$/);
+    assert.equal((await cannedItems()).length, 8);
+    assert.equal((await cannedItems())[0], "front brakes, pads and rotors", "used once, so it comes first");
+    assert.equal(await np.locator("#canned .canned-item").first().locator("span span").textContent(), "3 lines, $496.99");
+    assert.equal(await np.locator("#t-labor").textContent(), "$243.00", "saving didn't change the estimate");
+  });
+
+  await step("canned: a second job adds below the first, and a new estimate gets the prices", async () => {
+    await cannedItem("Oil and filter change").click();
+    assert.equal((await lineDescs()).length, 6);
+    await np.click("#new-doc");
+    await np.click("#canned-open");
+    await np.locator("#canned .canned-item").first().click();
+    assert.deepEqual(await lineDescs(), ["Replace front brake pads and rotors", "Front brake pads", "Front brake rotor"]);
+    assert.equal(await np.inputValue('#lines tbody tr[data-index="1"] [data-field="partNo"]'), "D1234");
+    assert.equal(await np.locator("#t-labor").textContent(), "$243.00");
+    assert.equal(await np.locator("#t-parts").textContent(), "$253.99");
+    assert.match(await np.locator("#status").textContent(), /3 lines\.$/, "nothing blank to fill in");
+  });
+
+  await step("canned: change one's lines and name, check the name, delete one", async () => {
+    await np.click("#canned-open");
+    await np.click('#canned [data-canned="manage"]');
+    assert.equal(await np.locator('#canned [data-canned="manage"]').textContent(), "Done changing");
+    await cannedItem("Oil and filter change").locator('[data-canned="change"]').click();
+    assert.equal(await np.locator("#canned .canned-edit-title").textContent(), "Change “Oil and filter change”");
+    await np.fill("#canned .canned-name", "Battery replacement");
+    await np.click('#canned [data-canned="commit"]');
+    assert.match(await np.locator("#canned .canned-problem").textContent(), /already a canned job called “Battery replacement”/);
+    await np.fill("#canned .canned-name", "");
+    await np.click('#canned [data-canned="commit"]');
+    assert.match(await np.locator("#canned .canned-problem").textContent(), /Give the canned job a name/);
+    await np.fill("#canned .canned-name", "Oil change, synthetic");
+    await np.locator('#canned .canned-row[data-index="0"] [data-cf="qty"]').fill("0.5");
+    await np.locator('#canned .canned-row[data-index="0"] [data-cf="price"]').fill("135");
+    await np.locator('#canned .canned-row[data-index="1"] [data-cf="price"]').fill("8.99");
+    await np.locator('#canned .canned-row[data-index="2"] [data-cf="price"]').fill("9.49");
+    await np.click('#canned [data-canned="add-line"]');
+    await np.locator('#canned .canned-row[data-index="3"] [data-cf="type"]').selectOption("fee");
+    await np.locator('#canned .canned-row[data-index="3"] [data-cf="desc"]').fill("Oil disposal");
+    await np.locator('#canned .canned-row[data-index="3"] [data-cf="price"]').fill("3");
+    await np.click('#canned [data-canned="commit"]');
+    assert.match(await np.locator("#status").textContent(), /^Updated the canned job “Oil change, synthetic”, 4 lines\.$/);
+    assert.equal(await cannedItem("Oil change, synthetic").locator("span span").first().textContent(), "4 lines, $124.94");
+    assert.equal(await cannedItem("Oil and filter change").count(), 0);
+    await cannedItem("Battery replacement").locator('[data-canned="delete"]').click();
+    assert.equal((await cannedItems()).length, 7);
+    assert.equal(await np.locator("#lines tbody tr").count(), 3, "changing canned jobs leaves the estimate alone");
+  });
+
+  await step("canned: Escape closes, kept after a reload, and in storage for backups", async () => {
+    await np.keyboard.press("Escape");
+    assert.equal(await np.locator("#canned").isVisible(), false);
+    await np.reload();
+    await np.click("#canned-open");
+    assert.equal((await cannedItems()).length, 7);
+    assert.equal(await np.locator("#canned .canned-search").isVisible(), true, "search shows once there are seven or more");
+    await np.fill("#canned .canned-search", "disposal");
+    assert.deepEqual(await cannedItems(), ["Oil change, synthetic"]);
+    await np.fill("#canned .canned-search", "");
+    const stored = await np.evaluate(() => JSON.parse(localStorage.getItem("fst.cannedJobs.v1")).jobs.length);
+    assert.equal(stored, 7);
+  });
+
+  await step("canned: phone layout fits, and the panel isn't printed", async () => {
+    await np.setViewportSize({ width: 390, height: 844 });
+    await np.locator("#canned").scrollIntoViewIfNeeded();
+    assert.ok(await np.evaluate(() => document.documentElement.scrollWidth <= 390), "no sideways scroll");
+    await np.locator("#canned").screenshot({ path: `${SHOTS}/canned-phone.png` });
+    await np.click('#canned [data-canned="manage"]');
+    await cannedItem("Oil change, synthetic").locator('[data-canned="change"]').click();
+    assert.ok(await np.evaluate(() => document.documentElement.scrollWidth <= 390), "the change form fits too");
+    await np.locator("#canned .canned-edit").screenshot({ path: `${SHOTS}/canned-edit-phone.png` });
+    await np.emulateMedia({ media: "print" });
+    assert.equal(await np.locator("#canned").isVisible(), false);
+    await np.emulateMedia({ media: "screen" });
+  });
+  await nctx.close();
+
   // ---- Help pages ----
   const HELP = ["/help/", "/help/repair-invoice/", "/help/markup-matrix/", "/help/labor-rate/", "/help/flat-rate-pay/", "/help/markup-margin/", "/help/inspection/", "/help/core-tracker/", "/help/follow-ups/", "/help/shop-kpi/"];
   await step("help: every image loads and every link and section jump goes somewhere", async () => {

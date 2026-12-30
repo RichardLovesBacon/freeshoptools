@@ -159,6 +159,35 @@
         <button class="btn btn-small" type="button" data-add="labor">+ Labor</button>
         <button class="btn btn-small" type="button" data-add="part">+ Part</button>
         <button class="btn btn-small" type="button" data-add="fee">+ Fee</button>
+        <button class="btn btn-small btn-canned" type="button" id="canned-open" aria-expanded="false" aria-controls="canned">+ Canned job</button>
+      </div>
+
+      <div class="canned no-print" id="canned" hidden>
+        <div class="canned-pick">
+          <div class="canned-head">
+            <h3>Canned jobs</h3>
+            <input type="search" class="canned-search" placeholder="Find a canned job" aria-label="Find a canned job">
+          </div>
+          <p class="note canned-hint"></p>
+          <div class="canned-list"></div>
+          <div class="canned-foot">
+            <button class="btn btn-small" type="button" data-canned="save">Save these lines as a canned job</button>
+            <button class="btn btn-small" type="button" data-canned="starters">Add common jobs to start with</button>
+            <button class="btn btn-small btn-quiet" type="button" data-canned="manage" aria-pressed="false">Change or delete</button>
+            <button class="btn btn-small btn-quiet" type="button" data-canned="close">Close</button>
+          </div>
+        </div>
+        <div class="canned-edit" hidden>
+          <h3 class="canned-edit-title">Save as a canned job</h3>
+          <label class="canned-name-field"><span class="lbl">Name</span><input class="canned-name" maxlength="80" placeholder="Such as Front brakes, pads and rotors" aria-label="Canned job name"></label>
+          <div class="canned-rows"></div>
+          <button class="btn btn-small" type="button" data-canned="add-line">+ Line</button>
+          <p class="canned-problem" role="alert"></p>
+          <div class="canned-foot">
+            <button class="btn btn-small btn-primary" type="button" data-canned="commit">Save canned job</button>
+            <button class="btn btn-small btn-quiet" type="button" data-canned="cancel">Cancel</button>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -215,6 +244,8 @@
     <p>Many shops charge a small percentage of labor for rags, cleaners and other consumables, usually with a cap. Set yours in the settings below the document, or set it to zero if you don't charge it.</p>
     <h3>VIN lookup and recalls</h3>
     <p>Press <em>Scan</em> to take a photo of the VIN with your phone or tablet, or type or paste the 17-character VIN and press <em>Look up</em> to fill in the year, make, model and engine from NHTSA's vehicle database. It also lists the safety recalls NHTSA has on record for that model. Those are recalls for the model, not proof this vehicle still needs one, so check the VIN on <a href="https://www.nhtsa.gov/recalls">nhtsa.gov/recalls</a> before telling the customer. An open recall is repaired free at a dealer, and pointing it out builds trust.</p>
+    <h3>Canned jobs</h3>
+    <p>Most of a shop's work is the same few jobs: brakes, oil changes, batteries, diagnosis. Press <em>+ Canned job</em> under the lines and tap one to add all of its labor and parts lines at once, then change anything that's different on this car. To make your own, write the lines once on an estimate and press <em>Save these lines as a canned job</em>. Canned jobs are kept in this browser with your shop details and are included in backups.</p>
     <h3>Saved jobs</h3>
     <p>Every document is kept in <em>Saved jobs</em> above the form, in this browser only. When an estimate is approved and the work is done, press <em>Make the invoice</em>: it copies the estimate into an invoice with the same number and keeps the estimate as it was. Use the backup button at the bottom of the page now and then, because clearing your browser's data deletes saved jobs.</p>
     <h3>Pricing the lines</h3>
