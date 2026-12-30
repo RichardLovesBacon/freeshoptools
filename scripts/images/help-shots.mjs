@@ -231,6 +231,112 @@ try {
   await np.evaluate(() => document.activeElement?.blur());
   await shot(np, ["#lines", "#canned"], "invoice-canned");
   await nctx.close();
+
+  // The six newer tools, in a fresh browser with the clock held at 10:00 on December 30, 2026,
+  // so the promised times, dates and weeks in the pictures don't change.
+  const tctx = await browser.newContext({ viewport: { width: 1400, height: 900 } });
+  await tctx.clock.setFixedTime(new Date("2026-12-30T10:00:00"));
+  const tp = await tctx.newPage();
+  tp.on("dialog", (d) => d.accept());
+  await tp.addInitScript(() => { window.print = () => {}; });
+  const quiet = async () => {
+    await tp.mouse.move(0, 0);
+    await tp.evaluate(() => { document.activeElement?.blur(); const s = document.querySelector("#status"); if (s) s.textContent = ""; });
+  };
+
+  // Status board: the sample cars, then adding one.
+  await tp.goto(`${BASE}/tools/shop-board/`);
+  await shot(tp, ["#board"], "board-columns");
+  await tp.click("#add");
+  await tp.fill("#f-vehicle", "2018 Ford Escape");
+  await tp.fill("#f-color", "Red");
+  await tp.fill("#f-ro", "1093");
+  await tp.fill("#f-customer", "Pat Morgan");
+  await tp.fill("#f-phone", "(555) 010-0144");
+  await tp.fill("#f-work", "Oil change, brakes squeal");
+  await tp.fill("#f-tech", "Mike");
+  await tp.click('#quick-times button:has-text("In 2 hours")');
+  await quiet();
+  await shot(tp, ["#entry"], "board-add");
+  const tv = await tctx.newPage();
+  await tv.setViewportSize({ width: 1600, height: 620 });
+  await tv.goto(`${BASE}/tools/shop-board/?tv=1`);
+  await tv.screenshot({ path: `${OUT}/board-tv.png`, clip: { x: 0, y: 0, width: 1600, height: 390 } });
+  console.log("wrote", "assets/img/help/board-tv.png");
+  await tv.close();
+
+  await tp.setViewportSize({ width: 1100, height: 900 });
+  // Oil change stickers.
+  await tp.goto(`${BASE}/tools/oil-change-sticker/`);
+  await tp.fill("#shop", "Main Street Auto");
+  await tp.fill("#phone", "(555) 010-0000");
+  await tp.fill("#mileage", "88,412");
+  await quiet();
+  await shot(tp, [".sticker-grid"], "sticker-print");
+  await shot(tp, ["#setup"], "sticker-setup");
+
+  // Tech hours: three techs, three days.
+  await tp.goto(`${BASE}/tools/tech-hours/`);
+  for (const [n, r] of [["Mike", "32"], ["Sam", ""], ["Alex", "28"]]) {
+    await tp.fill("#tech-name", n);
+    await tp.fill("#tech-rate", r);
+    await tp.press("#tech-name", "Enter");
+  }
+  const day = [["9.5", "8.5", "6", "8", "7.2", "8"], ["8.1", "8.5", "7.5", "8", "5.4", "8"], ["10.2", "8.5", "6.8", "8", "8", "8"]];
+  for (const [i, d] of ["2026-12-28", "2026-12-29", "2026-12-30"].entries()) {
+    await tp.click(`#day-tabs [data-day="${d}"]`);
+    const rows = tp.locator("#day-table tbody tr");
+    for (let r = 0; r < 3; r++) {
+      await rows.nth(r).locator('[data-field="flag"]').fill(day[i][r * 2]);
+      await rows.nth(r).locator('[data-field="clock"]').fill(day[i][r * 2 + 1]);
+    }
+  }
+  await quiet();
+  await shot(tp, [".week-bar", "#day-tabs", "#day-card"], "hours-day");
+  await shot(tp, ["#week-card"], "hours-week");
+
+  // Tire quote: good, better, best.
+  await tp.goto(`${BASE}/tools/tire-quote/`);
+  await tp.click("#add-option");
+  await tp.click("#add-option");
+  for (const [i, [n, c, pr]] of [["Budget tire", "80", "109.99"], ["Mid-range tire", "112", "149.99"], ["Premium tire", "150", "199.99"]].entries()) {
+    const row = tp.locator("#options tbody tr").nth(i);
+    await row.locator('[data-field="name"]').fill(n);
+    await row.locator('[data-field="cost"]').fill(c);
+    await row.locator('[data-field="price"]').fill(pr);
+  }
+  await quiet();
+  await shot(tp, ["section:has(#tires-h)"], "quote-tires");
+  await shot(tp, ["section:has(#install-h)"], "quote-install");
+  await shot(tp, [".quote-card >> nth=1"], "quote-result");
+
+  // Unit converter.
+  await tp.goto(`${BASE}/tools/unit-converter/`);
+  await shot(tp, ['[data-group="torque"]', '[data-group="pressure"]'], "units-torque");
+
+  // Comebacks: three this month.
+  await tp.goto(`${BASE}/tools/comeback-log/`);
+  for (const c of [
+    { date: "2026-12-04", origDate: "2026-11-20", vehicle: "2016 Honda Accord", repair: "Front pads and rotors", concern: "Pulsing when braking", tech: "Mike", cause: "part", hours: "1.2", parts: "89.50", recovered: "89.50", status: "closed" },
+    { date: "2026-12-18", origDate: "2026-12-15", vehicle: "2012 Ford F-150", repair: "Thermostat", concern: "Coolant leak at the housing", tech: "Sam", cause: "workmanship", hours: "0.8", parts: "6", status: "open" },
+    { date: "2026-12-22", origDate: "2026-12-01", vehicle: "2014 Chevy Malibu", repair: "Battery", concern: "No start", tech: "Sam", cause: "unrelated", hours: "0.5", status: "closed" },
+  ]) {
+    await tp.click("#add");
+    for (const [k, v] of Object.entries(c)) {
+      if (k === "cause") await tp.click(`input[name="cause"][value="${v}"]`);
+      else if (k === "status") await tp.selectOption("#f-status", v);
+      else await tp.fill(`#f-${k}`, v);
+    }
+    await tp.click("#f-save");
+  }
+  await tp.fill("#hourValue", "135");
+  await tp.fill("#roCount", "212");
+  await quiet();
+  await shot(tp, [".core-tiles", ".cb-breakdown"], "comebacks-totals");
+  await tp.locator('#list tr:has-text("F-150") [data-act="edit"]').click();
+  await quiet();
+  await shot(tp, ["#entry"], "comebacks-form");
+  await tctx.close();
 } finally {
   await browser.close();
 }

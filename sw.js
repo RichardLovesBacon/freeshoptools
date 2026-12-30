@@ -3,7 +3,7 @@
 // otherwise. Every successful fetch refreshes the cache, so updates arrive on the next visit.
 // tests/site.test.mjs checks that every page and script is listed in PRECACHE.
 
-const CACHE = "fst-v16";
+const CACHE = "fst-v17";
 const NETWORK_TIMEOUT_MS = 3000;
 
 const PRECACHE = [
@@ -49,7 +49,26 @@ const PRECACHE = [
   "/help/markup-matrix/",
   "/help/repair-invoice/",
   "/help/shop-kpi/",
+  "/help/shop-board/",
+  "/help/oil-change-sticker/",
+  "/help/tech-hours/",
+  "/help/tire-quote/",
+  "/help/unit-converter/",
+  "/help/comeback-log/",
   "/assets/img/help/backup-bar.png",
+  "/assets/img/help/board-columns.png",
+  "/assets/img/help/board-add.png",
+  "/assets/img/help/board-tv.png",
+  "/assets/img/help/sticker-print.png",
+  "/assets/img/help/sticker-setup.png",
+  "/assets/img/help/hours-day.png",
+  "/assets/img/help/hours-week.png",
+  "/assets/img/help/quote-tires.png",
+  "/assets/img/help/quote-install.png",
+  "/assets/img/help/quote-result.png",
+  "/assets/img/help/units-torque.png",
+  "/assets/img/help/comebacks-totals.png",
+  "/assets/img/help/comebacks-form.png",
   "/assets/img/help/cores-list.png",
   "/assets/img/help/cores-add.png",
   "/assets/img/help/cores-return.png",
