@@ -43,6 +43,10 @@ const IMAGES = [
     title: "VIN Decoder and Recall Check",
     sub: "Engine code, transmission, drive and plant from any VIN, plus the model's recalls. Scan it with your phone.",
   } },
+  { out: "assets/img/og-tire-size.png", params: {
+    title: "Tire Size Calculator",
+    sub: "Compare sizes, see the speedometer error, find same-height plus sizes and check tire age from the DOT code.",
+  } },
   { out: "assets/img/og-guides.png", params: {
     title: "Guides for independent repair shops",
     sub: "Pricing, pay and the numbers behind the shop, in plain language.",

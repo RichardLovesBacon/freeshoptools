@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tire Size Calculator: Compare Sizes, Speedometer Error, Tire Age | Free Shop Tools</title>
+<meta name="description" content="Compare two tire sizes: diameter, width, sidewall, revs per mile and speedometer error. Same-height plus sizes, load index, speed rating and DOT tire age.">
+<link rel="canonical" href="https://freeshoptools.com/tools/tire-size/">
+<meta property="og:title" content="Tire Size Calculator | Free Shop Tools">
+<meta property="og:description" content="Compare tire sizes, see the speedometer error, find same-height plus sizes and check tire age from the DOT code. Free.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="module" src="/assets/site.js"></script>
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1c1917">
+<meta property="og:site_name" content="Free Shop Tools">
+<meta property="og:url" content="https://freeshoptools.com/tools/tire-size/">
+<meta property="og:image" content="https://freeshoptools.com/assets/img/og-tire-size.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Tire Size Calculator",
+  "url": "https://freeshoptools.com/tools/tire-size/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "description": "Free tire size calculator: compare overall diameter, width, sidewall and revolutions per mile, see speedometer error, find same-height sizes on other wheel diameters, and read load index, speed rating and DOT date codes.",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
+}
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-mark" src="/assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Guides and help"><a href="/guides/">Guides</a><a href="/help/">Help</a></nav>
+  </div>
+  <nav class="quick-nav" aria-label="Everyday tools">
+    <div class="wrap">
+      <a href="/tools/repair-invoice/"><span class="qn-long">Invoices &amp; estimates</span><span class="qn-short">Invoices</span></a>
+      <a href="/tools/inspection/">Inspections</a>
+      <a href="/tools/follow-ups/">Follow-ups</a>
+      <a href="/tools/core-tracker/">Cores</a>
+      <a href="/"><span class="qn-long">All tools</span><span class="qn-short">All</span></a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <p class="tag">Free tool</p>
+  <h1>Tire Size Calculator</h1>
+  <p class="lead">Compare two tire sizes: overall height, width, sidewall, revolutions per mile and how far off the speedometer will be. Find sizes with the same height on a bigger or smaller wheel, read the load index and speed rating, and work out a tire's age from its DOT code. Free, no signup.</p>
+  <p class="help-link no-print"><a href="#how-h">How to read a tire size</a></p>
+
+  <section class="card tire-card no-print" aria-labelledby="sizes-h">
+    <h2 id="sizes-h" class="sr-only">Tire sizes</h2>
+    <form id="sizes" class="tire-form" novalidate autocomplete="off">
+      <div class="tire-input">
+        <label for="tire-a">Size on it now</label>
+        <input id="tire-a" maxlength="40" spellcheck="false" autocapitalize="characters" placeholder="such as 225/45R17" aria-describedby="read-a">
+        <p class="tire-read" id="read-a" aria-live="polite"></p>
+      </div>
+      <button class="btn tire-swap" id="swap" type="button" title="Swap the two sizes" aria-label="Swap the two sizes">&#8644;</button>
+      <div class="tire-input">
+        <label for="tire-b">New size <span class="hint">to compare, optional</span></label>
+        <input id="tire-b" maxlength="40" spellcheck="false" autocapitalize="characters" placeholder="such as 235/40R18" aria-describedby="read-b">
+        <p class="tire-read" id="read-b" aria-live="polite"></p>
+      </div>
+    </form>
+    <p class="note">Type it any way: 225/45R17, 225 45 17 or 2254517, or a flotation size like 33x12.50R15. Add the load index and speed rating, such as 94V, to check those too.</p>
+  </section>
+
+  <section class="card tire-result" id="result" aria-labelledby="result-h" hidden>
+    <h2 id="result-h">Compared</h2>
+    <p class="tire-verdict" id="verdict"></p>
+    <div class="tire-result-grid">
+      <div>
+        <div class="table-scroll">
+          <table class="tire-dims" id="dims">
+            <thead><tr><th scope="col"><span class="sr-only">Measurement</span></th><th scope="col" id="col-a">Now</th><th scope="col" id="col-b">New</th><th scope="col" id="col-d">Change</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <ul class="tire-notes" id="notes"></ul>
+      </div>
+      <div>
+        <div id="speedo-box">
+          <h3>Speedometer</h3>
+          <table class="tire-speedo" id="speedo">
+            <thead><tr><th scope="col">It shows</th><th scope="col">You're really doing</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div id="ratings-box" hidden>
+          <h3>Load and speed rating</h3>
+          <div id="ratings"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="tire-tools">
+    <section class="card no-print" id="same-card" aria-labelledby="same-h" hidden>
+      <h2 id="same-h">Same height on another wheel</h2>
+      <p class="note">Sizes within 2% of the overall height of <b id="same-base"></b>. Tap one to compare it. These are worked out from the numbers, so check that the size is made in the load and speed rating you need.</p>
+      <div id="same"></div>
+    </section>
+
+    <section class="card" id="age-card" aria-labelledby="age-h">
+      <h2 id="age-h">How old is this tire?</h2>
+      <form id="age-form" novalidate autocomplete="off">
+        <label class="field"><span>Last four digits of the DOT code <span class="hint">at the end of the DOT number, often in an oval</span></span>
+          <input id="dot" maxlength="30" inputmode="numeric" placeholder="such as 2319"></label>
+      </form>
+      <p class="tire-age" id="age" aria-live="polite"></p>
+      <p class="note">2319 means week 23 of 2019. The full DOT number is often on one side of the tire only, so check both.</p>
+    </section>
+  </div>
+
+  <section class="explain prose" aria-labelledby="how-h">
+    <h2 id="how-h">How to read a tire size</h2>
+    <p>Take <b>P225/45R17 94V</b>. The <b>P</b> means a passenger tire; <b>LT</b> is a light truck tire, and no letter means a metric passenger tire made to European standards. <b>225</b> is the width in millimeters, sidewall to sidewall. <b>45</b> is the aspect ratio: the sidewall is 45% as tall as the tire is wide. <b>R</b> means radial, and <b>17</b> is the wheel diameter in inches. <b>94</b> is the load index and <b>V</b> the speed rating.</p>
+    <p>Flotation sizes on trucks and off-road tires are already in inches: a <b>33x12.50R15</b> is 33 inches tall, 12.5 inches wide, on a 15 inch wheel.</p>
+
+    <h3>Overall diameter and the 3% rule</h3>
+    <p>Overall diameter is twice the sidewall plus the wheel. It sets how far the vehicle moves for each turn of the tire, so it's what the speedometer, odometer, ABS and transmission were set up for. A common rule of thumb is to stay within 3% of the original height. Past that, check the vehicle maker's approved sizes and clearance at full lock and full suspension travel. A taller tire makes the speedometer read low, so the driver is going faster than it shows.</p>
+
+    <h3>Plus sizing and minus sizing</h3>
+    <p>Going up an inch in wheel size with a lower-profile tire, like 225/45R17 to 225/40R18, keeps the same overall height: that's plus sizing. Minus sizing goes the other way, and is common for winter tires, where a taller sidewall and a narrower tread work better in snow and the smaller wheels cost less. Either way, the wheel has to clear the brakes, fit the hub and have the right offset, and the load index can't drop below what the vehicle needs.</p>
+
+    <h3>Load index and speed rating</h3>
+    <p>The load index is the most weight one tire can carry at its rated pressure: 94 is 1,477 lb. The speed rating is the top speed it's built for: T is 118 mph, H is 130, V is 149, W is 168 and Y is 186. A replacement should meet or beat both numbers on the vehicle's door placard. <b>XL</b> means extra load: the tire carries more, but only at a higher pressure. On LT tires, a pair like <b>121/118</b> is the load for one tire on its own and for each tire in a dual pair, and the load range letter gives the strength: C is 6-ply rated, D 8-ply and E 10-ply.</p>
+
+    <h3>Tire age and the DOT code</h3>
+    <p>Rubber hardens and cracks with age even when the tread looks good. Many vehicle makers say to replace tires at six years, and tire makers say no tire should stay in service past ten, spare included. The last four digits of the DOT number give the week and year it was made. A three-digit code means it was made before 2000.</p>
+
+    <h3>All-wheel drive</h3>
+    <p>All-wheel drive systems need all four tires close to the same circumference, or the center differential or coupling works all the time and wears out. That means the same size on all four, and usually tread depths within a few 32nds of each other. Check the owner's manual: some makers say to replace all four together, and a new tire can be shaved to match the others.</p>
+
+    <h3>Use it with the other tools</h3>
+    <p>Write up the tires, mounting, balancing and disposal in the <a href="../repair-invoice/">estimate and invoice maker</a>, and log tread depths and tire age in the <a href="../inspection/">multi-point inspection</a>. The <a href="../vin-decoder/">VIN decoder</a> shows the vehicle's drive type and weight rating.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>. The tools are free to use. If one saves you time, you can <a href="https://ko-fi.com/richardlovesbacon">chip in on Ko-fi</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

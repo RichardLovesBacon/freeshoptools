@@ -786,3 +786,63 @@ a.btn { text-decoration: none; }
   .vin-result .recall summary { list-style: none; }
   .vin-parts-box { break-inside: avoid; }
 }
+
+/* Tire size calculator */
+.tire-form { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .5rem 1rem; align-items: start; }
+.tire-input label { display: block; font-weight: 800; font-size: 1.05rem; margin-bottom: .3rem; }
+.tire-input input { width: 100%; font: 600 1.25rem/1.2 var(--mono); letter-spacing: .03em; text-transform: uppercase; padding: .6rem .75rem; min-height: 3rem; border: 1px solid var(--line); border-radius: 6px; }
+.tire-input input::placeholder { font: 400 1rem var(--font); letter-spacing: 0; text-transform: none; }
+.tire-input input[aria-invalid="true"] { border-color: var(--bad-ink); }
+.tire-swap { margin-top: 1.95rem; min-height: 3rem; min-width: 3rem; font-size: 1.3rem; padding: 0 .8rem; }
+.tire-read { margin: .4rem 0 0; font-size: .92rem; color: var(--ink-soft); min-height: 1.4em; }
+.tire-read.ok { color: var(--ok-ink); font-weight: 600; }
+.tire-read.bad { color: var(--bad-ink); font-weight: 600; }
+.tire-result h2 { margin-top: 0; }
+.tire-verdict { margin: 0 0 1rem; padding: .65rem .85rem; border-radius: 6px; font-weight: 700; background: #f5f5f4; }
+.tire-verdict.ok { background: #dcfce7; color: var(--ok-ink); }
+.tire-verdict.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.tire-result-grid { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1rem 2rem; align-items: start; }
+.tire-result h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); margin: 0 0 .3rem; }
+#ratings-box { margin-top: 1.2rem; }
+.tire-dims th[scope="row"] { text-transform: none; font-size: .95rem; letter-spacing: 0; font-weight: 600; color: var(--ink); white-space: normal; }
+.tire-dims td { font-weight: 600; white-space: nowrap; }
+.tire-dims small { display: block; font-weight: 400; color: var(--ink-soft); font-size: .8rem; }
+.tire-dims .tire-diff { color: var(--ink-soft); }
+.tire-speedo td { font-weight: 600; }
+.tire-notes { margin: 1rem 0 0; padding-left: 1.2rem; display: grid; gap: .35rem; }
+.tire-notes li.bad { color: var(--bad-ink); font-weight: 600; }
+.tire-rating { margin-bottom: .7rem; }
+.tire-rating b { font-family: var(--mono); }
+.tire-rating ul { margin: .2rem 0 0; padding-left: 1.2rem; }
+.tire-tools { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-top: 1.5rem; }
+.tire-tools .card { margin: 0; }
+.tire-tools h2 { margin-top: 0; }
+.tire-tools #same-card[hidden] + #age-card { grid-column: 1 / -1; }
+.same-row { display: grid; grid-template-columns: 5.5rem minmax(0, 1fr); gap: .6rem; align-items: center; padding: .45rem 0; border-bottom: 1px solid var(--line-soft); }
+.same-row:last-child { border-bottom: 0; }
+.same-rim { font-weight: 700; }
+.same-sizes { display: flex; flex-wrap: wrap; gap: .4rem; }
+.same-size { font-family: var(--mono); min-height: 2.4rem; }
+.same-size small { font-family: var(--font); color: var(--ink-soft); margin-left: .25rem; }
+#age-card input { font: 600 1.2rem var(--mono); letter-spacing: .06em; max-width: 14rem; min-height: 2.8rem; }
+.tire-age { margin: .8rem 0 .3rem; padding: .6rem .8rem; border-radius: 6px; }
+.tire-age:empty { display: none; }
+.tire-age.ok { background: #dcfce7; color: var(--ok-ink); }
+.tire-age.warn { background: var(--warn-bg); color: var(--warn-ink); }
+.tire-age.bad { background: var(--bad-bg); color: var(--bad-ink); }
+@media (max-width: 760px) {
+  .tire-form { grid-template-columns: minmax(0, 1fr); }
+  .tire-swap { margin: 0; justify-self: start; min-height: 2.6rem; }
+  .tire-result-grid, .tire-tools { grid-template-columns: minmax(0, 1fr); }
+  .tire-dims th, .tire-dims td { padding: .45rem .25rem; }
+  .tire-dims { font-size: .86rem; }
+  .tire-dims th, .tire-dims td { white-space: normal; overflow-wrap: anywhere; }
+  .tire-dims thead th { font-size: .7rem; letter-spacing: .02em; }
+  .tire-dims th[scope="row"] { font-size: .8rem; width: 31%; overflow-wrap: normal; }
+  .tire-dims thead th { overflow-wrap: normal; }
+  .same-row { grid-template-columns: minmax(0, 1fr); gap: .3rem; }
+}
+@media print {
+  .tire-result { border: 0; box-shadow: none; padding: 0; }
+  .tire-tools { display: block; }
+}

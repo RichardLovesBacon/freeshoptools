@@ -115,9 +115,9 @@ try {
     await page.goto(`${BASE}/`);
     const order = await page.locator("main a.card").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
     assert.deepEqual(order.slice(0, 4), ["tools/repair-invoice/", "tools/inspection/", "tools/follow-ups/", "tools/core-tracker/"]);
-    assert.equal(order.length, 10);
-    assert.equal(order[4], "tools/vin-decoder/", "vehicle lookups come after the everyday tools");
-    assert.equal(order[5], "tools/shop-kpi/", "the monthly numbers lead the calculators");
+    assert.equal(order.length, 11);
+    assert.deepEqual(order.slice(4, 6), ["tools/vin-decoder/", "tools/tire-size/"], "vehicle and tire lookups come after the everyday tools");
+    assert.equal(order[6], "tools/shop-kpi/", "the monthly numbers lead the calculators");
     const [first, calc] = await Promise.all([page.locator(".daily-card").first().boundingBox(), page.locator('.tool-card[href="tools/markup-matrix/"]').boundingBox()]);
     assert.ok(first.width > calc.width * 1.8, "everyday tools run the full width");
     assert.equal(await page.locator(".daily-status:not(:empty)").count(), 0, "nothing saved yet, so no status lines");
@@ -1423,6 +1423,92 @@ try {
     await vp.emulateMedia({ media: "screen" });
     await vp.setViewportSize({ width: 1280, height: 900 });
   });
+
+  // ---- Tire size calculator ----
+  const tctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  const tp = await tctx.newPage();
+  tp.on("pageerror", (e) => errors.push(String(e)));
+  tp.on("console", (m) => { if (m.type() === "error") errors.push(m.text()); });
+  const tireUrl = `${BASE}/tools/tire-size/`;
+
+  await step("tire size: the sample compares a plus size", async () => {
+    await tp.goto(tireUrl);
+    assert.equal(await tp.inputValue("#tire-a"), "225/65R17");
+    assert.equal(await tp.inputValue("#tire-b"), "235/60R18");
+    assert.match(await tp.locator("#verdict").textContent(), /^2\.1% taller: within 3%/);
+    assert.equal(await tp.locator("#verdict").getAttribute("class"), "tire-verdict ok");
+    assert.equal(await tp.locator("#dims tbody tr").count(), 5);
+    assert.match(await tp.locator("#dims tbody tr").first().textContent(), /28\.5 in.*29\.1 in.*\+0\.59 in \(\+2\.1%\)/);
+    assert.equal(await tp.locator("#speedo tbody tr").count(), 6);
+    assert.match(await tp.locator("#notes").textContent(), /really doing 61\.2 mph/);
+    assert.equal(await tp.locator("#same-card").isVisible(), true);
+    assert.equal(await tp.locator("#ratings-box").isVisible(), false, "no load or speed typed, so no ratings box");
+    assert.match(tp.url(), /\?a=225%2F65R17&b=235%2F60R18$/);
+    await tp.screenshot({ path: `${SHOTS}/tire-size.png`, fullPage: true });
+  });
+
+  await step("tire size: reads sizes typed any way, and explains bad ones", async () => {
+    await tp.fill("#tire-b", "");
+    await tp.fill("#tire-a", "2254517");
+    assert.equal(await tp.locator("#read-a").textContent(), "Metric (passenger), 225 mm wide, 45 series, on a 17 in wheel");
+    assert.equal(await tp.locator("#result-h").textContent(), "225/45R17");
+    assert.equal(await tp.locator("#speedo-box").isVisible(), false);
+    assert.match(await tp.locator("#verdict").textContent(), /Type a second size/);
+    assert.match(await tp.locator("#dims tbody tr").first().textContent(), /25\.0 in/);
+    await tp.fill("#tire-a", "225/47R17");
+    assert.match(await tp.locator("#read-a").textContent(), /goes up in fives/);
+    assert.equal(await tp.getAttribute("#tire-a", "aria-invalid"), "true");
+    assert.equal(await tp.locator("#result").isVisible(), false);
+    assert.equal(await tp.locator("#same-card").isVisible(), false);
+  });
+
+  await step("tire size: a same-height size goes into the comparison", async () => {
+    await tp.fill("#tire-a", "225/45R17");
+    const btn = tp.locator('#same [data-size="225/40R18"]');
+    assert.equal(await btn.count(), 1);
+    await btn.click();
+    assert.equal(await tp.inputValue("#tire-b"), "225/40R18");
+    assert.match(await tp.locator("#verdict").textContent(), /within 3%/);
+    await tp.click("#swap");
+    assert.equal(await tp.inputValue("#tire-a"), "225/40R18");
+    assert.equal(await tp.inputValue("#tire-b"), "225/45R17");
+  });
+
+  await step("tire size: a big jump and a lower load and speed rating warn", async () => {
+    await tp.fill("#tire-a", "265/70R17 115T");
+    await tp.fill("#tire-b", "285/75R17 113S");
+    assert.equal(await tp.locator("#verdict").getAttribute("class"), "tire-verdict warn");
+    assert.equal(await tp.locator("#notes li.bad").count(), 2);
+    assert.match(await tp.locator("#notes").textContent(), /144 lb less per tire/);
+    assert.equal(await tp.locator("#ratings .tire-rating").count(), 2);
+    assert.match(await tp.locator("#ratings").textContent(), /Load index 115: up to 2,679 lb \(1,215 kg\) per tire.*Speed rating T: up to 118 mph/);
+  });
+
+  await step("tire size: DOT date gives the age, and everything survives a reload", async () => {
+    await tp.fill("#dot", "0110");
+    assert.equal(await tp.locator("#age").getAttribute("class"), "tire-age bad");
+    assert.match(await tp.locator("#age").textContent(), /^Made in week 1 of 2010 \(January\): \d+ years/);
+    await tp.fill("#dot", "519");
+    assert.match(await tp.locator("#age").textContent(), /before 2000/);
+    await tp.goto(tireUrl);
+    assert.equal(await tp.inputValue("#tire-a"), "265/70R17 115T");
+    assert.equal(await tp.inputValue("#dot"), "519");
+    const fresh = await tctx.newPage();
+    await fresh.goto(`${tireUrl}?a=LT245%2F75R16%20120%2F116S%20E&b=33x12.50R15`);
+    assert.equal(await fresh.inputValue("#tire-a"), "LT245/75R16 120/116S E");
+    assert.match(await fresh.locator("#ratings").textContent(), /Load range E: 10-ply rated/);
+    assert.match(await fresh.locator("#read-b").textContent(), /^33 in tall/);
+    await fresh.close();
+  });
+
+  await step("tire size: phone layout fits", async () => {
+    await tp.goto(`${tireUrl}?a=225%2F45R17%2094V&b=245%2F40R18%2097Y%20XL`);
+    await tp.setViewportSize({ width: 390, height: 844 });
+    const overflow = await tp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 1, `page is ${overflow}px wider than the screen`);
+    await tp.screenshot({ path: `${SHOTS}/tire-size-phone.png`, fullPage: true });
+  });
+  await tctx.close();
   await vctx.close();
 
   // ---- Help pages ----
@@ -1552,6 +1638,8 @@ try {
     assert.match(await op.locator("#vin-count").textContent(), /Check digit adds up\. Model year 2016\./, "the VIN checks work offline");
     await op.click("#decode");
     await op.waitForFunction(() => /internet connection/.test(document.querySelector("#status").textContent));
+    await op.goto(`${BASE}/tools/tire-size/`);
+    assert.match(await op.locator("#verdict").textContent(), /within 3%/, "the tire calculator works offline");
     await op.goto(`${BASE}/guides/shop-kpis/`);
     assert.match(await op.locator("h1").textContent(), /KPIs/);
     await op.goto(`${BASE}/no-such-page/`);

@@ -24,6 +24,10 @@ browser, and nothing a shop enters is sent anywhere.
   and model without a VIN. It reuses the invoice maker's `vin.js`, `vin-ui.js` and `vin-scan.js`,
   keeps recent lookups in localStorage `fst.vinDecoder.v1`, and hands the vehicle to the
   invoice maker or the inspection form through `fst.meta.handoff`.
+- `tools/tire-size/` compares two tire sizes (diameter, width, sidewall, revs per mile,
+  speedometer error), lists same-height sizes on other wheel diameters, reads load index and
+  speed rating, and works out tire age from the DOT date code (`tire.js`). Sizes save in
+  localStorage `fst.tireSize.v1`, and `?a=` / `?b=` links open a comparison.
 - `tools/inspection/` is a multi-point inspection form: Good, Soon or Now on each item,
   tread, brake pad and battery readings that mark themselves against the shop's limits, a
   one-page printout, saved inspections in IndexedDB and an editable checklist. "Make an
