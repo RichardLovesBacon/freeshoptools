@@ -5,6 +5,8 @@ import { search, vehicleText } from "../tools/repair-invoice/jobs.js";
 import { DOC_TYPES } from "../tools/repair-invoice/doc.js";
 import { totals, money, DEFAULT_SETTINGS } from "../tools/core-tracker/cores.js";
 import { counts, suggestions } from "../tools/follow-ups/followups.js";
+import { STORE_KEY as BOARD_KEY, load as loadBoard, counts as boardCounts } from "../tools/shop-board/board.js";
+import { STORE_KEY as HOURS_KEY, load as loadHours, week, hrs } from "../tools/tech-hours/hours.js";
 
 const line = (key) => document.querySelector(`[data-status="${key}"]`);
 const plural = (n, one, many = `${one}s`) => `${n} ${n === 1 ? one : many}`;
@@ -68,7 +70,30 @@ async function followups() {
   show("followups", parts, c.overdue > 0);
 }
 
+// Cars on the status board, leaving out the sample cars a first visit shows.
+function board() {
+  const cars = loadBoard(localStorage.getItem(BOARD_KEY)).cars.filter((c) => !c.sample);
+  if (!cars.length) return;
+  const n = boardCounts(cars, Date.now());
+  if (!n.inShop) return show("board", ["No cars on the board"]);
+  const parts = [`${plural(n.inShop, "car")} in the shop`];
+  if (n.ready) parts.push(`${n.ready} ready for pickup`);
+  if (n.approval) parts.push(`${n.approval} waiting on approval`);
+  if (n.late) parts.push(`${n.late} past the promised time`);
+  show("board", parts, n.late > 0);
+}
+
+function hours() {
+  const state = loadHours(localStorage.getItem(HOURS_KEY));
+  if (!state.techs.length) return;
+  const w = week(state, today());
+  if (!w.flag && !w.clock) return show("hours", ["No hours logged this week"]);
+  show("hours", [`This week: ${hrs(w.flag)} flag hours`, ...(w.productivity !== null ? [`${w.productivity}% productivity`] : [])]);
+}
+
 jobs();
 inspections();
 followups();
 cores();
+board();
+hours();

@@ -433,6 +433,11 @@ function takeHandoff() {
     $("customer.name").focus();
     return;
   }
+  if (h.from === "tire-quote") {
+    status(`New estimate ${doc.number} from the tire quote, with ${h.lines.length} line${h.lines.length === 1 ? "" : "s"}. Add the customer and vehicle, and check the tax and shop supplies settings match the quote.`);
+    $("customer.name").focus();
+    return;
+  }
   status(`New estimate ${doc.number} from the ${h.from === "follow-up" ? "follow-up" : "inspection"}, with ${h.lines.length} line${h.lines.length === 1 ? "" : "s"}. Add the hours and prices, and parts for each repair.`);
 }
 

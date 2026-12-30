@@ -114,10 +114,10 @@ try {
   await step("home page puts the everyday tools first, then links to every tool", async () => {
     await page.goto(`${BASE}/`);
     const order = await page.locator("main a.card").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    assert.deepEqual(order.slice(0, 4), ["tools/repair-invoice/", "tools/inspection/", "tools/follow-ups/", "tools/core-tracker/"]);
-    assert.equal(order.length, 11);
-    assert.deepEqual(order.slice(4, 6), ["tools/vin-decoder/", "tools/tire-size/"], "vehicle and tire lookups come after the everyday tools");
-    assert.equal(order[6], "tools/shop-kpi/", "the monthly numbers lead the calculators");
+    assert.deepEqual(order.slice(0, 7), ["tools/repair-invoice/", "tools/shop-board/", "tools/inspection/", "tools/oil-change-sticker/", "tools/follow-ups/", "tools/core-tracker/", "tools/tech-hours/"]);
+    assert.equal(order.length, 17);
+    assert.deepEqual(order.slice(7, 11), ["tools/vin-decoder/", "tools/tire-size/", "tools/tire-quote/", "tools/unit-converter/"], "vehicle and tire lookups come after the everyday tools");
+    assert.equal(order[11], "tools/shop-kpi/", "the monthly numbers lead the calculators");
     const [first, calc] = await Promise.all([page.locator(".daily-card").first().boundingBox(), page.locator('.tool-card[href="tools/markup-matrix/"]').boundingBox()]);
     assert.ok(first.width > calc.width * 1.8, "everyday tools run the full width");
     assert.equal(await page.locator(".daily-status:not(:empty)").count(), 0, "nothing saved yet, so no status lines");

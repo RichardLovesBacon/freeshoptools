@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tire Quote Calculator: Out-the-Door Tire Prices | Free Shop Tools</title>
+<meta name="description" content="Free out-the-door tire quote calculator for shops: tires, mount and balance, TPMS kits, disposal and tax for up to three tire choices, with tire profit and install rate.">
+<link rel="canonical" href="https://freeshoptools.com/tools/tire-quote/">
+<meta property="og:title" content="Tire Quote Calculator | Free Shop Tools">
+<meta property="og:description" content="Quote tires out the door: install, TPMS, disposal and tax for up to three choices, with the profit on each. Text it or make an estimate. Free.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="module" src="/assets/site.js"></script>
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1c1917">
+<meta property="og:site_name" content="Free Shop Tools">
+<meta property="og:url" content="https://freeshoptools.com/tools/tire-quote/">
+<meta property="og:image" content="https://freeshoptools.com/assets/img/og-tire-quote.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Tire Quote Calculator",
+  "url": "https://freeshoptools.com/tools/tire-quote/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "description": "A free out-the-door tire quote calculator for repair shops: prices the tires, mounting and balancing, TPMS service, disposal and sales tax for up to three tire choices, shows the tire gross profit and whether the installation earns the shop's labor rate, and sends the quote to an estimate.",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
+}
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-mark" src="/assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Guides and help"><a href="/guides/">Guides</a><a href="/help/">Help</a></nav>
+  </div>
+  <nav class="quick-nav" aria-label="Everyday tools">
+    <div class="wrap">
+      <a href="/tools/repair-invoice/"><span class="qn-long">Invoices &amp; estimates</span><span class="qn-short">Invoices</span></a>
+      <a href="/tools/inspection/">Inspections</a>
+      <a href="/tools/follow-ups/">Follow-ups</a>
+      <a href="/tools/core-tracker/">Cores</a>
+      <a href="/"><span class="qn-long">All tools</span><span class="qn-short">All</span></a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <p class="tag no-print">Free tool</p>
+  <h1 class="no-print">Tire Quote Calculator</h1>
+  <p class="lead no-print">Quote tires out the door: the tires, mounting and balancing, TPMS kits, disposal and tax, for up to three tire choices side by side. See the profit on the tires and whether the install earns your labor rate, then text the quote or turn it into an estimate. Free, no signup.</p>
+  <p class="help-link no-print"><a href="#how-h">How to quote tires</a></p>
+  <p class="status-msg no-print" id="status" role="status"></p>
+
+  <div class="calc-grid quote-grid">
+    <div class="no-print">
+      <section class="card" aria-labelledby="tires-h">
+        <h2 id="tires-h">The tires</h2>
+        <div class="controls">
+          <div class="field">
+            <span class="field-label" id="qty-label">How many</span>
+            <div class="chip-row" id="qty-chips" role="group" aria-labelledby="qty-label"></div>
+          </div>
+          <label class="field"><span>Or type</span><input type="number" id="qty" min="1" max="10" step="1" inputmode="numeric" aria-describedby="qty-error"></label>
+          <label class="field quote-size"><span>Size <span class="hint">optional</span></span><input type="text" id="size" placeholder="225/65R17 102H" spellcheck="false" autocapitalize="characters"></label>
+        </div>
+        <p class="note bad" id="qty-error" role="alert"></p>
+        <div class="table-scroll">
+          <table class="quote-options" id="options">
+            <thead><tr><th scope="col">Tire</th><th scope="col">Cost each</th><th scope="col">Price each</th><th scope="col" class="num"><abbr title="Gross profit">GP</abbr></th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="actions quote-add">
+          <button class="btn btn-small" type="button" id="add-option">Add another tire choice</button>
+          <button class="btn btn-small" type="button" id="suggest">Price them at my target</button>
+        </div>
+        <p class="note" id="suggest-note"></p>
+      </section>
+
+      <section class="card" aria-labelledby="install-h">
+        <h2 id="install-h">Installation and fees</h2>
+        <div class="table-scroll">
+          <table class="quote-lines" id="lines">
+            <thead><tr><th scope="col">Line</th><th scope="col">Price</th><th scope="col">Charged</th><th scope="col">Kind</th><th scope="col">Taxed</th><th scope="col"><span class="sr-only">Remove</span></th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="actions quote-add" id="presets"></div>
+      </section>
+
+      <section class="card" aria-labelledby="set-h">
+        <h2 id="set-h">Tax, labor rate and target</h2>
+        <div class="fields">
+          <label class="field"><span>Sales tax</span><div class="unit-input"><input type="number" id="taxPct" min="0" max="20" step="0.01" inputmode="decimal"><span class="unit">%</span></div></label>
+          <label class="check"><input type="checkbox" id="taxTires"> Tax the tires</label>
+          <label class="field"><span>Your labor rate</span><div class="unit-input"><span class="unit">$</span><input type="number" id="laborRate" min="0" step="1" inputmode="decimal"><span class="unit">/ hr</span></div></label>
+          <label class="field"><span>Labor time for the job</span><div class="unit-input"><input type="number" id="installHours" min="0" step="0.1" inputmode="decimal"><span class="unit">hours</span></div></label>
+          <label class="field"><span>Tire gross profit target</span><div class="unit-input"><input type="number" id="gpTarget" min="0" max="90" step="1" inputmode="decimal"><span class="unit">%</span></div></label>
+        </div>
+        <p class="note">Your settings and the last quote are saved on this device. The labor time is from pulling the car in to torquing the wheels, for all the tires and any alignment on the quote.</p>
+        <button class="btn btn-quiet btn-small" type="button" id="reset">Start over with the example</button>
+      </section>
+    </div>
+
+    <section class="calc-results" id="results" aria-label="Quote" aria-live="polite">
+      <p class="print-only quote-shop" id="print-shop"></p>
+      <div id="quote-cards"></div>
+      <div class="actions no-print quote-actions">
+        <button class="btn btn-primary" type="button" id="copy">Copy the quote for a text</button>
+        <button class="btn" type="button" id="print">Print the quote</button>
+      </div>
+      <pre class="quote-text no-print" id="quote-text"></pre>
+    </section>
+  </div>
+
+  <section class="explain prose" aria-labelledby="how-h">
+    <h2 id="how-h">How to quote tires out the door</h2>
+    <p>Customers compare tire quotes by the total, so give them one number for everything: the tires, mounting and balancing, TPMS service, disposal and tax. Type your cost and price for each tire choice, set up your install lines once, and the calculator does the rest.</p>
+    <h3>Tires on a thin margin, install at your labor rate</h3>
+    <p>Tires usually carry less gross profit than other parts, because customers can check tire prices online in a minute. The installation is where the rest has to come from. Set <em>Labor time for the job</em> to how long it really takes, and the quote shows whether the labor earns your full labor rate, and what it would need to be a tire if it doesn't.</p>
+    <h3>Good, better, best</h3>
+    <p>Add up to three tire choices, say a budget tire, a mid-range tire and a premium one, and quote all three. Many customers pick the middle one, and they see that the choice is theirs.</p>
+    <h3>Sending the quote</h3>
+    <ul>
+      <li><b>Copy the quote for a text</b> puts a short quote on the clipboard, ready to paste into a text or email.</li>
+      <li><b>Print the quote</b> prints the lines, the tax and the total for each choice.</li>
+      <li><b>Make an estimate</b> opens the <a href="/tools/repair-invoice/">estimate and invoice maker</a> with every line filled in, so the quote is saved with the customer and vehicle.</li>
+    </ul>
+    <p>Check the size before you order: the <a href="/tools/tire-size/">tire size calculator</a> compares sizes and reads the load index, speed rating and DOT date.</p>
+    <p class="guide-links-line"><b>Guides:</b> <a href="/guides/how-to-price-tires/">How to price tires and tire installation</a> and <a href="/guides/tire-age/">how old is too old for a tire</a>.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>. The tools are free to use. If one saves you time, you can <a href="https://ko-fi.com/richardlovesbacon">chip in on Ko-fi</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

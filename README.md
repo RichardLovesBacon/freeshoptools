@@ -28,6 +28,25 @@ browser, and nothing a shop enters is sent anywhere.
   speedometer error), lists same-height sizes on other wheel diameters, reads load index and
   speed rating, and works out tire age from the DOT date code (`tire.js`). Sizes save in
   localStorage `fst.tireSize.v1`, and `?a=` / `?b=` links open a comparison.
+- `tools/shop-board/` is a status board of the cars in the shop (checked in, being worked on,
+  waiting on approval or parts, ready for pickup), with promised times, time in each status
+  and a `?tv=1` view for a TV. Cars are kept in localStorage `fst.shopBoard.v1`, so a second
+  window on the same computer follows along through `storage` events (`board.js`).
+- `tools/oil-change-sticker/` prints next-service window stickers at the label's real size,
+  on a label printer (one per page, `@page` sized to the label) or a letter sheet to cut out
+  (`sticker.js`). The setup is kept in localStorage `fst.oilSticker.v1`.
+- `tools/tech-hours/` logs each tech's flag hours and clock hours by day, with weekly
+  productivity, flag pay and overtime notes, and monthly totals for the KPI calculator
+  (`hours.js`, localStorage `fst.techHours.v1`).
+- `tools/tire-quote/` prices tires out the door for up to three choices: install lines per
+  tire or per job, taxed or not, tire gross profit and whether the labor earns the shop's rate.
+  It copies a text quote or hands the lines to the invoice maker through `fst.meta.handoff`
+  (`quote.js`, localStorage `fst.tireQuote.v1`). Its example is the tire pricing guide's.
+- `tools/unit-converter/` converts torque, pressure, temperature, fluids, engine size,
+  lengths (with inch fractions), distance, speed, fuel economy and weight, with printable
+  torque and wrench size charts (`units.js`). Nothing is saved.
+- `tools/comeback-log/` logs comebacks with their cause, tech and cost to fix, and shows the
+  comeback rate and totals by cause and tech (`comebacks.js`, localStorage `fst.comebacks.v1`).
 - `tools/inspection/` is a multi-point inspection form: Good, Soon or Now on each item,
   tread, brake pad and battery readings that mark themselves against the shop's limits, a
   one-page printout, saved inspections in IndexedDB and an editable checklist. "Make an

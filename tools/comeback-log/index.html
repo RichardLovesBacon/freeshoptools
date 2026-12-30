@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Comeback Tracker for Auto Repair Shops | Free Shop Tools</title>
+<meta name="description" content="Free comeback tracker for auto repair shops: log each comeback with its cause, tech and cost, and see your comeback rate and where comebacks come from. No signup.">
+<link rel="canonical" href="https://freeshoptools.com/tools/comeback-log/">
+<meta property="og:title" content="Comeback Tracker | Free Shop Tools">
+<meta property="og:description" content="Log every comeback with its cause, tech and cost to fix. See your comeback rate and where they come from. Free, no signup.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="module" src="/assets/site.js"></script>
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1c1917">
+<meta property="og:site_name" content="Free Shop Tools">
+<meta property="og:url" content="https://freeshoptools.com/tools/comeback-log/">
+<meta property="og:image" content="https://freeshoptools.com/assets/img/og-comeback-log.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Comeback Tracker",
+  "url": "https://freeshoptools.com/tools/comeback-log/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "description": "A free comeback log for auto repair shops: record each car that comes back, the cause, the technician and the cost to fix it, net of warranty claims, with the comeback rate and totals by cause and by tech.",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
+}
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-mark" src="/assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Guides and help"><a href="/guides/">Guides</a><a href="/help/">Help</a></nav>
+  </div>
+  <nav class="quick-nav" aria-label="Everyday tools">
+    <div class="wrap">
+      <a href="/tools/repair-invoice/"><span class="qn-long">Invoices &amp; estimates</span><span class="qn-short">Invoices</span></a>
+      <a href="/tools/inspection/">Inspections</a>
+      <a href="/tools/follow-ups/">Follow-ups</a>
+      <a href="/tools/core-tracker/">Cores</a>
+      <a href="/"><span class="qn-long">All tools</span><span class="qn-short">All</span></a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="no-print tool-intro">
+    <h1>Comeback Tracker</h1>
+    <p class="help-link"><a href="#how-h">Why track comebacks</a></p>
+    <p class="lead">Log every car that comes back for the same problem: what caused it, who worked on it and what it cost to put right. See your comeback rate and where comebacks come from. Free, no signup, saved on this device.</p>
+  </div>
+  <p class="status-msg no-print" id="status" role="status"></p>
+
+  <div class="cb-bar no-print">
+    <label class="field"><span>Show</span><select id="period"></select></label>
+    <button class="btn btn-primary" type="button" id="add">Log a comeback</button>
+  </div>
+
+  <section class="core-tiles" aria-label="Totals">
+    <div class="tile"><p class="tile-label">Comebacks</p><p class="tile-num" id="t-count"></p><p class="tile-sub" id="t-count-sub"></p></div>
+    <div class="tile"><p class="tile-label">Comeback rate</p><p class="tile-num" id="t-rate"></p><p class="tile-sub" id="t-rate-sub"></p></div>
+    <div class="tile tile-bad" id="tile-cost"><p class="tile-label">Cost to the shop</p><p class="tile-num" id="t-cost"></p><p class="tile-sub" id="t-cost-sub"></p></div>
+    <div class="tile"><p class="tile-label">Back after</p><p class="tile-num" id="t-days"></p><p class="tile-sub">days, on average</p></div>
+  </section>
+
+  <section class="card no-print" id="entry" hidden aria-labelledby="entry-h">
+    <h2 id="entry-h">Log a comeback</h2>
+    <form id="cb-form" class="core-form" novalidate autocomplete="off">
+      <label class="field"><span>Came back on</span><input type="date" id="f-date" required></label>
+      <label class="field"><span>Original repair on <span class="hint">optional</span></span><input type="date" id="f-origDate"></label>
+      <label class="field"><span>Original RO <span class="hint">optional</span></span><input type="text" id="f-ro"></label>
+      <label class="field"><span>Tech who did it</span><input type="text" id="f-tech" list="tech-list"></label>
+      <label class="field f-part"><span>Vehicle</span><input type="text" id="f-vehicle" placeholder="2016 Honda Accord"></label>
+      <label class="field f-part"><span>Customer <span class="hint">optional</span></span><input type="text" id="f-customer"></label>
+      <label class="field f-part"><span>What we did</span><input type="text" id="f-repair" placeholder="Front pads and rotors"></label>
+      <label class="field f-part"><span>What's wrong now</span><input type="text" id="f-concern" placeholder="Pulsing when braking"></label>
+      <div class="field cb-causes" role="radiogroup" aria-labelledby="cause-label">
+        <span class="field-label" id="cause-label">Cause</span>
+        <div class="cb-cause-list" id="causes"></div>
+      </div>
+      <label class="field"><span>Hours to fix it</span><input type="number" id="f-hours" min="0" step="0.1" inputmode="decimal"></label>
+      <label class="field"><span>Parts <span class="hint">your cost</span></span><div class="unit-input"><span class="unit">$</span><input type="number" id="f-parts" min="0" step="0.01" inputmode="decimal"></div></label>
+      <label class="field"><span>Other cost <span class="hint">tow, rental</span></span><div class="unit-input"><span class="unit">$</span><input type="number" id="f-other" min="0" step="0.01" inputmode="decimal"></div></label>
+      <label class="field"><span>Paid back <span class="hint">warranty claim</span></span><div class="unit-input"><span class="unit">$</span><input type="number" id="f-recovered" min="0" step="0.01" inputmode="decimal"></div></label>
+      <label class="field"><span>Status</span><select id="f-status"></select></label>
+      <label class="field f-notes"><span>Notes <span class="hint">optional</span></span><input type="text" id="f-notes" placeholder="Rotor runout 0.004 in, supplier sent a new pair"></label>
+      <div class="actions f-actions">
+        <button class="btn btn-primary" type="submit" id="f-save">Save</button>
+        <button class="btn btn-quiet" type="button" id="f-cancel">Cancel</button>
+        <button class="btn btn-quiet" type="button" id="f-delete" hidden>Delete</button>
+      </div>
+      <p class="note f-error bad" id="f-error" role="alert"></p>
+    </form>
+    <datalist id="tech-list"></datalist>
+  </section>
+
+  <div class="cb-breakdown">
+    <section class="card" aria-labelledby="cause-h">
+      <h2 id="cause-h">By cause</h2>
+      <table id="by-cause"><thead><tr><th scope="col">Cause</th><th scope="col" class="num">Comebacks</th><th scope="col" class="num">Hours</th><th scope="col" class="num">Cost</th></tr></thead><tbody></tbody></table>
+      <p class="note" id="not-counted"></p>
+    </section>
+    <section class="card" aria-labelledby="tech-h">
+      <h2 id="tech-h">By tech</h2>
+      <table id="by-tech"><thead><tr><th scope="col">Tech</th><th scope="col" class="num">Comebacks</th><th scope="col" class="num">Hours</th><th scope="col" class="num">Cost</th></tr></thead><tbody></tbody></table>
+    </section>
+  </div>
+
+  <section class="card" aria-labelledby="list-h">
+    <div class="list-head">
+      <h2 id="list-h">Comebacks</h2>
+      <div class="list-filters no-print">
+        <input type="search" id="search" placeholder="Search vehicle, customer, RO, repair, tech" aria-label="Search comebacks">
+      </div>
+    </div>
+    <div class="table-scroll">
+      <table id="list">
+        <thead><tr><th scope="col">Back on</th><th scope="col">Vehicle</th><th scope="col">What we did, and what's wrong now</th><th scope="col">Cause</th><th scope="col" class="num">Cost</th><th scope="col" class="no-print"><span class="sr-only">Edit</span></th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="note" id="list-note"></p>
+  </section>
+
+  <section class="card settings-card no-print" aria-labelledby="set-h">
+    <h2 id="set-h">Settings and export</h2>
+    <div class="controls">
+      <label class="field"><span>Count each hour at</span><div class="unit-input"><span class="unit">$</span><input type="number" id="hourValue" min="0" step="1" inputmode="decimal"><span class="unit">/ hr</span></div></label>
+      <label class="field"><span>Repair orders in this period <span class="hint">for the rate</span></span><input type="number" id="roCount" min="0" step="1" inputmode="numeric"></label>
+      <button class="btn" type="button" id="csv">Download a spreadsheet (CSV)</button>
+      <button class="btn" type="button" id="print">Print</button>
+    </div>
+    <p class="note">An hour spent on a comeback is an hour a tech couldn't bill, so count it at your labor rate. The comeback rate is comebacks divided by the repair orders you wrote in the same period; your shop management system or the KPI calculator has that number. Everything is saved in this browser and included in the backup at the bottom of the page. Nothing is sent anywhere.</p>
+  </section>
+
+  <section class="explain prose" aria-labelledby="how-h">
+    <h2 id="how-h">Why track comebacks</h2>
+    <p>A comeback costs twice: the tech's time to do the job again, which nobody pays for, and some of the customer's trust. Most shops know roughly how many they get. Few know where they come from, so the same ones keep happening.</p>
+    <h3>Log the cause, not the blame</h3>
+    <ul>
+      <li><b>Workmanship:</b> a loose clamp, a missed step, a fluid not topped up. Look for patterns by job type, and fix them with a checklist or a road test.</li>
+      <li><b>Part failed:</b> a new part was faulty or failed early. If one brand or supplier keeps showing up, change it, and file the warranty claim so you get some of the cost back.</li>
+      <li><b>Misdiagnosis:</b> the first repair didn't fix the concern. This one points to diagnostic time: charging for it gives techs the time to get it right. See <a href="/guides/diagnostic-fees/">how to charge for diagnostic time</a>.</li>
+      <li><b>Declined work</b> and <b>not a comeback</b> are logged but not counted. If the customer turned down the work you recommended, note it, so the record shows it wasn't the shop.</li>
+    </ul>
+    <h3>Using the numbers</h3>
+    <p>Look at the list once a month with your techs. One tech with more comebacks than the others might need help with a kind of job, a better tool, or more time on the hard ones. If you pay flat rate, your pay plan probably says what happens to the hours on a comeback. The <a href="/tools/flat-rate-pay/">flat rate pay calculator</a> shows what a chargeback does to a tech's week.</p>
+    <p class="guide-links-line"><b>Guide:</b> <a href="/guides/auto-repair-warranty/">What warranty should an auto repair shop offer?</a></p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>. The tools are free to use. If one saves you time, you can <a href="https://ko-fi.com/richardlovesbacon">chip in on Ko-fi</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

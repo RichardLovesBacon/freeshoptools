@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oil Change Sticker Printer: Free Next Service Stickers | Free Shop Tools</title>
+<meta name="description" content="Print oil change reminder stickers free: type the mileage and get the next service mileage and date, oil type and your shop's phone. Label printer or plain paper.">
+<link rel="canonical" href="https://freeshoptools.com/tools/oil-change-sticker/">
+<meta property="og:title" content="Oil Change Sticker Printer | Free Shop Tools">
+<meta property="og:description" content="Type the mileage, print the next-service window sticker. Label printer or plain paper, no special software. Free.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="module" src="/assets/site.js"></script>
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1c1917">
+<meta property="og:site_name" content="Free Shop Tools">
+<meta property="og:url" content="https://freeshoptools.com/tools/oil-change-sticker/">
+<meta property="og:image" content="https://freeshoptools.com/assets/img/og-oil-sticker.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Oil Change Sticker Printer",
+  "url": "https://freeshoptools.com/tools/oil-change-sticker/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "description": "A free oil change sticker printer for repair shops: works out the next service mileage and date and prints a window sticker with the oil type and the shop's name and phone, on a label printer or plain paper.",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
+}
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-mark" src="/assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Guides and help"><a href="/guides/">Guides</a><a href="/help/">Help</a></nav>
+  </div>
+  <nav class="quick-nav" aria-label="Everyday tools">
+    <div class="wrap">
+      <a href="/tools/repair-invoice/"><span class="qn-long">Invoices &amp; estimates</span><span class="qn-short">Invoices</span></a>
+      <a href="/tools/inspection/">Inspections</a>
+      <a href="/tools/follow-ups/">Follow-ups</a>
+      <a href="/tools/core-tracker/">Cores</a>
+      <a href="/"><span class="qn-long">All tools</span><span class="qn-short">All</span></a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="no-print tool-intro">
+    <h1>Oil Change Sticker Printer</h1>
+    <p class="help-link"><a href="#how-h">How to print them</a></p>
+    <p class="lead">Type the mileage and print the next-service sticker for the windshield, on a label printer or plain paper. Set your shop name, oil and interval once. Free, no signup, no special software.</p>
+  </div>
+  <p class="status-msg no-print" id="status" role="status"></p>
+
+  <div class="sticker-grid no-print">
+    <section class="card sticker-form" aria-labelledby="now-h">
+      <h2 id="now-h" class="sr-only">This car</h2>
+      <label class="field sticker-miles"><span id="mileage-label">Mileage now</span>
+        <input type="text" id="mileage" inputmode="numeric" placeholder="45,312" aria-describedby="err-mileage"></label>
+      <p class="note bad field-error" id="err-mileage" role="alert"></p>
+
+      <div class="field">
+        <span class="field-label">Next service in</span>
+        <div class="chip-row" id="miles-chips" role="group" aria-label="Interval"></div>
+        <div class="unit-input sticker-interval"><input type="number" id="miles" min="500" step="500" inputmode="numeric" aria-label="Interval" aria-describedby="err-miles"><span class="unit" id="miles-unit">mi</span></div>
+        <p class="note bad field-error" id="err-miles" role="alert"></p>
+      </div>
+      <div class="field">
+        <span class="field-label">or</span>
+        <div class="chip-row" id="months-chips" role="group" aria-label="Months"></div>
+        <div class="unit-input sticker-interval"><input type="number" id="months" min="1" max="24" step="1" inputmode="numeric" aria-label="Months" aria-describedby="err-months"><span class="unit">months</span></div>
+        <p class="note bad field-error" id="err-months" role="alert"></p>
+      </div>
+
+      <div class="sticker-oil">
+        <label class="field"><span>Oil</span><input type="text" id="oil" list="oil-list" placeholder="0W-20"></label>
+        <label class="field"><span>Type</span><input type="text" id="oilType" list="oil-type-list" placeholder="Full synthetic"></label>
+      </div>
+      <datalist id="oil-list"></datalist>
+      <datalist id="oil-type-list"></datalist>
+      <label class="field"><span>Extra line <span class="hint">optional</span></span><input type="text" id="extra" placeholder="Rotate tires at the next visit"></label>
+
+      <div class="actions sticker-actions">
+        <button class="btn btn-primary btn-big" type="button" id="print">Print the sticker</button>
+      </div>
+      <p class="note bad" id="err-showMiles" role="alert"></p>
+    </section>
+
+    <section class="card sticker-preview-card" aria-labelledby="preview-h">
+      <h2 id="preview-h">Preview</h2>
+      <p class="note" id="preview-note"></p>
+      <div class="sticker-stage"><div id="preview"></div></div>
+    </section>
+  </div>
+
+  <details class="card no-print sticker-setup" id="setup">
+    <summary><h2>Sticker setup</h2><span class="hint">Set once. It's remembered on this device.</span></summary>
+    <div class="fields">
+      <label class="field"><span>Shop name</span><input type="text" id="shop" placeholder="Your shop"></label>
+      <label class="field"><span>Phone</span><input type="text" id="phone" inputmode="tel" placeholder="(555) 010-0000"></label>
+      <label class="field"><span>Heading</span><input type="text" id="heading"></label>
+      <label class="field"><span>Distance in</span><select id="unit"><option value="mi">Miles</option><option value="km">Kilometers</option></select></label>
+      <label class="field"><span>Label size</span><select id="size"></select></label>
+      <label class="field custom-size"><span>Width</span><div class="unit-input"><input type="number" id="customW" min="0.75" max="6" step="0.05" inputmode="decimal"><span class="unit">in</span></div></label>
+      <label class="field custom-size"><span>Height</span><div class="unit-input"><input type="number" id="customH" min="0.75" max="6" step="0.05" inputmode="decimal"><span class="unit">in</span></div></label>
+      <label class="field"><span>Print on</span><select id="paper"><option value="label">A label printer, one per label</option><option value="sheet">Letter paper or a label sheet, to cut out</option></select></label>
+      <label class="field"><span>Copies</span><input type="number" id="copies" min="1" max="60" step="1" inputmode="numeric"></label>
+    </div>
+    <div class="sticker-checks">
+      <label class="check"><input type="checkbox" id="showMiles"> Next mileage</label>
+      <label class="check"><input type="checkbox" id="showDate"> Next date</label>
+      <label class="check"><input type="checkbox" id="showServiced"> Date and mileage serviced</label>
+    </div>
+    <p class="note">On a label printer, pick the label size in the print window too (under "More settings" and "Paper size"), and set the margins to none. On a sheet, the page fits as many stickers as it can, with lines to cut along.</p>
+  </details>
+
+  <div id="print-area" class="print-area" aria-hidden="true"></div>
+
+  <section class="explain prose" aria-labelledby="how-h">
+    <h2 id="how-h">How to print oil change stickers</h2>
+    <p>Open this page on the computer that's connected to your printer, type the mileage, and press <em>Print the sticker</em>. The next mileage and the next date are worked out for you, whichever comes first, along with the oil that went in and your shop's name and phone number.</p>
+    <h3>Which printer and labels</h3>
+    <ul>
+      <li><b>A label printer</b> (thermal or inkjet) with 2 &times; 2 in labels or clings is the quickest: one sticker per label. Pick the same label size in the setup above and in the print window, and set the margins to none.</li>
+      <li><b>Static cling</b> stickers peel off the glass without leaving glue behind. Customers like them better than adhesive ones.</li>
+      <li><b>No label printer?</b> Pick <em>Letter paper</em>. It prints a sheet of stickers with lines to cut along, on plain paper or a full-sheet label.</li>
+    </ul>
+    <p>Thermal labels don't need ink, but they fade in strong sun over time. If the stickers fade before the next service, try labels made for windows or a different printer.</p>
+    <h3>Why the sticker matters</h3>
+    <p>The sticker brings the customer back to you, not to the quick-lube down the road. Put your phone number on it, keep the interval honest for the oil and the car, and follow the vehicle maker's maintenance schedule when it calls for a shorter one, such as for towing or short trips.</p>
+    <p>Write the oil change on the invoice too: the <a href="/tools/repair-invoice/">invoice maker</a> has an oil change canned job, and the <a href="/tools/follow-ups/">follow-up list</a> keeps track of work the customer put off.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>. The tools are free to use. If one saves you time, you can <a href="https://ko-fi.com/richardlovesbacon">chip in on Ko-fi</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

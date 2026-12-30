@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop Unit Converter: Nm to ft-lb, psi, Wrench Sizes | Free Shop Tools</title>
+<meta name="description" content="Free unit converter for auto shops: N·m to ft-lb and in-lb, psi to kPa and bar, °F to °C, liters to quarts, mm to inches and fractions, plus torque and wrench charts.">
+<link rel="canonical" href="https://freeshoptools.com/tools/unit-converter/">
+<meta property="og:title" content="Shop Unit Converter | Free Shop Tools">
+<meta property="og:description" content="Torque, pressure, temperature, fluids, engine size and lengths, plus a printable torque chart and SAE to metric wrench sizes. Free.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="module" src="/assets/site.js"></script>
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1c1917">
+<meta property="og:site_name" content="Free Shop Tools">
+<meta property="og:url" content="https://freeshoptools.com/tools/unit-converter/">
+<meta property="og:image" content="https://freeshoptools.com/assets/img/og-unit-converter.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Shop Unit Converter",
+  "url": "https://freeshoptools.com/tools/unit-converter/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "description": "A free unit converter for auto repair: torque (N·m, ft-lb, in-lb), pressure (psi, kPa, bar, inHg), temperature, fluids, engine displacement, lengths with inch fractions, distance, speed, fuel economy and weight, with a printable torque conversion chart and SAE to metric wrench size charts.",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
+}
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-mark" src="/assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Guides and help"><a href="/guides/">Guides</a><a href="/help/">Help</a></nav>
+  </div>
+  <nav class="quick-nav" aria-label="Everyday tools">
+    <div class="wrap">
+      <a href="/tools/repair-invoice/"><span class="qn-long">Invoices &amp; estimates</span><span class="qn-short">Invoices</span></a>
+      <a href="/tools/inspection/">Inspections</a>
+      <a href="/tools/follow-ups/">Follow-ups</a>
+      <a href="/tools/core-tracker/">Cores</a>
+      <a href="/"><span class="qn-long">All tools</span><span class="qn-short">All</span></a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <p class="tag no-print">Free tool</p>
+  <h1>Shop Unit Converter</h1>
+  <p class="lead">Convert torque, tire and boost pressure, temperatures, fluids, engine size, lengths and more, the way the service info and the tools in the shop need them. Type in any box and the others follow. Includes a printable torque chart and wrench size charts. Free, no signup.</p>
+  <nav class="toc no-print" aria-label="On this page"><a href="#convert-h">Converter</a><a href="#torque-chart-h">Torque chart</a><a href="#wrench-h">Wrench sizes</a><a href="#how-h">Tips</a></nav>
+
+  <h2 id="convert-h" class="sr-only">Converter</h2>
+  <div class="unit-grid no-print" id="groups"></div>
+
+  <section class="card unit-chart" id="torque-card" aria-labelledby="torque-chart-h">
+    <h2 id="torque-chart-h">Torque conversion chart</h2>
+    <p class="note">N&middot;m to ft-lb and ft-lb to N&middot;m, to one decimal. 1 ft-lb = 1.3558 N&middot;m; 1 N&middot;m = 0.7376 ft-lb.</p>
+    <div class="chart-cols">
+      <table id="torque-nm"><thead><tr><th scope="col" class="num">N&middot;m</th><th scope="col" class="num">ft-lb</th></tr></thead><tbody></tbody></table>
+      <table id="torque-ft"><thead><tr><th scope="col" class="num">ft-lb</th><th scope="col" class="num">N&middot;m</th></tr></thead><tbody></tbody></table>
+    </div>
+    <div class="actions no-print"><button class="btn" type="button" data-print="torque">Print the torque chart</button></div>
+  </section>
+
+  <section class="card unit-chart" id="wrench-card" aria-labelledby="wrench-h">
+    <h2 id="wrench-h">Wrench and socket size chart</h2>
+    <p class="note">Each SAE size in millimeters, with the nearest metric size, and the other way round. A plus means the other size is bigger.</p>
+    <div class="chart-cols">
+      <table id="wrench-sae"><thead><tr><th scope="col">SAE</th><th scope="col" class="num">mm</th><th scope="col" class="num">Nearest metric</th><th scope="col" class="num">Difference</th></tr></thead><tbody></tbody></table>
+      <table id="wrench-mm"><thead><tr><th scope="col" class="num">Metric</th><th scope="col" class="num">inches</th><th scope="col" class="num">Nearest SAE</th><th scope="col" class="num">Difference</th></tr></thead><tbody></tbody></table>
+    </div>
+    <p class="note">Use the right size where you can. A near size on a tight or rusted fastener rounds it off, and a rounded fastener turns a quick job into a long one.</p>
+    <div class="actions no-print"><button class="btn" type="button" data-print="wrench">Print the wrench chart</button></div>
+  </section>
+
+  <section class="explain prose" aria-labelledby="how-h">
+    <h2 id="how-h">Shop conversion tips</h2>
+    <h3>Torque</h3>
+    <p>Most service information gives torque in N&middot;m, and most US torque wrenches read ft-lb. Small fasteners, such as valve covers, oil pans and sensors, are often specified in in-lb or a small N&middot;m figure: 10 N&middot;m is 7.4 ft-lb but 89 in-lb. Use an inch-pound wrench for those. A big ft-lb wrench isn't accurate near the bottom of its range.</p>
+    <p>Torque-to-yield bolts, such as many head and main bolts, are tightened to a torque and then turned a set angle. The angle doesn't convert: set the torque in the wrench's units and turn the angle as written.</p>
+    <h3>Pressure</h3>
+    <p>Tire placards outside North America, and many scan tools, give pressure in kPa or bar. 1 bar is 14.5 psi, so 2.4 bar is about 35 psi. Vacuum on a gauge is usually in inches of mercury (inHg).</p>
+    <h3>Fluids and engine size</h3>
+    <p>Oil capacities in the service info are often in liters: 4.7 L is just under 5 US quarts. A US quart is a little less than a liter, about 0.95 L. Engine size converts the same way: a 5.7 L engine is about 350 cubic inches.</p>
+    <h3>Fractions</h3>
+    <p>Type inches as a decimal or a fraction, such as 5/16 or 1-1/4. The length box shows the nearest fraction, to 1/64 in, under the inches.</p>
+    <p>Need a tire size, speedometer error or tire age? Use the <a href="/tools/tire-size/">tire size calculator</a>.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>. The tools are free to use. If one saves you time, you can <a href="https://ko-fi.com/richardlovesbacon">chip in on Ko-fi</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

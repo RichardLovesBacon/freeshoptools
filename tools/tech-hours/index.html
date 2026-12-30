@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tech Hours Log: Flag Hours, Clock Hours, Productivity | Free Shop Tools</title>
+<meta name="description" content="Free tech hours log for auto repair shops: record each tech's flag hours and clock hours, see weekly productivity and flag pay, and monthly totals for your KPIs.">
+<link rel="canonical" href="https://freeshoptools.com/tools/tech-hours/">
+<meta property="og:title" content="Tech Hours Log | Free Shop Tools">
+<meta property="og:description" content="Each tech's flag hours and clock hours, day by day, with weekly productivity, flag pay and monthly totals. Free, no signup.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="module" src="/assets/site.js"></script>
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1c1917">
+<meta property="og:site_name" content="Free Shop Tools">
+<meta property="og:url" content="https://freeshoptools.com/tools/tech-hours/">
+<meta property="og:image" content="https://freeshoptools.com/assets/img/og-tech-hours.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Tech Hours Log",
+  "url": "https://freeshoptools.com/tools/tech-hours/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "description": "A free daily log of flag hours and clock hours for auto repair technicians, with weekly totals, tech productivity, flag pay at each tech's rate, overtime warnings and monthly totals for shop KPIs.",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
+}
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-mark" src="/assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Guides and help"><a href="/guides/">Guides</a><a href="/help/">Help</a></nav>
+  </div>
+  <nav class="quick-nav" aria-label="Everyday tools">
+    <div class="wrap">
+      <a href="/tools/repair-invoice/"><span class="qn-long">Invoices &amp; estimates</span><span class="qn-short">Invoices</span></a>
+      <a href="/tools/inspection/">Inspections</a>
+      <a href="/tools/follow-ups/">Follow-ups</a>
+      <a href="/tools/core-tracker/">Cores</a>
+      <a href="/"><span class="qn-long">All tools</span><span class="qn-short">All</span></a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="no-print tool-intro">
+    <h1>Tech Hours Log</h1>
+    <p class="help-link"><a href="#how-h">How to use it</a></p>
+    <p class="lead">At the end of each day, write down each tech's flag hours and clock hours. See the week's totals, productivity and flag pay, and the month's numbers for your KPIs. Free, no signup, saved on this device.</p>
+  </div>
+  <p class="status-msg no-print" id="status" role="status"></p>
+
+  <div class="week-bar no-print">
+    <button class="btn month-step" type="button" id="prev" aria-label="Previous week">&lsaquo;</button>
+    <h2 class="week-name" id="week-name" aria-live="polite"></h2>
+    <button class="btn month-step" type="button" id="next" aria-label="Next week">&rsaquo;</button>
+    <button class="btn btn-small" type="button" id="this-week">This week</button>
+  </div>
+  <div class="day-tabs no-print" id="day-tabs" role="group" aria-label="Day"></div>
+
+  <section class="card no-print" id="day-card" aria-labelledby="day-h">
+    <h2 id="day-h"></h2>
+    <p class="note" id="no-techs" hidden>Add your techs in the box below to start.</p>
+    <div class="table-scroll">
+      <table class="hours-day" id="day-table">
+        <thead><tr><th scope="col">Tech</th><th scope="col"><span class="qn-long">Flag hours</span><span class="qn-short">Flag</span> <span class="hint">billed</span></th><th scope="col"><span class="qn-long">Clock hours</span><span class="qn-short">Clock</span> <span class="hint">at work</span></th><th scope="col" class="num"><span class="qn-long">Productivity</span><span class="qn-short">Prod.</span></th></tr></thead>
+        <tbody></tbody>
+        <tfoot><tr><th scope="row">Shop</th><td id="day-flag"></td><td id="day-clock"></td><td class="num" id="day-pct"></td></tr></tfoot>
+      </table>
+    </div>
+    <p class="note">Type hours as 7.5 or 7:30. They save as you type.</p>
+  </section>
+
+  <section class="card" id="week-card" aria-labelledby="wk-h">
+    <h2 id="wk-h">This week</h2>
+    <p class="print-only" id="wk-print-label"></p>
+    <div class="table-scroll">
+      <table id="week-table">
+        <thead><tr><th scope="col">Tech</th><th scope="col" class="num">Days</th><th scope="col" class="num"><span class="qn-long">Flag hours</span><span class="qn-short">Flag</span></th><th scope="col" class="num"><span class="qn-long">Clock hours</span><span class="qn-short">Clock</span></th><th scope="col" class="num"><span class="qn-long">Productivity</span><span class="qn-short">Prod.</span></th><th scope="col" class="num"><span class="qn-long">Flag pay</span><span class="qn-short">Pay</span></th></tr></thead>
+        <tbody></tbody>
+        <tfoot><tr><th scope="row">Shop</th><td></td><td class="num" id="wk-flag"></td><td class="num" id="wk-clock"></td><td class="num" id="wk-pct"></td><td class="num" id="wk-pay"></td></tr></tfoot>
+      </table>
+    </div>
+    <ul class="hours-notes" id="wk-notes"></ul>
+    <div class="actions no-print">
+      <button class="btn" type="button" id="print-week">Print the week</button>
+      <button class="btn" type="button" id="csv-week">Download the week (CSV)</button>
+    </div>
+    <p class="note">Flag pay is flag hours times each tech's flag rate, before overtime, guarantees, bonuses or comeback chargebacks. Work those out with the <a href="/tools/flat-rate-pay/">flat rate pay calculator</a>.</p>
+  </section>
+
+  <section class="card no-print" id="month-card" aria-labelledby="mo-h">
+    <h2 id="mo-h"></h2>
+    <div class="core-tiles hours-tiles">
+      <div class="tile"><p class="tile-label">Flag hours</p><p class="tile-num" id="mo-flag"></p><p class="tile-sub">billed hours</p></div>
+      <div class="tile"><p class="tile-label">Clock hours</p><p class="tile-num" id="mo-clock"></p><p class="tile-sub">paid hours</p></div>
+      <div class="tile"><p class="tile-label">Productivity</p><p class="tile-num" id="mo-pct"></p><p class="tile-sub">flag &divide; clock</p></div>
+      <div class="tile"><p class="tile-label">Days logged</p><p class="tile-num" id="mo-days"></p><p class="tile-sub" id="mo-days-sub"></p></div>
+    </div>
+    <p class="note">Put the flag hours and clock hours into the <a href="/tools/shop-kpi/">shop KPI calculator</a> as the month's billed hours and paid hours.</p>
+    <div class="actions"><button class="btn" type="button" id="csv-month">Download the month (CSV)</button></div>
+  </section>
+
+  <section class="card no-print" id="techs-card" aria-labelledby="techs-h">
+    <h2 id="techs-h">Techs</h2>
+    <ul class="tech-list" id="tech-list"></ul>
+    <form class="tech-add" id="tech-form" novalidate autocomplete="off">
+      <label class="field"><span>Name</span><input type="text" id="tech-name" maxlength="40"></label>
+      <label class="field"><span>Flag rate <span class="hint">optional</span></span><div class="unit-input"><span class="unit">$</span><input type="number" id="tech-rate" min="0" step="0.5" inputmode="decimal"></div></label>
+      <button class="btn btn-primary" type="submit">Add tech</button>
+    </form>
+    <p class="note bad" id="tech-error" role="alert"></p>
+    <div class="controls hours-settings">
+      <label class="field"><span>Weeks start on</span><select id="weekStart"></select></label>
+      <label class="field"><span>Overtime after</span><div class="unit-input"><input type="number" id="overtimeAfter" min="0" max="80" step="1" inputmode="numeric"><span class="unit">clock hours</span></div></label>
+    </div>
+    <p class="note">The flag rate is what you pay a flat rate tech per flag hour. Leave it blank for hourly techs. Removing a tech takes their hours out of the totals too. Everything is saved in this browser and included in the backup at the bottom of the page. Nothing is sent anywhere.</p>
+  </section>
+
+  <section class="explain prose" aria-labelledby="how-h">
+    <h2 id="how-h">Flag hours, clock hours and productivity</h2>
+    <p><b>Flag hours</b> are the labor hours billed on the jobs a tech finished: a brake job that pays 1.8 hours is 1.8 flag hours, however long it really took. <b>Clock hours</b> are the hours the tech was at work and paid for, from clock-in to clock-out, less unpaid lunch.</p>
+    <p><b>Productivity</b> is flag hours divided by clock hours. A tech who flags 36 hours in a 40-hour week is at 90%. Under 100% means the shop paid for time it didn't bill: waiting on parts or approvals, diagnosis nobody charged for, comebacks or a slow day. Over 100% means the tech beat the book times.</p>
+    <h3>How to use it</h3>
+    <ol>
+      <li>Add your techs once, with a flag rate for anyone paid flat rate.</li>
+      <li>At the end of each day, pick the day and type each tech's flag hours from the day's repair orders and clock hours from the time clock.</li>
+      <li>On payday, print the week or download it for payroll. At the end of the month, put the month's totals into the KPI calculator.</li>
+    </ol>
+    <p>Low productivity for the whole shop usually points to the front counter (cars waiting on approvals or parts) more than to the techs. Low numbers for one tech are a reason to look at what they were given, not just how fast they work.</p>
+    <p class="guide-links-line"><b>Guides:</b> <a href="/guides/flat-rate-vs-hourly/">Flat rate vs hourly pay for mechanics</a> and <a href="/guides/shop-kpis/">shop KPIs worth checking every month</a>.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>. The tools are free to use. If one saves you time, you can <a href="https://ko-fi.com/richardlovesbacon">chip in on Ko-fi</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

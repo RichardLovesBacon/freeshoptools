@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Shop Status Board: Free Job Board for Auto Repair Shops | Free Shop Tools</title>
+<meta name="description" content="Free job status board for auto repair shops: every car in the shop, waiting on approval or parts, ready for pickup, and promised times. Put it on a TV. No signup.">
+<link rel="canonical" href="https://freeshoptools.com/tools/shop-board/">
+<meta property="og:title" content="Shop Status Board | Free Shop Tools">
+<meta property="og:description" content="Every car in the shop and where it stands, with promised times and time in each status. Put it on the shop TV. Free, no signup.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="module" src="/assets/site.js"></script>
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1c1917">
+<meta property="og:site_name" content="Free Shop Tools">
+<meta property="og:url" content="https://freeshoptools.com/tools/shop-board/">
+<meta property="og:image" content="https://freeshoptools.com/assets/img/og-shop-board.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Shop Status Board",
+  "url": "https://freeshoptools.com/tools/shop-board/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "description": "A free job status board for auto repair shops: track every car from check-in to pickup, see which are waiting on approval or parts, flag late promised times, and show the board on a TV.",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
+}
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-mark" src="/assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Guides and help"><a href="/guides/">Guides</a><a href="/help/">Help</a></nav>
+  </div>
+  <nav class="quick-nav" aria-label="Everyday tools">
+    <div class="wrap">
+      <a href="/tools/repair-invoice/"><span class="qn-long">Invoices &amp; estimates</span><span class="qn-short">Invoices</span></a>
+      <a href="/tools/inspection/">Inspections</a>
+      <a href="/tools/follow-ups/">Follow-ups</a>
+      <a href="/tools/core-tracker/">Cores</a>
+      <a href="/"><span class="qn-long">All tools</span><span class="qn-short">All</span></a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap wrap-wide">
+  <div class="no-print tool-intro board-intro">
+    <h1>Shop Status Board</h1>
+    <p class="help-link"><a href="#how-h">How it works</a></p>
+    <p class="lead">Every car in the shop and where it stands: checked in, being worked on, waiting on approval or parts, or ready for pickup. Put it on a TV for the whole shop to see. Free, no signup, saved on this computer.</p>
+  </div>
+
+  <div class="tv-bar" id="tv-bar" hidden>
+    <p class="tv-clock" id="tv-clock"></p>
+    <p class="tv-counts" id="tv-counts"></p>
+    <a class="tv-exit no-print" href="./">Exit TV view</a>
+  </div>
+
+  <section class="core-tiles board-tiles" aria-label="Totals">
+    <div class="tile"><p class="tile-label">In the shop</p><p class="tile-num" id="t-in"></p></div>
+    <div class="tile tile-warn" id="tile-approval"><p class="tile-label">Waiting on approval</p><p class="tile-num" id="t-approval"></p></div>
+    <div class="tile"><p class="tile-label">Ready for pickup</p><p class="tile-num" id="t-ready"></p><p class="tile-sub" id="t-gone"></p></div>
+    <div class="tile tile-bad" id="tile-late"><p class="tile-label">Past promised time</p><p class="tile-num" id="t-late"></p></div>
+  </section>
+  <p class="status-msg" id="status" role="status"></p>
+
+  <div class="board-toolbar no-print" id="toolbar">
+    <button class="btn btn-primary" type="button" id="add">Add a car</button>
+    <label class="field board-filter"><span class="sr-only">Show cars for</span><select id="tech-filter" aria-label="Show cars for"></select></label>
+    <a class="btn" href="?tv=1" target="fst-board-tv" id="tv-open">Show on a TV</a>
+  </div>
+
+  <section class="card board-form no-print" id="entry" hidden aria-labelledby="entry-h">
+    <h2 id="entry-h">Add a car</h2>
+    <form id="car-form" class="core-form" novalidate autocomplete="off">
+      <label class="field f-wide"><span>Vehicle</span><input type="text" id="f-vehicle" placeholder="2016 Honda Accord" required></label>
+      <label class="field"><span>Color <span class="hint">optional</span></span><input type="text" id="f-color" placeholder="Silver"></label>
+      <label class="field"><span>Plate or RO <span class="hint">optional</span></span><input type="text" id="f-ro"></label>
+      <label class="field"><span>Customer</span><input type="text" id="f-customer"></label>
+      <label class="field"><span>Phone <span class="hint">optional</span></span><input type="text" id="f-phone" inputmode="tel"></label>
+      <label class="field f-wide"><span>Work or concern</span><input type="text" id="f-work" placeholder="Brakes grinding, oil change"></label>
+      <label class="field"><span>Tech <span class="hint">optional</span></span><input type="text" id="f-tech" list="tech-list"></label>
+      <label class="field"><span>Status</span><select id="f-status"></select></label>
+      <div class="field f-promised">
+        <label for="f-promised">Promised by <span class="hint">optional</span></label>
+        <input type="datetime-local" id="f-promised">
+        <div class="quick-times" id="quick-times"></div>
+      </div>
+      <label class="field f-wide"><span>Notes <span class="hint">optional</span></span><input type="text" id="f-notes" placeholder="Rack from the warehouse, due Thursday"></label>
+      <div class="actions f-actions">
+        <button class="btn btn-primary" type="submit" id="f-save">Add to the board</button>
+        <button class="btn btn-quiet" type="button" id="f-cancel">Cancel</button>
+        <button class="btn btn-quiet" type="button" id="f-delete" hidden>Delete this car</button>
+      </div>
+      <p class="note f-error bad" id="f-error" role="alert"></p>
+    </form>
+    <datalist id="tech-list"></datalist>
+  </section>
+
+  <section class="board" id="board" aria-label="Cars by status"></section>
+
+  <section class="card no-print" id="gone-card" hidden aria-labelledby="gone-h">
+    <h2 id="gone-h">Picked up today</h2>
+    <ul class="gone-list" id="gone"></ul>
+  </section>
+
+  <section class="card settings-card no-print" id="settings" aria-labelledby="set-h">
+    <h2 id="set-h">Settings</h2>
+    <div class="controls">
+      <label class="field"><span>Names on the TV</span><select id="tvNames"></select></label>
+      <label class="field"><span>We close at</span><input type="time" id="closeAt"></label>
+      <button class="btn" type="button" id="clear-sample" hidden>Clear the sample cars</button>
+    </div>
+    <p class="note">The TV view hides phone numbers and notes, and shows names the way you pick here, since customers in the waiting room may see it. The closing time sets the "Today" quick pick for promised times. Cars are saved in this browser, on this computer, and included in the backup at the bottom of the page. Nothing is sent anywhere.</p>
+  </section>
+
+  <section class="explain prose" aria-labelledby="how-h">
+    <h2 id="how-h">How the status board works</h2>
+    <p>It's the whiteboard by the service counter, on a screen. Add each car when it's checked in, then move it along as the day goes: <em>Being worked on</em> when a tech pulls it in, <em>Waiting on approval</em> while the customer decides, <em>Waiting on parts</em> when it's stuck, and <em>Ready for pickup</em> when it's done. When the customer leaves with it, mark it <em>Picked up</em> and it drops off the board. If that was a mistake, put it back from the "Picked up today" list.</p>
+    <h3>What it shows at a glance</h3>
+    <ul>
+      <li><b>How long each car has been in its status.</b> A car that's sat in <em>Waiting on approval</em> for three hours needs a phone call.</li>
+      <li><b>The promised time,</b> amber in the last hour and red once it's passed, so nobody finds out from the customer.</li>
+      <li><b>Each tech's cars,</b> with the "Show cars for" filter, so a tech can see what's next.</li>
+    </ul>
+    <h3>Putting it on a TV</h3>
+    <p>Press <em>Show on a TV</em>. It opens the board in a new window with big text, a clock, and no buttons. Drag that window to the TV, or a second monitor, and press F11 for full screen. It updates by itself when you change a car in the main window, on the same computer.</p>
+    <p>The board is saved in this browser only, so a car added on the counter computer won't show up on a phone or another computer. That keeps everything private, with no account and no server. Run the board on the computer at the service counter, and use the TV view from that computer.</p>
+    <h3>Other tools for the same cars</h3>
+    <p>Write the estimate in the <a href="/tools/repair-invoice/">invoice maker</a>, do the <a href="/tools/inspection/">multi-point inspection</a>, and log the techs' hours at the end of the day in the <a href="/tools/tech-hours/">tech hours log</a>.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>. The tools are free to use. If one saves you time, you can <a href="https://ko-fi.com/richardlovesbacon">chip in on Ko-fi</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

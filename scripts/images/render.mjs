@@ -47,6 +47,30 @@ const IMAGES = [
     title: "Tire Size Calculator",
     sub: "Compare sizes, see the speedometer error, find same-height plus sizes and check tire age from the DOT code.",
   } },
+  { out: "assets/img/og-shop-board.png", params: {
+    title: "Shop Status Board",
+    sub: "Every car in the shop and where it stands, with promised times. Put it on the shop TV.",
+  } },
+  { out: "assets/img/og-oil-sticker.png", params: {
+    title: "Oil Change Sticker Printer",
+    sub: "Type the mileage and print the next-service window sticker, on a label printer or plain paper.",
+  } },
+  { out: "assets/img/og-tech-hours.png", params: {
+    title: "Tech Hours Log",
+    sub: "Flag hours and clock hours for each tech, with weekly productivity, flag pay and monthly totals.",
+  } },
+  { out: "assets/img/og-tire-quote.png", params: {
+    title: "Tire Quote Calculator",
+    sub: "Out-the-door tire quotes with install, TPMS, disposal and tax, for up to three tire choices.",
+  } },
+  { out: "assets/img/og-unit-converter.png", params: {
+    title: "Shop Unit Converter",
+    sub: "Torque, pressure, temperature, fluids and lengths, plus torque and wrench size charts.",
+  } },
+  { out: "assets/img/og-comeback-log.png", params: {
+    title: "Comeback Tracker",
+    sub: "Log each comeback with its cause, tech and cost, and see your comeback rate.",
+  } },
   { out: "assets/img/og-guides.png", params: {
     title: "Guides for independent repair shops",
     sub: "Pricing, pay and the numbers behind the shop, in plain language.",
