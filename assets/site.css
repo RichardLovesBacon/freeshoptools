@@ -846,3 +846,7 @@ a.btn { text-decoration: none; }
   .tire-result { border: 0; box-shadow: none; padding: 0; }
   .tire-tools { display: block; }
 }
+
+/* Sample wording in guides, set off so it reads as something to copy */
+.prose blockquote { margin: 1rem 0; padding: .8rem 1rem; border-left: 4px solid var(--accent); background: var(--surface); border-radius: 0 6px 6px 0; }
+.prose blockquote p { margin: 0; }

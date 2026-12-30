@@ -99,6 +99,26 @@ const IMAGES = [
     title: "How to build a parts markup matrix",
     sub: "Tiered parts pricing, the margin you really make, and price cliffs.",
   } },
+  { out: "assets/img/og-guide-tire-pricing.png", params: {
+    title: "How to price tires and tire installation",
+    sub: "Tire margin, mount and balance, TPMS kits and disposal, and an out-the-door quote.",
+  } },
+  { out: "assets/img/og-guide-tire-age.png", params: {
+    title: "How old is too old for a tire?",
+    sub: "Reading the DOT date code, when to replace, and what to tell customers.",
+  } },
+  { out: "assets/img/og-guide-warranty.png", params: {
+    title: "What warranty should a repair shop offer?",
+    sub: "How long, what to cover and leave out, sample wording and handling a claim.",
+  } },
+  { out: "assets/img/og-guide-customer-parts.png", params: {
+    title: "Customer-supplied parts",
+    sub: "What they cost your shop, the risks, your options and sample policy wording.",
+  } },
+  { out: "assets/img/og-guide-three-cs.png", params: {
+    title: "The 3 Cs: concern, cause and correction",
+    sub: "How to write each one on the repair order, with good and bad examples.",
+  } },
   { out: "assets/img/og-guide-starting-a-shop.png", params: {
     title: "Starting an auto repair shop",
     sub: "Registration, insurance, waste rules, equipment and first customers.",

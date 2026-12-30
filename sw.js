@@ -3,7 +3,7 @@
 // otherwise. Every successful fetch refreshes the cache, so updates arrive on the next visit.
 // tests/site.test.mjs checks that every page and script is listed in PRECACHE.
 
-const CACHE = "fst-v14";
+const CACHE = "fst-v15";
 const NETWORK_TIMEOUT_MS = 3000;
 
 const PRECACHE = [
@@ -34,6 +34,11 @@ const PRECACHE = [
   "/guides/how-to-read-a-vin/",
   "/guides/parts-markup-matrix/",
   "/guides/starting-an-auto-repair-shop/",
+  "/guides/three-cs-concern-cause-correction/",
+  "/guides/how-to-price-tires/",
+  "/guides/tire-age/",
+  "/guides/auto-repair-warranty/",
+  "/guides/customer-supplied-parts/",
   "/help/",
   "/help/core-tracker/",
   "/help/follow-ups/",
