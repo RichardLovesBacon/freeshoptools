@@ -71,6 +71,10 @@ const IMAGES = [
     title: "Comeback Tracker",
     sub: "Log each comeback with its cause, tech and cost, and see your comeback rate.",
   } },
+  { out: "assets/img/og-shop-forms.png", params: {
+    title: "Printable Shop Forms",
+    sub: "A repair authorization, a vehicle check-in sheet and a key drop envelope, with your shop's name.",
+  } },
   { out: "assets/img/og-guides.png", params: {
     title: "Guides for independent repair shops",
     sub: "Pricing, pay and the numbers behind the shop, in plain language.",

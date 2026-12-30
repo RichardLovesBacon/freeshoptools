@@ -3,7 +3,7 @@
 // otherwise. Every successful fetch refreshes the cache, so updates arrive on the next visit.
 // tests/site.test.mjs checks that every page and script is listed in PRECACHE.
 
-const CACHE = "fst-v17";
+const CACHE = "fst-v18";
 const NETWORK_TIMEOUT_MS = 3000;
 
 const PRECACHE = [
@@ -55,6 +55,7 @@ const PRECACHE = [
   "/help/tire-quote/",
   "/help/unit-converter/",
   "/help/comeback-log/",
+  "/help/shop-forms/",
   "/assets/img/help/backup-bar.png",
   "/assets/img/help/board-columns.png",
   "/assets/img/help/board-add.png",
@@ -69,6 +70,9 @@ const PRECACHE = [
   "/assets/img/help/units-torque.png",
   "/assets/img/help/comebacks-totals.png",
   "/assets/img/help/comebacks-form.png",
+  "/assets/img/help/forms-authorization.png",
+  "/assets/img/help/forms-checkin.png",
+  "/assets/img/help/forms-keydrop.png",
   "/assets/img/help/cores-list.png",
   "/assets/img/help/cores-add.png",
   "/assets/img/help/cores-return.png",
@@ -129,6 +133,9 @@ const PRECACHE = [
   "/tools/comeback-log/",
   "/tools/comeback-log/app.js",
   "/tools/comeback-log/comebacks.js",
+  "/tools/shop-forms/",
+  "/tools/shop-forms/app.js",
+  "/tools/shop-forms/forms.js",
   "/tools/markup-margin/",
   "/tools/markup-margin/app.js",
   "/tools/markup-margin/margin.js",

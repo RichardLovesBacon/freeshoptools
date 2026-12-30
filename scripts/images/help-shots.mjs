@@ -336,6 +336,25 @@ try {
   await tp.locator('#list tr:has-text("F-150") [data-act="edit"]').click();
   await quiet();
   await shot(tp, ["#entry"], "comebacks-form");
+
+  // Printable forms: the shop's details and the authorization, then the other two forms.
+  await tp.goto(`${BASE}/tools/shop-forms/?form=authorization`);
+  await tp.locator("#shop-box").evaluate((d) => { d.open = true; });
+  await tp.fill("#shop", "Main Street Auto");
+  await tp.fill("#address", "123 Main St, Springfield");
+  await tp.fill("#phone", "(555) 010-0000");
+  await tp.fill("#license", "State repair license 12345");
+  await tp.fill("#storageDays", "3");
+  await tp.fill("#storageFee", "35");
+  await quiet();
+  await shot(tp, ["#pick", ".sf-grid"], "forms-authorization");
+  await tp.click("#shop-box summary");
+  await tp.click('#pick button[data-form="checkin"]');
+  await quiet();
+  await shot(tp, [".sf-preview-card"], "forms-checkin");
+  await tp.click('#pick button[data-form="keydrop"]');
+  await quiet();
+  await shot(tp, [".sf-grid"], "forms-keydrop");
   await tctx.close();
 } finally {
   await browser.close();

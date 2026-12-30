@@ -114,10 +114,10 @@ try {
   await step("home page puts the everyday tools first, then links to every tool", async () => {
     await page.goto(`${BASE}/`);
     const order = await page.locator("main a.card").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    assert.deepEqual(order.slice(0, 7), ["tools/repair-invoice/", "tools/shop-board/", "tools/inspection/", "tools/oil-change-sticker/", "tools/follow-ups/", "tools/core-tracker/", "tools/tech-hours/"]);
-    assert.equal(order.length, 17);
-    assert.deepEqual(order.slice(7, 11), ["tools/vin-decoder/", "tools/tire-size/", "tools/tire-quote/", "tools/unit-converter/"], "vehicle and tire lookups come after the everyday tools");
-    assert.equal(order[11], "tools/shop-kpi/", "the monthly numbers lead the calculators");
+    assert.deepEqual(order.slice(0, 8), ["tools/repair-invoice/", "tools/shop-board/", "tools/inspection/", "tools/oil-change-sticker/", "tools/follow-ups/", "tools/core-tracker/", "tools/tech-hours/", "tools/shop-forms/"]);
+    assert.equal(order.length, 18);
+    assert.deepEqual(order.slice(8, 12), ["tools/vin-decoder/", "tools/tire-size/", "tools/tire-quote/", "tools/unit-converter/"], "vehicle and tire lookups come after the everyday tools");
+    assert.equal(order[12], "tools/shop-kpi/", "the monthly numbers lead the calculators");
     const [first, calc] = await Promise.all([page.locator(".daily-card").first().boundingBox(), page.locator('.tool-card[href="tools/markup-matrix/"]').boundingBox()]);
     assert.ok(first.width > calc.width * 1.8, "everyday tools run the full width");
     assert.equal(await page.locator(".daily-status:not(:empty)").count(), 0, "nothing saved yet, so no status lines");
@@ -1512,7 +1512,7 @@ try {
   await vctx.close();
 
   // ---- Help pages ----
-  const HELP = ["/help/", "/help/repair-invoice/", "/help/markup-matrix/", "/help/labor-rate/", "/help/flat-rate-pay/", "/help/markup-margin/", "/help/inspection/", "/help/core-tracker/", "/help/follow-ups/", "/help/shop-kpi/", "/help/shop-board/", "/help/oil-change-sticker/", "/help/tech-hours/", "/help/tire-quote/", "/help/unit-converter/", "/help/comeback-log/"];
+  const HELP = ["/help/", "/help/repair-invoice/", "/help/markup-matrix/", "/help/labor-rate/", "/help/flat-rate-pay/", "/help/markup-margin/", "/help/inspection/", "/help/core-tracker/", "/help/follow-ups/", "/help/shop-kpi/", "/help/shop-board/", "/help/oil-change-sticker/", "/help/tech-hours/", "/help/tire-quote/", "/help/unit-converter/", "/help/comeback-log/", "/help/shop-forms/"];
   await step("help: every image loads and every link and section jump goes somewhere", async () => {
     const htmlCache = new Map();
     const getHtml = async (u) => {
