@@ -4,9 +4,9 @@
 import { cleanVin, vinProblem, checkDigitOk, decodeUrl, recallsUrl, parseDecode, parseRecalls } from "./vin.js";
 
 const $ = (id) => document.getElementById(id);
-const OFFLINE = "Couldn't reach NHTSA's vehicle database. Check your internet connection and try again.";
+export const OFFLINE = "Couldn't reach NHTSA's vehicle database. Check your internet connection and try again.";
 
-async function getJson(url) {
+export async function getJson(url) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 12000);
   try {
@@ -16,6 +16,44 @@ async function getJson(url) {
   } finally {
     clearTimeout(t);
   }
+}
+
+// The recall list: a note that these are the model's recalls, then one fold-out per recall,
+// the serious ones (don't drive, park outside) marked first. Shared with the VIN decoder page.
+export function recallNodes(list) {
+  const box = document.createDocumentFragment();
+  const tip = document.createElement("p");
+  tip.className = "note";
+  tip.append("These are recalls for the model. To see whether this vehicle's have been done, enter its VIN at ");
+  const a = document.createElement("a");
+  a.href = "https://www.nhtsa.gov/recalls";
+  a.target = "_blank";
+  a.rel = "noopener";
+  a.textContent = "nhtsa.gov/recalls";
+  tip.append(a, ".");
+  box.append(tip);
+  for (const r of list) {
+    const d = document.createElement("details");
+    d.className = "recall";
+    const s = document.createElement("summary");
+    if (r.parkIt || r.parkOutside) {
+      const w = document.createElement("b");
+      w.className = "bad";
+      w.textContent = r.parkIt ? "Don't drive: " : "Park outside: ";
+      s.append(w);
+    }
+    s.append(`${r.component.toLowerCase().split(":").map((x) => x.trim()).join(" \u203a ")} (${r.campaign}, ${r.date})`);
+    d.append(s);
+    for (const [label, text] of [["", r.summary], ["Risk: ", r.consequence], ["Fix: ", r.remedy]]) {
+      if (!text) continue;
+      const p = document.createElement("p");
+      if (label) { const b = document.createElement("b"); b.textContent = label; p.append(b); }
+      p.append(text);
+      d.append(p);
+    }
+    box.append(d);
+  }
+  return box;
 }
 
 // vehicle(): the open document's vehicle, with year, make and model.
@@ -93,51 +131,24 @@ export function wireVin({ vehicle, fill }) {
   async function showRecalls(year, make, model, notes) {
     message([...notes, "Checking recalls\u2026"].join(" "));
     let list;
+    let used = String(model);
     try {
       list = parseRecalls(await getJson(recallsUrl(year, make, model)));
       // A model typed with its trim ("Accord EX-L") may need the plain name.
-      const plain = String(model).split(" ")[0];
-      if (!list.length && plain !== model) list = parseRecalls(await getJson(recallsUrl(year, make, plain)));
+      const plain = used.split(" ")[0];
+      if (!list.length && plain !== used) {
+        list = parseRecalls(await getJson(recallsUrl(year, make, plain)));
+        if (list.length) used = plain;
+      }
     } catch {
       return message([...notes, OFFLINE].join(" "), true);
     }
-    const name = `${year} ${make} ${String(model).split(" ")[0]}`;
+    const name = `${year} ${make} ${used}`;
     message([...notes, list.length
       ? `NHTSA lists ${list.length} recall${list.length === 1 ? "" : "s"} for the ${name}.`
       : `NHTSA lists no recalls for the ${name}.`].join(" "), notes.some((n) => /flagged|doesn't add up|mistyped/.test(n)));
     if (!list.length) return;
-    const box = $("recalls");
-    const tip = document.createElement("p");
-    tip.className = "note";
-    tip.append("These are recalls for the model. To see whether this vehicle's have been done, enter its VIN at ");
-    const a = document.createElement("a");
-    a.href = "https://www.nhtsa.gov/recalls";
-    a.target = "_blank";
-    a.rel = "noopener";
-    a.textContent = "nhtsa.gov/recalls";
-    tip.append(a, ".");
-    box.append(tip);
-    for (const r of list) {
-      const d = document.createElement("details");
-      d.className = "recall";
-      const s = document.createElement("summary");
-      if (r.parkIt || r.parkOutside) {
-        const w = document.createElement("b");
-        w.className = "bad";
-        w.textContent = r.parkIt ? "Don't drive: " : "Park outside: ";
-        s.append(w);
-      }
-      s.append(`${r.component.toLowerCase().split(":").map((x) => x.trim()).join(" \u203a ")} (${r.campaign}, ${r.date})`);
-      d.append(s);
-      for (const [label, text] of [["", r.summary], ["Risk: ", r.consequence], ["Fix: ", r.remedy]]) {
-        if (!text) continue;
-        const p = document.createElement("p");
-        if (label) { const b = document.createElement("b"); b.textContent = label; p.append(b); }
-        p.append(text);
-        d.append(p);
-      }
-      box.append(d);
-    }
+    $("recalls").append(recallNodes(list));
   }
 
   $("vin-lookup").addEventListener("click", () => lookUp());

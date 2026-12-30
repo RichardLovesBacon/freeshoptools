@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free VIN Decoder and Recall Check for Repair Shops | Free Shop Tools</title>
+<meta name="description" content="Free VIN decoder: year, make, model, engine code, transmission, drive and plant from NHTSA, plus open model recalls. Scan the VIN with your phone. No signup.">
+<link rel="canonical" href="https://freeshoptools.com/tools/vin-decoder/">
+<meta property="og:title" content="VIN Decoder and Recall Check | Free Shop Tools">
+<meta property="og:description" content="Decode any VIN into the specs a shop needs, engine code, transmission, drive and more, and see the recalls for the model. Free, from NHTSA data.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="module" src="/assets/site.js"></script>
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1c1917">
+<meta property="og:site_name" content="Free Shop Tools">
+<meta property="og:url" content="https://freeshoptools.com/tools/vin-decoder/">
+<meta property="og:image" content="https://freeshoptools.com/assets/img/og-vin-decoder.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "VIN Decoder and Recall Check",
+  "url": "https://freeshoptools.com/tools/vin-decoder/",
+  "applicationCategory": "UtilitiesApplication",
+  "operatingSystem": "Any",
+  "description": "A free VIN decoder for repair shops: decodes a VIN into year, make, model, trim, engine, transmission, drive and plant using NHTSA's vPIC database, checks the check digit and model year, and lists NHTSA recalls for the model.",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
+}
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-mark" src="/assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Guides and help"><a href="/guides/">Guides</a><a href="/help/">Help</a></nav>
+  </div>
+  <nav class="quick-nav" aria-label="Everyday tools">
+    <div class="wrap">
+      <a href="/tools/repair-invoice/"><span class="qn-long">Invoices &amp; estimates</span><span class="qn-short">Invoices</span></a>
+      <a href="/tools/inspection/">Inspections</a>
+      <a href="/tools/follow-ups/">Follow-ups</a>
+      <a href="/tools/core-tracker/">Cores</a>
+      <a href="/"><span class="qn-long">All tools</span><span class="qn-short">All</span></a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <div class="no-print tool-intro">
+    <h1>VIN Decoder and Recall Check</h1>
+    <p class="help-link"><a href="#how-h">What it shows and where the data comes from</a></p>
+    <p class="lead">Type or scan a VIN to get the year, make, model, engine code, transmission and drive, check that the VIN is typed right, and see the model's recalls. Free, no signup.</p>
+  </div>
+
+  <section class="card vin-card no-print" aria-labelledby="vin-h">
+    <h2 id="vin-h" class="sr-only">Decode a VIN</h2>
+    <form id="vin-form" class="vin-form" novalidate autocomplete="off">
+      <label class="vin-label" for="vin">VIN</label>
+      <div class="vin-entry">
+        <input id="vin" name="vin" maxlength="24" spellcheck="false" autocapitalize="characters" placeholder="17 characters, such as 1HGCR2F31GA123456" aria-describedby="vin-count">
+        <button class="btn btn-primary" id="decode" type="submit">Decode</button>
+        <button class="btn" id="scan" type="button" title="Take or pick a photo of the VIN or its barcode">Scan</button>
+      </div>
+      <p class="vin-count" id="vin-count" aria-live="polite"></p>
+      <input type="file" id="scan-input" accept="image/*" capture="environment" hidden aria-label="Photo of the VIN">
+    </form>
+  </section>
+  <p class="status-msg" id="status" role="status"></p>
+
+  <section class="card vin-result" id="result" hidden aria-labelledby="veh-name">
+    <div class="vin-result-head">
+      <div>
+        <h2 id="veh-name"></h2>
+        <p class="vin-sub" id="veh-sub"></p>
+        <p class="vin-show" id="veh-vin"></p>
+      </div>
+      <div class="vin-actions no-print">
+        <button class="btn btn-primary" id="to-estimate" type="button">Start an estimate</button>
+        <button class="btn" id="to-inspection" type="button">Start an inspection</button>
+        <button class="btn" id="copy" type="button">Copy specs</button>
+        <button class="btn" id="print" type="button">Print</button>
+      </div>
+    </div>
+    <p class="vin-warn" id="veh-warn" hidden></p>
+    <div class="spec-groups" id="specs"></div>
+    <section class="recall-box" aria-labelledby="recalls-h">
+      <h3 id="recalls-h">Recalls</h3>
+      <p id="recall-msg"></p>
+      <div id="recalls"></div>
+    </section>
+    <section class="vin-parts-box" aria-labelledby="parts-h">
+      <h3 id="parts-h">What each part of this VIN means</h3>
+      <div class="vin-parts" id="parts"></div>
+    </section>
+  </section>
+
+  <section class="card no-print" id="by-model" aria-labelledby="model-h">
+    <h2 id="model-h">No VIN? Check recalls by year, make and model</h2>
+    <form id="model-form" class="model-form" novalidate>
+      <label class="field"><span>Year</span><select id="m-year"><option value="">Pick a year</option></select></label>
+      <label class="field"><span>Make</span><select id="m-make" disabled><option value="">Pick the year first</option></select></label>
+      <label class="field"><span>Model</span><select id="m-model" disabled><option value="">Pick the make first</option></select></label>
+      <button class="btn btn-primary" id="m-check" type="submit" disabled>Check recalls</button>
+    </form>
+    <p id="m-msg" aria-live="polite"></p>
+    <div id="m-recalls"></div>
+  </section>
+
+  <section class="card no-print" id="recent-card" aria-labelledby="recent-h" hidden>
+    <div class="recent-head">
+      <h2 id="recent-h">Recent lookups</h2>
+      <button class="btn btn-small btn-quiet" id="recent-clear" type="button">Clear the list</button>
+    </div>
+    <p class="note">Kept in this browser only, so a VIN you decoded this morning is one tap away.</p>
+    <ul class="recent-list" id="recent"></ul>
+  </section>
+
+  <section class="explain prose" aria-labelledby="how-h">
+    <h2 id="how-h">What the VIN decoder shows</h2>
+    <p>The decoder sends the VIN to NHTSA, the US government's vehicle safety agency, and shows what its vPIC database holds for it. That data comes from the vehicle makers, so how much you get depends on the maker and year. Most cars and light trucks from 1981 on show the year, make, model, body and engine, and newer ones often add the engine code, horsepower, transmission, drive and safety equipment. Anything the maker didn't report is left off rather than guessed.</p>
+    <h3>Where to find the VIN</h3>
+    <p>On the dash plate at the base of the windshield on the driver's side, and on the sticker in the driver's door jamb, which usually has a barcode. It's also on the registration, the title and the insurance card. Press <em>Scan</em> to read it from a photo with your phone. The barcode reads almost every time, and the photo is read on your device and never sent anywhere.</p>
+    <h3>Check digit and model year</h3>
+    <p>The 9th character is a check digit, worked out from the other 16. If it doesn't add up, a character is probably mistyped: look for a 1 read as an I, or a 0 read as an O or Q, letters a VIN never uses. The 10th character is the model year, and it repeats every 30 years, so a <em>G</em> is 1986 or 2016. On cars, pickups, vans and SUVs, a letter in the 7th position means 2010 or later. The breakdown under each decode explains every part.</p>
+    <h3>Recalls</h3>
+    <p>The recalls listed are NHTSA's recalls for the year, make and model, not proof that this vehicle still needs one: some apply only to certain build dates or options, and many have already been done. Check this vehicle's VIN on <a href="https://www.nhtsa.gov/recalls">nhtsa.gov/recalls</a> before telling the customer. Recall repairs are free at a dealer, and pointing one out builds trust. Recalls marked <b class="bad">Don't drive</b> or <b class="bad">Park outside</b> are the serious ones.</p>
+    <h3>What it doesn't show</h3>
+    <p>A VIN decode describes how the vehicle was built. It doesn't show the title, accident or odometer history; for those, use a vehicle history report from an approved <a href="https://vehiclehistory.bja.ojp.gov/">NMVTIS provider</a>. Paint codes, option packages and exact part numbers come from the maker's build data, which a parts catalog or dealer can look up from the VIN.</p>
+    <h3>Use it with the other tools</h3>
+    <p><em>Start an estimate</em> opens the <a href="../repair-invoice/">estimate and invoice maker</a> with the vehicle filled in, and <em>Start an inspection</em> does the same with the <a href="../inspection/">multi-point inspection form</a>. Both can also scan and decode a VIN themselves.</p>
+    <p class="guide-links-line"><b>Guide:</b> <a href="/guides/how-to-read-a-vin/">How to find and read a VIN</a>, with the model year chart and how the check digit works.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device, except a VIN or vehicle you choose to look up, which goes to NHTSA. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>. The tools are free to use. If one saves you time, you can <a href="https://ko-fi.com/richardlovesbacon">chip in on Ko-fi</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

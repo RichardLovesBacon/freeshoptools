@@ -124,6 +124,7 @@ test("make and engine text", () => {
   assert.strictEqual(engineText({ DisplacementL: "3.5", EngineCylinders: "6", EngineConfiguration: "V-Shaped", FuelTypePrimary: "Gasoline" }), "3.5L V6");
   assert.strictEqual(engineText({ DisplacementL: "6.7", EngineCylinders: "6", EngineConfiguration: "In-Line", FuelTypePrimary: "Diesel" }), "6.7L 6-cyl Diesel");
   assert.strictEqual(engineText({ FuelTypePrimary: "Electric" }), "Electric");
+  assert.strictEqual(engineText({ DisplacementL: "5.0", EngineCylinders: "8", EngineConfiguration: "V-Shaped", FuelTypePrimary: "Gasoline" }), "5.0L V8");
 });
 
 test("decode a VIN response", () => {

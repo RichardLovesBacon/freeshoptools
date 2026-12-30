@@ -75,6 +75,7 @@ input[aria-invalid="true"] { border-color: var(--bad-ink); background: var(--bad
 .btn:hover { border-color: var(--ink-soft); }
 .btn-primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
 .btn-primary:hover { background: #9a3412; border-color: #9a3412; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
 .btn-quiet { border-color: transparent; background: transparent; color: var(--ink-soft); padding-inline: .5rem; }
 .btn-quiet:hover { color: var(--bad-ink); border-color: transparent; }
 .actions { display: flex; flex-wrap: wrap; gap: .6rem; }
@@ -730,4 +731,58 @@ a.btn { text-decoration: none; }
   .fu-group h3 { margin: .5rem 0 .1rem; }
   .fu-print-title { font-weight: 700; }
   .fu-hint { background: none; padding: 0; }
+}
+
+/* VIN decoder */
+.status-msg.bad { color: var(--bad-ink); }
+.vin-card { padding-block: 1rem; }
+.vin-label { display: block; font-weight: 800; font-size: 1.05rem; margin-bottom: .3rem; }
+.vin-entry { display: flex; flex-wrap: wrap; gap: .5rem; }
+.vin-entry input { flex: 1 1 20rem; min-width: 0; font: 600 1.25rem/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; padding: .6rem .75rem; min-height: 3rem; border: 1px solid var(--line); border-radius: 6px; }
+.vin-entry input::placeholder { font: 400 1rem var(--font); letter-spacing: 0; text-transform: none; }
+.vin-entry .btn { min-height: 3rem; padding-inline: 1.3rem; }
+.vin-count { margin: .4rem 0 0; font-size: .92rem; color: var(--ink-soft); min-height: 1.4em; }
+.vin-count.ok { color: var(--ok-ink); font-weight: 600; }
+.vin-count.bad { font-weight: 600; }
+.vin-result h2 { margin: 0; font-size: 1.6rem; letter-spacing: -.01em; }
+.vin-result-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .8rem 1.5rem; align-items: start; }
+.vin-sub { margin: .2rem 0 0; font-weight: 600; }
+.vin-show { margin: .2rem 0 0; font: .95rem var(--mono); color: var(--ink-soft); letter-spacing: .04em; }
+.vin-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.vin-warn { margin: .9rem 0 0; padding: .6rem .8rem; background: var(--warn-bg); color: var(--warn-ink); border-radius: 6px; font-weight: 600; }
+.spec-groups { display: grid; grid-template-columns: repeat(auto-fit, minmax(19rem, 1fr)); gap: .4rem 1.8rem; margin-top: 1rem; }
+.spec-group h3, .recall-box h3, .vin-parts-box h3 { font-size: .8rem; text-transform: uppercase; letter-spacing: .06em; color: var(--ink-soft); margin: .8rem 0 .3rem; }
+.spec-group dl { display: grid; grid-template-columns: minmax(8rem, auto) minmax(0, 1fr); margin: 0; }
+.spec-group dt, .spec-group dd { margin: 0; padding: .32rem 0; border-bottom: 1px solid var(--line-soft); }
+.spec-group dt { color: var(--ink-soft); padding-right: 1rem; }
+.spec-group dd { font-weight: 600; }
+.recall-box { margin-top: .6rem; }
+.recall-box > p { margin: .2rem 0 .5rem; }
+.vin-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .5rem; }
+.vin-part { display: grid; gap: .1rem; padding: .55rem .7rem; border: 1px solid var(--line-soft); border-radius: 6px; background: #fafaf9; }
+.vin-part.is-bad { border-color: var(--bad-ink); background: var(--bad-bg); }
+.vin-part-chars { font: 700 1.2rem var(--mono); letter-spacing: .08em; }
+.vin-part-pos { font-size: .74rem; text-transform: uppercase; letter-spacing: .04em; color: var(--ink-soft); }
+.vin-part-note { font-size: .9rem; color: var(--ink-soft); }
+.model-form { display: flex; flex-wrap: wrap; gap: .7rem 1rem; align-items: end; }
+.model-form select { min-width: 10rem; max-width: 100%; }
+#m-msg:empty { display: none; }
+.recent-head { display: flex; justify-content: space-between; align-items: center; gap: 1rem; }
+.recent-head h2 { margin: 0; }
+.recent-list { list-style: none; margin: .5rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr)); gap: .5rem; }
+.recent-item { width: 100%; display: flex; flex-direction: column; text-align: left; font: inherit; color: var(--ink); background: #fff; border: 1px solid var(--line); border-radius: 6px; padding: .5rem .75rem; cursor: pointer; min-height: 3.2rem; }
+.recent-item:hover { border-color: var(--accent); background: var(--accent-soft); }
+.recent-item span { font-size: .84rem; color: var(--ink-soft); font-family: var(--mono); overflow-wrap: anywhere; }
+@media (max-width: 600px) {
+  .vin-entry input { flex-basis: 100%; font-size: 1.1rem; }
+  .vin-entry .btn { flex: 1; }
+  .vin-actions .btn { flex: 1 1 45%; }
+  .model-form .field, .model-form select, .model-form .btn { width: 100%; }
+  .spec-group dl { grid-template-columns: minmax(7rem, 40%) minmax(0, 1fr); }
+  .vin-parts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media print {
+  .vin-result { border: 0; box-shadow: none; padding: 0; }
+  .vin-result .recall summary { list-style: none; }
+  .vin-parts-box { break-inside: avoid; }
 }

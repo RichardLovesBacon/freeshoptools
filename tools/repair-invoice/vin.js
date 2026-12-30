@@ -47,7 +47,7 @@ export function engineText(r) {
   const fuel = r.FuelTypePrimary || "";
   const disp = Number(r.DisplacementL);
   const parts = [];
-  if (disp > 0) parts.push(`${Number(disp.toFixed(1))}L`);
+  if (disp > 0) parts.push(`${disp.toFixed(1)}L`);
   if (Number(r.EngineCylinders) > 0) {
     const v = /^V/i.test(r.EngineConfiguration || "") ? `V${r.EngineCylinders}` : `${r.EngineCylinders}-cyl`;
     parts.push(v);

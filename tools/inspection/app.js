@@ -509,6 +509,22 @@ async function toEstimate() {
   location.href = "../repair-invoice/";
 }
 
+// The VIN decoder leaves a vehicle here and opens this page: start a new inspection for it.
+function takeHandoff() {
+  const h = readJson(HANDOFF_KEY);
+  if (!h || h.kind !== "inspection" || !h.vehicle || typeof h.vehicle !== "object") return;
+  try { localStorage.removeItem(HANDOFF_KEY); } catch { /* private mode */ }
+  flush();
+  const next = fresh(insp.shop, insp.tech);
+  for (const k of ["year", "make", "model", "engine", "vin"]) next.vehicle[k] = String(h.vehicle[k] ?? "");
+  show(next);
+  dirty = true;
+  update();
+  const car = [next.vehicle.year, next.vehicle.make, next.vehicle.model].filter(Boolean).join(" ") || "this vehicle";
+  status(`New inspection for the ${car}, from the VIN decoder. Add the customer and today's mileage.`);
+  $("customer.name").focus();
+}
+
 const vin = wireVin({
   vehicle: () => insp.vehicle,
   fill(fields) {
@@ -549,7 +565,7 @@ function init() {
   $("saved-search").addEventListener("input", renderSaved);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") flush(); });
   window.addEventListener("pagehide", () => { flush(); });
-  loadSaved();
+  loadSaved().then(takeHandoff);
 }
 
 init();

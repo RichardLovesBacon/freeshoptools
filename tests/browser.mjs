@@ -115,8 +115,9 @@ try {
     await page.goto(`${BASE}/`);
     const order = await page.locator("main a.card").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
     assert.deepEqual(order.slice(0, 4), ["tools/repair-invoice/", "tools/inspection/", "tools/follow-ups/", "tools/core-tracker/"]);
-    assert.equal(order.length, 9);
-    assert.equal(order[4], "tools/shop-kpi/", "the monthly numbers lead the calculators");
+    assert.equal(order.length, 10);
+    assert.equal(order[4], "tools/vin-decoder/", "vehicle lookups come after the everyday tools");
+    assert.equal(order[5], "tools/shop-kpi/", "the monthly numbers lead the calculators");
     const [first, calc] = await Promise.all([page.locator(".daily-card").first().boundingBox(), page.locator('.tool-card[href="tools/markup-matrix/"]').boundingBox()]);
     assert.ok(first.width > calc.width * 1.8, "everyday tools run the full width");
     assert.equal(await page.locator(".daily-status:not(:empty)").count(), 0, "nothing saved yet, so no status lines");
@@ -1272,6 +1273,158 @@ try {
   });
   await nctx.close();
 
+  // ---- VIN decoder ----
+  const vctx = await browser.newContext({ viewport: { width: 1280, height: 900 } });
+  await vctx.grantPermissions(["clipboard-read", "clipboard-write"], { origin: BASE });
+  const vfix = (n) => JSON.parse(fs.readFileSync(new URL(`./fixtures/${n}.json`, import.meta.url)));
+  const vpic = { "1HGCR2F31GA123456": vfix("vpic-2016-honda-accord"), "1FTFW1EF5EKE12345": vfix("vpic-2014-ford-f150") };
+  const vurls = [];
+  let vdown = false;
+  await vctx.route("https://vpic.nhtsa.dot.gov/**", (r) => {
+    vurls.push(r.request().url());
+    const vin = r.request().url().match(/DecodeVinValues\/([A-Z0-9]+)/)[1];
+    return vdown ? r.abort() : r.fulfill({ headers: cors, json: vpic[vin] || { Results: [{ ErrorCode: "11", Make: "", Model: "" }] } });
+  });
+  await vctx.route("https://api.nhtsa.gov/**", (r) => {
+    const u = new URL(r.request().url());
+    vurls.push(u.href);
+    if (vdown) return r.abort();
+    if (u.pathname.endsWith("/makes")) return r.fulfill({ headers: cors, json: { results: [{ make: "HONDA" }, { make: "FORD" }, { make: "HONDA" }] } });
+    if (u.pathname.endsWith("/models")) return r.fulfill({ headers: cors, json: { results: [{ model: "F-150" }, { model: "ESCAPE" }] } });
+    const model = u.searchParams.get("model").toUpperCase();
+    const results = model === "ACCORD" ? [
+      { NHTSACampaignNumber: "18V268000", ReportReceivedDate: "24/04/2018", Component: "ELECTRICAL SYSTEM", Summary: "Battery sensor may short.", Consequence: "Fire risk.", Remedy: "Dealers will fix it free.", parkOutSide: true },
+      { NHTSACampaignNumber: "16V346000", ReportReceivedDate: "20/05/2016", Component: "AIR BAGS", Summary: "Inflator may rupture.", Consequence: "Injury.", Remedy: "Replace inflator." },
+    ] : model === "ESCAPE" ? [{ NHTSACampaignNumber: "19V000000", ReportReceivedDate: "02/01/2019", Component: "FUEL SYSTEM", Summary: "Fuel line may leak." }] : [];
+    return r.fulfill({ headers: cors, json: { Count: results.length, results } });
+  });
+  const vp = await vctx.newPage();
+  vp.on("pageerror", (e) => errors.push(String(e)));
+  vp.on("console", (m) => { if (m.type() === "error" && !/ERR_FAILED|Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  const vinUrl = `${BASE}/tools/vin-decoder/`;
+
+  await step("vin decoder: counts and checks the VIN as it's typed", async () => {
+    await vp.goto(vinUrl);
+    assert.equal(await vp.locator("#result").isVisible(), false);
+    assert.equal(await vp.locator("#recent-card").isVisible(), false);
+    await vp.fill("#vin", "1hgcr2f31");
+    assert.equal(await vp.locator("#vin-count").textContent(), "9 of 17 characters");
+    await vp.fill("#vin", "1HGCR2F31GA12345O");
+    assert.match(await vp.locator("#vin-count").textContent(), /never use I, O or Q/);
+    await vp.fill("#vin", "1HGCR2F32GA123456");
+    assert.match(await vp.locator("#vin-count").textContent(), /doesn't add up/);
+    await vp.fill("#vin", "1HGCR2F3");
+    await vp.click("#decode");
+    assert.match(await vp.locator("#status").textContent(), /A VIN has 17 characters\. This one has 8\./);
+    assert.equal(vurls.length, 0, "nothing sent for a VIN that can't be right");
+  });
+
+  await step("vin decoder: decodes the full spec sheet, the VIN's parts and the recalls", async () => {
+    await vp.fill("#vin", "1hgcr2f31-ga123456");
+    await vp.press("#vin", "Enter");
+    await vp.waitForFunction(() => /NHTSA lists/.test(document.querySelector("#recall-msg").textContent));
+    assert.equal(await vp.inputValue("#vin"), "1HGCR2F31GA123456");
+    assert.equal(await vp.locator("#veh-name").textContent(), "2016 Honda Accord LX");
+    assert.equal(await vp.locator("#veh-sub").textContent(), "2.4L 4-cyl · Sedan/Saloon · 4x2");
+    assert.equal(await vp.locator("#veh-warn").isVisible(), false);
+    const spec = async (label) => vp.locator(`#specs dt:text-is("${label}") + dd`).textContent();
+    assert.equal(await spec("Engine code"), "K24W1");
+    assert.equal(await spec("Transmission"), "Continuously Variable Transmission (CVT)");
+    assert.equal(await spec("Plant"), "Marysville, Ohio, United States (USA)");
+    assert.deepEqual(await vp.locator("#parts .vin-part-chars").allTextContents(), ["1HG", "CR2F3", "1", "G", "A", "123456"]);
+    assert.equal(await vp.locator("#parts .vin-part.is-bad").count(), 0);
+    assert.equal(await vp.locator("#recall-msg").textContent(), "NHTSA lists 2 recalls for the 2016 Honda Accord. 1 says not to drive it or to park it outside.");
+    assert.equal(await vp.locator("#recalls details.recall").count(), 2);
+    assert.match(await vp.locator("#recalls details.recall").first().locator("summary").textContent(), /^Park outside: electrical system/);
+    assert.ok(vurls.some((u) => /recallsByVehicle\?make=Honda&model=Accord&modelYear=2016/.test(u)), "the plain model goes to the recalls API");
+    assert.match(vp.url(), /\?vin=1HGCR2F31GA123456$/);
+    assert.match(await vp.title(), /^2016 Honda Accord LX \| VIN Decoder/);
+    await vp.screenshot({ path: `${SHOTS}/vin-decoder-desktop.png`, fullPage: true });
+  });
+
+  await step("vin decoder: copy specs, a bad check digit, recent lookups and a link with the VIN", async () => {
+    await vp.click("#copy");
+    const copied = await vp.evaluate(() => navigator.clipboard.readText());
+    assert.match(copied, /^2016 Honda Accord LX\nVIN 1HGCR2F31GA123456\n\nVEHICLE\n/);
+    assert.match(copied, /\nEngine code: K24W1\n/);
+    await vp.fill("#vin", "1FTFW1EF5EKE12345");
+    await vp.click("#decode");
+    await vp.waitForFunction(() => /2014 Ford F-150/.test(document.querySelector("#veh-name").textContent));
+    assert.match(await vp.locator("#veh-warn").textContent(), /flagged this VIN/);
+    assert.equal(await vp.locator("#parts .vin-part.is-bad .vin-part-chars").textContent(), "5");
+    await vp.waitForFunction(() => /NHTSA lists no recalls for the 2014 Ford F-150\./.test(document.querySelector("#recall-msg").textContent));
+    assert.deepEqual(await vp.locator("#recent .recent-item b").allTextContents(), ["2014 Ford F-150", "2016 Honda Accord LX"]);
+    await vp.locator("#recent .recent-item", { hasText: "Accord" }).click();
+    await vp.waitForFunction(() => document.querySelector("#veh-name").textContent === "2016 Honda Accord LX");
+    assert.deepEqual(await vp.locator("#recent .recent-item b").allTextContents(), ["2016 Honda Accord LX", "2014 Ford F-150"]);
+    await vp.goto(`${vinUrl}?vin=1FTFW1EF5EKE12345`);
+    await vp.waitForFunction(() => /F-150/.test(document.querySelector("#veh-name").textContent));
+    assert.equal(await vp.inputValue("#vin"), "1FTFW1EF5EKE12345");
+  });
+
+  await step("vin decoder: recalls by year, make and model, without a VIN", async () => {
+    assert.equal(await vp.locator("#m-make").isDisabled(), true);
+    await vp.selectOption("#m-year", "2019");
+    await vp.waitForFunction(() => document.querySelector("#m-make").options.length > 1);
+    assert.deepEqual(await vp.locator("#m-make option").allTextContents(), ["Pick a make", "Ford", "Honda"]);
+    await vp.selectOption("#m-make", "FORD");
+    await vp.waitForFunction(() => document.querySelector("#m-model").options.length > 1);
+    assert.equal(await vp.locator("#m-check").isDisabled(), true);
+    await vp.selectOption("#m-model", "ESCAPE");
+    await vp.click("#m-check");
+    await vp.waitForFunction(() => /NHTSA lists/.test(document.querySelector("#m-msg").textContent));
+    assert.equal(await vp.locator("#m-msg").textContent(), "NHTSA lists 1 recall for the 2019 Ford ESCAPE.");
+    assert.equal(await vp.locator("#m-recalls details.recall").count(), 1);
+  });
+
+  await step("vin decoder: NHTSA down shows a clear message", async () => {
+    vdown = true;
+    await vp.fill("#vin", "1HGCR2F31GA123456");
+    await vp.click("#decode");
+    await vp.waitForFunction(() => /internet connection/.test(document.querySelector("#status").textContent));
+    assert.match(await vp.locator("#status").getAttribute("class"), /bad/);
+    vdown = false;
+  });
+
+  await step("vin decoder: Start an estimate and Start an inspection carry the vehicle over", async () => {
+    await vp.goto(`${vinUrl}?vin=1HGCR2F31GA123456`);
+    await vp.waitForFunction(() => /Accord/.test(document.querySelector("#veh-name").textContent));
+    await vp.click("#to-estimate");
+    await vp.waitForURL(/\/tools\/repair-invoice\/$/);
+    await vp.waitForFunction(() => /from the VIN decoder/.test(document.querySelector("#status").textContent));
+    assert.match(await vp.locator("#status").textContent(), /^New estimate \d+ for the 2016 Honda Accord LX, from the VIN decoder\./);
+    assert.equal(await vp.inputValue("#vehicle\\.vin"), "1HGCR2F31GA123456");
+    assert.equal(await vp.inputValue("#vehicle\\.engine"), "2.4L 4-cyl");
+    assert.equal(await vp.inputValue("#customer\\.name"), "");
+    assert.equal(await vp.locator("#lines tbody tr").count(), 2, "the usual blank labor and part lines");
+    assert.equal(await vp.evaluate(() => document.activeElement.id), "customer.name");
+    await vp.goto(`${vinUrl}?vin=1FTFW1EF5EKE12345`);
+    await vp.waitForFunction(() => /F-150/.test(document.querySelector("#veh-name").textContent));
+    await vp.click("#to-inspection");
+    await vp.waitForURL(/\/tools\/inspection\/$/);
+    await vp.waitForFunction(() => /from the VIN decoder/.test(document.querySelector("#status").textContent));
+    assert.equal(await vp.inputValue("#vehicle\\.model"), "F-150");
+    assert.equal(await vp.inputValue("#vehicle\\.vin"), "1FTFW1EF5EKE12345");
+    assert.equal(await vp.evaluate(() => localStorage.getItem("fst.meta.handoff")), null, "the handoff is used once");
+    await vp.reload();
+    assert.equal(await vp.inputValue("#vehicle\\.model"), "F-150", "kept after a reload, and not handed over again");
+  });
+
+  await step("vin decoder: phone layout fits, and the printout is just the vehicle", async () => {
+    await vp.goto(`${vinUrl}?vin=1HGCR2F31GA123456`);
+    await vp.waitForFunction(() => /NHTSA lists/.test(document.querySelector("#recall-msg").textContent));
+    await vp.setViewportSize({ width: 390, height: 844 });
+    const overflow = await vp.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
+    assert.ok(overflow <= 1, `page is ${overflow}px wider than the screen`);
+    await vp.screenshot({ path: `${SHOTS}/vin-decoder-phone.png`, fullPage: true });
+    await vp.emulateMedia({ media: "print" });
+    for (const sel of ["#by-model", "#recent-card", ".vin-card", ".vin-actions", ".explain"]) assert.equal(await vp.locator(sel).isVisible(), false, sel);
+    assert.equal(await vp.locator("#specs").isVisible(), true);
+    await vp.emulateMedia({ media: "screen" });
+    await vp.setViewportSize({ width: 1280, height: 900 });
+  });
+  await vctx.close();
+
   // ---- Help pages ----
   const HELP = ["/help/", "/help/repair-invoice/", "/help/markup-matrix/", "/help/labor-rate/", "/help/flat-rate-pay/", "/help/markup-margin/", "/help/inspection/", "/help/core-tracker/", "/help/follow-ups/", "/help/shop-kpi/"];
   await step("help: every image loads and every link and section jump goes somewhere", async () => {
@@ -1394,6 +1547,11 @@ try {
     assert.match(await op.locator("h1").textContent(), /Follow-Up List/);
     await op.goto(`${BASE}/tools/shop-kpi/`);
     assert.equal(await op.locator("#k-aro .kpi-val").textContent(), "$500.00");
+    await op.goto(`${BASE}/tools/vin-decoder/`);
+    await op.fill("#vin", "1HGCR2F31GA123456");
+    assert.match(await op.locator("#vin-count").textContent(), /Check digit adds up\. Model year 2016\./, "the VIN checks work offline");
+    await op.click("#decode");
+    await op.waitForFunction(() => /internet connection/.test(document.querySelector("#status").textContent));
     await op.goto(`${BASE}/guides/shop-kpis/`);
     assert.match(await op.locator("h1").textContent(), /KPIs/);
     await op.goto(`${BASE}/no-such-page/`);

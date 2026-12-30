@@ -427,6 +427,12 @@ function takeHandoff() {
   showDoc(next);
   jobDirty = true;
   update();
+  if (h.from === "vin") {
+    const car = [doc.vehicle.year, doc.vehicle.make, doc.vehicle.model].filter(Boolean).join(" ") || "this vehicle";
+    status(`New estimate ${doc.number} for the ${car}, from the VIN decoder. Add the customer, their concern and the work.`);
+    $("customer.name").focus();
+    return;
+  }
   status(`New estimate ${doc.number} from the ${h.from === "follow-up" ? "follow-up" : "inspection"}, with ${h.lines.length} line${h.lines.length === 1 ? "" : "s"}. Add the hours and prices, and parts for each repair.`);
 }
 

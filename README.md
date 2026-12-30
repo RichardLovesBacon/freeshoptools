@@ -19,6 +19,11 @@ browser, and nothing a shop enters is sent anywhere.
   localStorage `fst.cannedJobs.v1`) add a saved set of lines in one tap, and a VIN fills in the vehicle and lists recalls from
   NHTSA's public APIs (`vin.js`). The VIN, or the year, make and model, is the only thing
   any tool sends off the device.
+- `tools/vin-decoder/` decodes a VIN into a full spec sheet from NHTSA vPIC (`decode.js`),
+  explains each part of the VIN, lists the model's recalls, and checks recalls by year, make
+  and model without a VIN. It reuses the invoice maker's `vin.js`, `vin-ui.js` and `vin-scan.js`,
+  keeps recent lookups in localStorage `fst.vinDecoder.v1`, and hands the vehicle to the
+  invoice maker or the inspection form through `fst.meta.handoff`.
 - `tools/inspection/` is a multi-point inspection form: Good, Soon or Now on each item,
   tread, brake pad and battery readings that mark themselves against the shop's limits, a
   one-page printout, saved inspections in IndexedDB and an editable checklist. "Make an

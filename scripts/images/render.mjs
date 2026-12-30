@@ -39,6 +39,10 @@ const IMAGES = [
     title: "Shop KPI Calculator",
     sub: "Car count, average repair order, effective labor rate and gross profit, month by month.",
   } },
+  { out: "assets/img/og-vin-decoder.png", params: {
+    title: "VIN Decoder and Recall Check",
+    sub: "Engine code, transmission, drive and plant from any VIN, plus the model's recalls. Scan it with your phone.",
+  } },
   { out: "assets/img/og-guides.png", params: {
     title: "Guides for independent repair shops",
     sub: "Pricing, pay and the numbers behind the shop, in plain language.",
