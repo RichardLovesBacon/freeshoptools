@@ -1256,3 +1256,23 @@ body.board-tv .bc-foot { font-size: 1rem; }
   .sf-print-area > :last-child { break-after: auto; }
   .sf-print-area .sf-letter { height: 10.15in; overflow: hidden; }
 }
+.sf-pick a.chip { display: inline-flex; align-items: center; text-decoration: none; color: var(--ink); }
+.sf-pick a.chip[aria-current="page"] { background: var(--ink); border-color: var(--ink); color: #fff; }
+.sf-online { display: flex; flex-wrap: wrap; gap: .5rem .8rem; align-items: center; margin: .8rem 0 0; }
+.sf-hub { margin-top: 1rem; }
+.sf-others { margin-top: 1.4rem; }
+.sf-doc .sf-cs td { height: .29in; }
+.sf-doc .sf-cs th { width: 33.3%; }
+.sf-doc .sf-parts td, .sf-doc .sf-labor td { height: .265in; }
+.sf-lower { display: grid; grid-template-columns: minmax(0, 1fr) 2.4in; gap: .2in; align-items: start; }
+.sf-page .sf-totals th { text-align: right; font-weight: 400; width: 1.3in; }
+.sf-page .sf-totals td { height: .25in; }
+.sf-page .sf-totals .sf-total th { font-weight: 700; }
+.sf-page .sf-totals .sf-total td { border-width: 2pt; }
+.sf-pay, .sf-approve-line { display: flex; flex-wrap: wrap; align-items: baseline; gap: .04in .08in; }
+.sf-pay b { margin-right: .06in; }
+.sf-warranty { font-size: 8.5pt; }
+.sf-thanks { text-align: center; font-weight: 700; margin-top: .06in !important; }
+.sf-scale.sf-on-workorder, .sf-scale.sf-on-estimate, .sf-scale.sf-on-invoice { padding: .4in; }
+.sf-page tbody tr:hover { background: none; }
+.sf-crumbs { margin: 0; }

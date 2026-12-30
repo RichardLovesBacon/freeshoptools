@@ -3,11 +3,19 @@
 
 export const STORE_KEY = "fst.shopForms.v1";
 
+// Each form has its own page under /tools/shop-forms/<slug>/.
 export const FORMS = {
-  authorization: { label: "Repair authorization", title: "Repair Authorization" },
-  checkin: { label: "Vehicle check-in sheet", title: "Vehicle Check-In" },
-  keydrop: { label: "Key drop envelope", title: "After-Hours Key Drop" },
+  workorder: { label: "Work order", title: "Repair Order", slug: "work-order-template", number: "RO #" },
+  estimate: { label: "Estimate", title: "Estimate", slug: "auto-repair-estimate-template", number: "Estimate #" },
+  invoice: { label: "Invoice", title: "Invoice", slug: "auto-repair-invoice-template", number: "Invoice #" },
+  authorization: { label: "Repair authorization", title: "Repair Authorization", slug: "repair-authorization-form" },
+  checkin: { label: "Vehicle check-in sheet", title: "Vehicle Check-In", slug: "vehicle-check-in-sheet" },
+  keydrop: { label: "Key drop envelope", title: "After-Hours Key Drop", slug: "key-drop-envelope" },
 };
+
+export function formPath(form) {
+  return `/tools/shop-forms/${FORMS[form].slug}/`;
+}
 
 // Paper for the key drop form. Half: two forms on a letter page, cut apart and put in an
 // envelope. Env10: printed straight onto a #10 business envelope.
@@ -41,6 +49,9 @@ export const DEFAULTS = {
   belongings: true,
   keyPaper: "half",
   dropNote: DEFAULT_DROP_NOTE,
+  threeCs: true,
+  estimateDays: "30",
+  warranty: "",
 };
 
 export const MAX_COPIES = 50;
@@ -85,6 +96,7 @@ export function load(saved, invoice) {
   if (!FORMS[s.form]) s.form = DEFAULTS.form;
   if (!KEY_PAPERS[s.keyPaper]) s.keyPaper = DEFAULTS.keyPaper;
   if (!s.terms.trim()) s.terms = DEFAULT_TERMS;
+  s.estimateDays = positive(s.estimateDays, false);
   s.storageDays = positive(s.storageDays, false);
   s.storageFee = positive(s.storageFee, true);
   return s;
@@ -134,7 +146,7 @@ function paragraphs(text) {
   return String(text).split(/\n\s*\n|\n/).map((p) => p.trim()).filter(Boolean).map((p) => `<p>${esc(p)}</p>`).join("");
 }
 
-function customerVehicle() {
+function customerVehicle(mileageOut = false) {
   return `<section class="sf-section sf-two">
   <div><h3>Customer</h3>
     ${row(blank("Name"))}
@@ -146,7 +158,7 @@ function customerVehicle() {
     ${row(blank("Year", 0.6), blank("Make"), blank("Model"))}
     ${row(blank("Color", 0.8), blank("Plate", 1))}
     ${row(blank("VIN"))}
-    ${row(blank("Mileage in"), blank("Engine"))}
+    ${mileageOut ? row(blank("Mileage in"), blank("Mileage out"), blank("Engine")) : row(blank("Mileage in"), blank("Engine"))}
   </div>
 </section>`;
 }
@@ -270,7 +282,64 @@ ${note ? `<p class="sf-drop-note">${esc(note)}</p>` : ""}
 </article>`;
 }
 
+// A table of blank rows to write in. Columns are [heading, width in inches or "" for the rest].
+function table(cls, cols, rows) {
+  const head = cols.map(([h, w]) => `<th${w ? ` style="width:${w}in"` : ""}>${esc(h)}</th>`).join("");
+  const body = Array.from({ length: rows }, () => `<tr>${"<td></td>".repeat(cols.length)}</tr>`).join("");
+  return `<table class="${cls}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+function totalsBox(kind) {
+  const rows = ["Parts", "Labor", "Shop supplies", "Sublet and fees", "Tax"];
+  const last = kind === "invoice" ? ["Total", "Paid", "Balance due"] : [kind === "estimate" ? "Estimated total" : "Total"];
+  return `<table class="sf-totals"><tbody>${rows.map((r) => `<tr><th>${r}</th><td></td></tr>`).join("")}${last.map((r) => `<tr class="sf-total"><th>${r}</th><td></td></tr>`).join("")}</tbody></table>`;
+}
+
+// The work order, estimate and invoice share one layout: customer and vehicle, what's wrong,
+// parts and labor tables, and totals. The top and the bottom differ.
+export function documentHtml(s, kind) {
+  const f = FORMS[kind];
+  const days = positive(s.estimateDays, false);
+  const top = {
+    workorder: s.threeCs
+      ? `<section class="sf-section"><h3>Concern, cause and correction</h3>${table("sf-cs", [["Concern: what the customer says", ""], ["Cause: what we found", ""], ["Correction: what we did", ""]], 3)}</section>`
+      : `<section class="sf-section"><h3>What the customer says is wrong</h3>${lines(2)}</section>`,
+    estimate: `<section class="sf-section"><h3>What the customer says is wrong</h3>${lines(2)}</section>`,
+    invoice: `<section class="sf-section"><h3>Work performed</h3>${lines(3)}</section>`,
+  }[kind];
+  const labor = kind === "workorder" ? [["Labor", ""], ["Tech", 0.8], ["Hours", 0.6], ["Rate", 0.7], ["Amount", 0.9]] : [["Labor", ""], ["Hours", 0.6], ["Rate", 0.7], ["Amount", 0.9]];
+  const warranty = String(s.warranty ?? "").trim();
+  const bottom = {
+    workorder: `<p class="sf-agree">I authorize the work above, along with the parts and materials it needs. Call me for approval before doing anything else or going over the estimate.</p>
+${signature()}
+<div class="sf-row sf-printed">${blank("Printed name", 3)}${blank("Written up by", 1)}</div>
+<section class="sf-section"><h3>Tech notes and recommendations</h3>${lines(2)}</section>`,
+    estimate: `<p class="sf-agree">${days ? `This estimate is good for ${Number(days) === 1 ? "1 day" : `${days} days`}. ` : ""}We'll call you for approval before doing any work not listed above or going over the estimated total.</p>
+<p class="sf-approve-line">${box("Approved")} ${box("Declined")} ${box("Call me to talk it over")}</p>
+<section class="sf-section"><h3>Recommended, can wait</h3>${lines(2)}</section>
+${signature()}
+<div class="sf-row sf-printed">${blank("Printed name", 3)}${blank("Written up by", 1)}</div>`,
+    invoice: `<p class="sf-pay"><b>Paid by</b> ${box("Cash")} ${box("Card")} ${box("Check #")}<span class="sf-fill sf-short"></span> ${box("Other")}<span class="sf-fill sf-short"></span></p>
+${warranty ? `<p class="sf-warranty">${esc(warranty)}</p>` : ""}
+${signature("Received by")}
+<section class="sf-section"><h3>Recommended for next time</h3>${lines(2)}</section>
+<p class="sf-thanks">Thank you for your business.</p>`,
+  }[kind];
+  return `<article class="sf-page sf-letter sf-doc sf-${kind}">
+${header(s, f.title, `<p class="sf-ro"><span>${esc(f.number)}</span><span>Date</span></p>`)}
+${customerVehicle(kind !== "estimate")}
+${top}
+<section class="sf-section">${table("sf-parts", [["Qty", 0.5], ["Part number", 1.5], ["Part", ""], ["Price each", 0.9], ["Amount", 0.9]], 8)}</section>
+<section class="sf-section sf-lower">
+  <div>${table("sf-labor", labor, 5)}</div>
+  ${totalsBox(kind)}
+</section>
+${bottom}
+</article>`;
+}
+
 export function formHtml(s) {
+  if (s.form === "workorder" || s.form === "estimate" || s.form === "invoice") return documentHtml(s, s.form);
   if (s.form === "checkin") return checkinHtml(s);
   if (s.form === "keydrop") return keydropHtml(s);
   return authorizationHtml(s);

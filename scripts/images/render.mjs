@@ -75,6 +75,30 @@ const IMAGES = [
     title: "Printable Shop Forms",
     sub: "A repair authorization, a vehicle check-in sheet and a key drop envelope, with your shop's name.",
   } },
+  { out: "assets/img/og-form-work-order.png", params: {
+    title: "Auto Repair Work Order Template",
+    sub: "A printable repair order with your shop's name: the 3 Cs, parts, labor and totals.",
+  } },
+  { out: "assets/img/og-form-estimate.png", params: {
+    title: "Auto Repair Estimate Template",
+    sub: "A printable estimate with your shop's name: parts, labor, the total and the customer's OK.",
+  } },
+  { out: "assets/img/og-form-invoice.png", params: {
+    title: "Auto Repair Invoice Template",
+    sub: "A printable invoice with your shop's name: work performed, parts, labor, paid and balance due.",
+  } },
+  { out: "assets/img/og-form-authorization.png", params: {
+    title: "Auto Repair Authorization Form",
+    sub: "The customer's signed OK for the work, with approval limits and a phone approval log.",
+  } },
+  { out: "assets/img/og-form-check-in.png", params: {
+    title: "Vehicle Check-In Sheet",
+    sub: "Fuel level, keys, warning lights and a car diagram for marking damage at drop-off.",
+  } },
+  { out: "assets/img/og-form-key-drop.png", params: {
+    title: "After-Hours Key Drop Envelope",
+    sub: "Who they are, what's wrong and how to reach them. Letter halves or #10 envelopes.",
+  } },
   { out: "assets/img/og-guides.png", params: {
     title: "Guides for independent repair shops",
     sub: "Pricing, pay and the numbers behind the shop, in plain language.",

@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import {
   DEFAULTS, DEFAULT_TERMS, load, esc, copies, storageLine, authorizationHtml, checkinHtml, keydropHtml,
-  formHtml, pageCss, formSize, printHtml,
+  formHtml, pageCss, formSize, printHtml, documentHtml, formPath, FORMS,
 } from "../tools/shop-forms/forms.js";
 
 const shop = { name: "Main Street Auto", address: "123 Main St", phone: "(555) 010-0000", license: "Lic 12345" };
@@ -108,4 +108,39 @@ test("copies to print", () => {
   assert.equal(count(sheets, /<article/g), 4);
   assert.equal(count(printHtml({ ...DEFAULTS, form: "keydrop", keyPaper: "env10", copies: 5 }), /<article/g), 5);
   assert.equal(formHtml({ ...DEFAULTS, form: "other" }).includes("Repair Authorization"), true);
+});
+
+test("each form has its own page", () => {
+  assert.equal(formPath("workorder"), "/tools/shop-forms/work-order-template/");
+  assert.equal(formPath("checkin"), "/tools/shop-forms/vehicle-check-in-sheet/");
+  assert.equal(new Set(Object.values(FORMS).map((f) => f.slug)).size, 6);
+});
+
+test("the work order, estimate and invoice", () => {
+  const s = load(null, { shop });
+  const wo = documentHtml(s, "workorder");
+  assert.match(wo, /<h2>Repair Order<\/h2>/);
+  assert.match(wo, /RO #/);
+  assert.match(wo, /Concern: what the customer says/);
+  assert.match(wo, /Mileage out/);
+  assert.match(wo, /<th style="width:0.8in">Tech<\/th>/);
+  assert.match(wo, /Tech notes and recommendations/);
+  assert.doesNotMatch(documentHtml({ ...s, threeCs: false }, "workorder"), /Concern: what/);
+
+  const est = documentHtml(s, "estimate");
+  assert.match(est, /Estimate #/);
+  assert.match(est, /This estimate is good for 30 days\./);
+  assert.match(est, /Estimated total/);
+  assert.doesNotMatch(est, /Mileage out/);
+  assert.match(documentHtml({ ...s, estimateDays: "1" }, "estimate"), /good for 1 day\./);
+  assert.doesNotMatch(documentHtml({ ...s, estimateDays: "" }, "estimate"), /good for/);
+
+  const inv = documentHtml({ ...s, warranty: "12 months & 12,000 miles" }, "invoice");
+  assert.match(inv, /Invoice #/);
+  assert.match(inv, /Balance due/);
+  assert.match(inv, /Received by/);
+  assert.match(inv, /12 months &amp; 12,000 miles/);
+  assert.doesNotMatch(documentHtml(s, "invoice"), /sf-warranty/);
+  for (const html of [wo, est, inv]) assert.equal((html.match(/<tr>(<td><\/td>){5}<\/tr>/g) || []).length >= 8, true);
+  assert.equal(formHtml({ ...s, form: "invoice" }), documentHtml({ ...s, form: "invoice" }, "invoice"));
 });

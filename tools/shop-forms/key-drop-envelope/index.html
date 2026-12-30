@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Printable Key Drop Envelope for Auto Repair Shops | Free Shop Tools</title>
+<meta name="description" content="Free printable after-hours key drop envelope with your shop's name: customer, phone, vehicle, what's wrong, approval limit and signature. Letter halves or #10.">
+<link rel="canonical" href="https://freeshoptools.com/tools/shop-forms/key-drop-envelope/">
+<meta property="og:title" content="After-Hours Key Drop Envelope | Free Shop Tools">
+<meta property="og:description" content="A printable key drop form for after-hours drop-offs: who they are, what's wrong and how to reach them. Letter paper or #10 envelopes. Free.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="module" src="/assets/site.js"></script>
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1c1917">
+<meta property="og:site_name" content="Free Shop Tools">
+<meta property="og:url" content="https://freeshoptools.com/tools/shop-forms/key-drop-envelope/">
+<meta property="og:image" content="https://freeshoptools.com/assets/img/og-form-key-drop.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "After-Hours Key Drop Envelope",
+  "url": "https://freeshoptools.com/tools/shop-forms/key-drop-envelope/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "description": "A free printable after-hours key drop envelope for repair shops with the shop's name: customer name and phone, vehicle, plate and mileage, the concern, an approval limit and signature, on letter paper two to a page or on #10 envelopes.",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
+}
+</script>
+<link rel="stylesheet" href="/assets/site.css">
+<script type="module" src="../app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-mark" src="/assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Guides and help"><a href="/guides/">Guides</a><a href="/help/">Help</a></nav>
+  </div>
+  <nav class="quick-nav" aria-label="Everyday tools">
+    <div class="wrap">
+      <a href="/tools/repair-invoice/"><span class="qn-long">Invoices &amp; estimates</span><span class="qn-short">Invoices</span></a>
+      <a href="/tools/inspection/">Inspections</a>
+      <a href="/tools/follow-ups/">Follow-ups</a>
+      <a href="/tools/core-tracker/">Cores</a>
+      <a href="/"><span class="qn-long">All tools</span><span class="qn-short">All</span></a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap" data-form="keydrop">
+  <p class="crumbs no-print sf-crumbs"><a href="/tools/shop-forms/">Printable forms</a> &rsaquo; Key drop envelope</p>
+  <div class="no-print tool-intro">
+    <h1>After-Hours Key Drop Envelope</h1>
+    <p class="help-link"><a href="/help/shop-forms/">How to use this tool</a></p>
+    <p class="lead">For customers who drop the car off at night or before you open: they write down who they are, what's wrong and how to reach you, and put the keys inside. Print two to a letter page, or straight onto #10 envelopes. Free.</p>
+  </div>
+  <p class="status-msg no-print" id="status" role="status"></p>
+
+  <nav class="chip-row sf-pick no-print" aria-label="Printable forms">
+    <a class="btn chip" href="/tools/shop-forms/work-order-template/">Work order</a>
+    <a class="btn chip" href="/tools/shop-forms/auto-repair-estimate-template/">Estimate</a>
+    <a class="btn chip" href="/tools/shop-forms/auto-repair-invoice-template/">Invoice</a>
+    <a class="btn chip" href="/tools/shop-forms/repair-authorization-form/">Repair authorization</a>
+    <a class="btn chip" href="/tools/shop-forms/vehicle-check-in-sheet/">Vehicle check-in sheet</a>
+    <a class="btn chip" href="/tools/shop-forms/key-drop-envelope/" aria-current="page">Key drop envelope</a>
+  </nav>
+
+  <div class="sf-grid no-print">
+    <section class="card sf-options" aria-labelledby="opt-h">
+      <h2 id="opt-h">Options</h2>
+      <details class="sf-shopbox" id="shop-box">
+        <summary>Your shop's details <span class="hint" id="shop-hint"></span></summary>
+        <div class="fields">
+          <label class="field"><span>Shop name</span><input type="text" id="shop" placeholder="Your shop" autocomplete="organization"></label>
+          <label class="field"><span>Address</span><input type="text" id="address" placeholder="123 Main St, Springfield"></label>
+          <label class="field"><span>Phone</span><input type="text" id="phone" inputmode="tel" placeholder="(555) 010-0000"></label>
+          <label class="field"><span>License or registration number <span class="hint">optional</span></span><input type="text" id="license" placeholder="State repair license 12345"></label>
+        </div>
+      </details>
+      <label class="field"><span>Print on</span><select id="keyPaper"></select></label>
+      <label class="field"><span>Instructions at the top</span><textarea id="dropNote" rows="3"></textarea></label>
+      <p class="note" id="paper-note"></p>
+      <div class="sf-print">
+        <label class="field sf-copies"><span id="copies-label">Copies</span><input type="number" id="copies" min="1" max="50" step="1" inputmode="numeric"></label>
+        <button class="btn btn-primary btn-big" type="button" id="print">Print</button>
+      </div>
+    </section>
+
+    <section class="card sf-preview-card" aria-labelledby="preview-h">
+      <h2 id="preview-h">Preview</h2>
+      <div class="sf-stage" id="stage"><div class="sf-scale" id="preview"></div></div>
+    </section>
+  </div>
+
+  <div id="print-area" class="print-area" aria-hidden="true"></div>
+
+  <section class="explain prose" aria-labelledby="how-h">
+<h2 id="how-h">Setting up after-hours drop-off</h2>
+    <ul>
+      <li><b>A drop slot or a lock box.</b> A slot in the door into a locked box, or a key drop box mounted outside. Never a mailbox or under the mat.</li>
+      <li><b>Envelopes and a pen</b> in a holder next to the slot, out of the rain. Print a stack and refill it each morning.</li>
+      <li><b>Clear instructions</b> at the top of the form. Change them in the options to say where to park and where the slot is.</li>
+      <li><b>Good lighting and a camera</b> on the drop area, so you can see when the car arrived and what shape it was in.</li>
+    </ul>
+    <h3>In the morning</h3>
+    <p>Match each envelope to its car, check the mileage and look the car over before it goes in. Call the customer to confirm the work and the estimate before you start, unless they've written an amount you can go up to. Then write it up on a <a href="/tools/shop-forms/work-order-template/">work order</a> and put it on the <a href="/tools/shop-board/">status board</a>.</p>
+    <h3>Printing on envelopes</h3>
+    <p>On letter paper, each page has two forms with a line to cut along: fold one into a coin or key envelope, or staple it to a plain one. To print straight onto #10 business envelopes, pick that in the options, load them in the envelope tray or slot, and choose Envelope #10 as the paper size with no margins in the print window.</p>
+    <p class="sf-others">More printable forms: <a href="/tools/shop-forms/work-order-template/">work order</a>, <a href="/tools/shop-forms/auto-repair-estimate-template/">estimate</a>, <a href="/tools/shop-forms/auto-repair-invoice-template/">invoice</a>, <a href="/tools/shop-forms/repair-authorization-form/">repair authorization</a>, <a href="/tools/shop-forms/vehicle-check-in-sheet/">vehicle check-in sheet</a>.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>. The tools are free to use. If one saves you time, you can <a href="https://ko-fi.com/richardlovesbacon">chip in on Ko-fi</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

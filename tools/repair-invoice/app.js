@@ -448,6 +448,10 @@ function onBlur(e) {
 }
 
 function init() {
+  // A link can ask for a type, such as ?type=workorder from the printable forms, as long as
+  // nothing has been typed in yet.
+  const askedType = new URLSearchParams(location.search).get("type");
+  if (DOC_TYPES[askedType] && !worthSaving(doc)) doc.type = askedType;
   form.addEventListener("focusout", onBlur);
   document.querySelector(".settings-card").addEventListener("focusout", onBlur);
   tidyDocMoney();

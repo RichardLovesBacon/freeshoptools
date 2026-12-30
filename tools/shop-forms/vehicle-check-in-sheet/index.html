@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Free Vehicle Check-In Sheet with Damage Diagram | Free Shop Tools</title>
+<meta name="description" content="Free printable vehicle check-in sheet with your shop's name: customer and vehicle, fuel level, keys, warning lights, a car damage diagram and the customer's signature.">
+<link rel="canonical" href="https://freeshoptools.com/tools/shop-forms/vehicle-check-in-sheet/">
+<meta property="og:title" content="Vehicle Check-In Sheet with Damage Diagram | Free Shop Tools">
+<meta property="og:description" content="A printable vehicle check-in form with a car damage diagram, fuel level, warning lights and the customer's signature. Free.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="module" src="/assets/site.js"></script>
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1c1917">
+<meta property="og:site_name" content="Free Shop Tools">
+<meta property="og:url" content="https://freeshoptools.com/tools/shop-forms/vehicle-check-in-sheet/">
+<meta property="og:image" content="https://freeshoptools.com/assets/img/og-form-check-in.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Vehicle Check-In Sheet",
+  "url": "https://freeshoptools.com/tools/shop-forms/vehicle-check-in-sheet/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "description": "A free printable vehicle check-in sheet for repair shops with the shop's name: customer and vehicle, promised time, fuel level, keys, warning lights, a top-view car damage diagram, the customer's concern and signature.",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
+}
+</script>
+<link rel="stylesheet" href="/assets/site.css">
+<script type="module" src="../app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-mark" src="/assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Guides and help"><a href="/guides/">Guides</a><a href="/help/">Help</a></nav>
+  </div>
+  <nav class="quick-nav" aria-label="Everyday tools">
+    <div class="wrap">
+      <a href="/tools/repair-invoice/"><span class="qn-long">Invoices &amp; estimates</span><span class="qn-short">Invoices</span></a>
+      <a href="/tools/inspection/">Inspections</a>
+      <a href="/tools/follow-ups/">Follow-ups</a>
+      <a href="/tools/core-tracker/">Cores</a>
+      <a href="/"><span class="qn-long">All tools</span><span class="qn-short">All</span></a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap" data-form="checkin">
+  <p class="crumbs no-print sf-crumbs"><a href="/tools/shop-forms/">Printable forms</a> &rsaquo; Vehicle check-in sheet</p>
+  <div class="no-print tool-intro">
+    <h1>Vehicle Check-In Sheet</h1>
+    <p class="help-link"><a href="/help/shop-forms/">How to use this tool</a></p>
+    <p class="lead">Walk around the vehicle with the customer before it goes in the bay: mark the damage on the car diagram, circle the fuel level, tick the warning lights that are on, and have them sign. Print a stack, free.</p>
+  </div>
+  <p class="status-msg no-print" id="status" role="status"></p>
+
+  <nav class="chip-row sf-pick no-print" aria-label="Printable forms">
+    <a class="btn chip" href="/tools/shop-forms/work-order-template/">Work order</a>
+    <a class="btn chip" href="/tools/shop-forms/auto-repair-estimate-template/">Estimate</a>
+    <a class="btn chip" href="/tools/shop-forms/auto-repair-invoice-template/">Invoice</a>
+    <a class="btn chip" href="/tools/shop-forms/repair-authorization-form/">Repair authorization</a>
+    <a class="btn chip" href="/tools/shop-forms/vehicle-check-in-sheet/" aria-current="page">Vehicle check-in sheet</a>
+    <a class="btn chip" href="/tools/shop-forms/key-drop-envelope/">Key drop envelope</a>
+  </nav>
+
+  <div class="sf-grid no-print">
+    <section class="card sf-options" aria-labelledby="opt-h">
+      <h2 id="opt-h">Options</h2>
+      <details class="sf-shopbox" id="shop-box">
+        <summary>Your shop's details <span class="hint" id="shop-hint"></span></summary>
+        <div class="fields">
+          <label class="field"><span>Shop name</span><input type="text" id="shop" placeholder="Your shop" autocomplete="organization"></label>
+          <label class="field"><span>Address</span><input type="text" id="address" placeholder="123 Main St, Springfield"></label>
+          <label class="field"><span>Phone</span><input type="text" id="phone" inputmode="tel" placeholder="(555) 010-0000"></label>
+          <label class="field"><span>License or registration number <span class="hint">optional</span></span><input type="text" id="license" placeholder="State repair license 12345"></label>
+        </div>
+      </details>
+      <label class="check"><input type="checkbox" id="warnings"> Warning lights on the dash</label>
+      <label class="check"><input type="checkbox" id="belongings"> Valuables left in the vehicle</label>
+      <div class="sf-print">
+        <label class="field sf-copies"><span id="copies-label">Copies</span><input type="number" id="copies" min="1" max="50" step="1" inputmode="numeric"></label>
+        <button class="btn btn-primary btn-big" type="button" id="print">Print</button>
+      </div>
+    </section>
+
+    <section class="card sf-preview-card" aria-labelledby="preview-h">
+      <h2 id="preview-h">Preview</h2>
+      <div class="sf-stage" id="stage"><div class="sf-scale" id="preview"></div></div>
+    </section>
+  </div>
+
+  <div id="print-area" class="print-area" aria-hidden="true"></div>
+
+  <section class="explain prose" aria-labelledby="how-h">
+<h2 id="how-h">How to check a vehicle in</h2>
+    <ol>
+      <li>Write down the customer, the vehicle and the mileage, and when they need it back.</li>
+      <li>Walk around the vehicle with the customer. Mark any damage on the diagram with a letter: <b>D</b> dent, <b>S</b> scratch, <b>C</b> chip, <b>X</b> cracked or broken, <b>R</b> rust, <b>M</b> missing. Note the glass, wheels and tires, and the inside.</li>
+      <li>Start it and circle the fuel level. Tick the warning lights that are on: a check engine light that was already on is worth knowing about before the car leaves the lot.</li>
+      <li>Note the wheel lock key, spare keys, and anything valuable left in the car.</li>
+      <li>Write down the concern in the customer's words, and have them sign.</li>
+    </ol>
+    <h3>Why it's worth the minute</h3>
+    <p>"That scratch wasn't there before" is a hard conversation without a record. With the sheet signed at drop-off, it's a short one. It also catches things worth selling, like a cracked windshield or a bald tire, before the work starts.</p>
+    <p>Take photos of anything you mark, with the date, and keep them with the sheet. For a full look at the car once it's inside, use the <a href="/tools/inspection/">multi-point inspection form</a>.</p>
+    <p class="sf-others">More printable forms: <a href="/tools/shop-forms/work-order-template/">work order</a>, <a href="/tools/shop-forms/auto-repair-estimate-template/">estimate</a>, <a href="/tools/shop-forms/auto-repair-invoice-template/">invoice</a>, <a href="/tools/shop-forms/repair-authorization-form/">repair authorization</a>, <a href="/tools/shop-forms/key-drop-envelope/">key drop envelope</a>.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>. The tools are free to use. If one saves you time, you can <a href="https://ko-fi.com/richardlovesbacon">chip in on Ko-fi</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

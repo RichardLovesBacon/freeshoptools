@@ -319,41 +319,45 @@ try {
 
   // ---- Printable shop forms ----
   const forms = `${BASE}/tools/shop-forms/`;
+  const FORM_PAGES = [
+    ["workorder", "work-order-template", "Auto Repair Work Order Template", "work order"],
+    ["estimate", "auto-repair-estimate-template", "Auto Repair Estimate Template", "estimate"],
+    ["invoice", "auto-repair-invoice-template", "Auto Repair Invoice Template", "invoice"],
+    ["authorization", "repair-authorization-form", "Auto Repair Authorization Form", "repair authorization"],
+    ["checkin", "vehicle-check-in-sheet", "Vehicle Check-In Sheet", "vehicle check-in sheet"],
+    ["keydrop", "key-drop-envelope", "After-Hours Key Drop Envelope", "key drop envelope"],
+  ];
   const pdfPages = async (p) => {
     await p.emulateMedia({ media: "print" });
     const pdf = await p.pdf({ preferCSSPageSize: true });
     await p.emulateMedia({ media: "screen" });
     return Number((pdf.toString("latin1").match(/\/Count (\d+)/) || [])[1]);
   };
-  await step("forms: the shop's details come from the invoice maker, and each form is one page", async () => {
+  await step("forms: the hub links to a page for each form", async () => {
     await page.goto(forms);
+    const hrefs = await page.locator("main a.tool-card").evaluateAll((as) => as.map((a) => a.getAttribute("href")));
+    assert.deepEqual(hrefs, FORM_PAGES.map(([, slug]) => `/tools/shop-forms/${slug}/`));
+    await fitsPhone(page, "forms-hub");
+  });
+
+  await step("forms: the shop's details come from the invoice maker, and each form is one page", async () => {
     await page.evaluate(() => {
       localStorage.removeItem("fst.shopForms.v1");
       localStorage.setItem("fst.repairInvoice.v1", JSON.stringify({ shop: { name: "Main Street Auto", address: "123 Main St, Springfield", phone: "(555) 010-0000", license: "State repair license 12345" } }));
     });
-    await page.reload();
-    assert.equal(await page.inputValue("#shop"), "Main Street Auto");
-    assert.equal(await page.locator("#shop-box").getAttribute("open"), null);
-    assert.match(await page.locator("#preview .sf-head").innerText(), /Main Street Auto[\s\S]*123 Main St, Springfield · \(555\) 010-0000[\s\S]*State repair license 12345/);
-    await page.fill("#storageDays", "3");
-    await page.fill("#storageFee", "35");
-    assert.match(await page.locator("#preview .sf-terms").innerText(), /charged storage of \$35 a day/);
-    await page.fill("#copies", "2");
-    await page.click("#print");
-    assert.equal(await page.locator("#print-area .sf-auth").count(), 2);
-    assert.equal(await page.locator("#page-size").textContent(), "@page { size: letter; margin: 0.4in; }");
-    assert.equal(await pdfPages(page), 2, "two copies of the authorization, one page each");
-    await page.fill("#copies", "1");
-    for (const [form, label] of [["checkin", "Vehicle check-in sheet"], ["keydrop", "Key drop envelope"]]) {
-      await page.click(`#pick button[data-form="${form}"]`);
-      assert.match(page.url(), new RegExp(`\\?form=${form}$`));
-      assert.equal(await page.locator(`.sf-opts[data-form="${form}"]`).isVisible(), true);
-      assert.equal(await page.locator('.sf-opts[data-form="authorization"]').isVisible(), false);
+    for (const [key, slug, h1, label] of FORM_PAGES) {
+      await page.goto(`${forms}${slug}/`);
+      assert.equal(await page.locator("h1").textContent(), h1);
+      assert.equal(await page.locator('.sf-pick a[aria-current="page"]').getAttribute("href"), `/tools/shop-forms/${slug}/`);
+      assert.equal(await page.inputValue("#shop"), "Main Street Auto");
+      assert.equal(await page.locator("#shop-box").getAttribute("open"), null);
+      assert.match(await page.locator("#preview .sf-head").innerText(), /Main Street Auto[\s\S]*123 Main St, Springfield · \(555\) 010-0000[\s\S]*State repair license 12345/);
       await page.click("#print");
-      assert.equal(await page.locator("#status").textContent(), `Sent 1 page of the ${label.toLowerCase()} to the printer.`);
-      assert.equal(await pdfPages(page), 1, `${form} fits on one page`);
+      assert.equal(await page.locator("#status").textContent(), `Sent 1 page of the ${label} to the printer.`);
+      assert.equal(await pdfPages(page), 1, `${key} fits on one page`);
     }
-    assert.equal(await page.locator("#print-area .sf-sheet article").count(), 2, "two key drop forms to a letter page");
+    // The last one was the key drop form: two to a letter page, or on a #10 envelope.
+    assert.equal(await page.locator("#print-area .sf-sheet article").count(), 2);
     await page.selectOption("#keyPaper", "env10");
     assert.equal(await page.locator("#copies-label").textContent(), "Envelopes");
     await page.click("#print");
@@ -365,12 +369,17 @@ try {
     await page.emulateMedia({ media: "screen" });
   });
 
-  await step("forms: the choices are remembered, and the wording can be put back", async () => {
-    await page.goto(forms);
-    assert.equal(await page.locator('#pick button[aria-pressed="true"]').textContent(), "Key drop envelope");
-    assert.equal(await page.inputValue("#keyPaper"), "env10");
-    await page.goto(`${forms}?form=authorization`);
-    assert.equal(await page.inputValue("#storageFee"), "35");
+  await step("forms: copies, options and the wording, remembered across the forms", async () => {
+    await page.goto(`${forms}repair-authorization-form/`);
+    await page.fill("#storageDays", "3");
+    await page.fill("#storageFee", "35");
+    assert.match(await page.locator("#preview .sf-terms").innerText(), /charged storage of \$35 a day/);
+    await page.fill("#copies", "2");
+    assert.equal(await page.locator("#print").textContent(), "Print 2 repair authorizations");
+    await page.click("#print");
+    assert.equal(await page.locator("#print-area .sf-auth").count(), 2);
+    assert.equal(await page.locator("#page-size").textContent(), "@page { size: letter; margin: 0.4in; }");
+    assert.equal(await pdfPages(page), 2, "two copies, one page each");
     await page.fill("#terms", "<b>Our own</b> wording.");
     assert.equal(await page.locator("#preview .sf-terms p").first().textContent(), "<b>Our own</b> wording.");
     await page.click("#reset-terms");
@@ -378,7 +387,29 @@ try {
     await page.uncheck("#phoneLog");
     assert.equal(await page.locator("#preview .sf-log").count(), 0);
     await page.check("#phoneLog");
+    // The key drop page kept its envelope setting, and the estimate its own option.
+    await page.goto(`${forms}key-drop-envelope/`);
+    assert.equal(await page.inputValue("#keyPaper"), "env10");
+    await page.goto(`${forms}auto-repair-estimate-template/`);
+    assert.equal(await page.inputValue("#copies"), "2");
+    await page.fill("#estimateDays", "15");
+    assert.match(await page.locator("#preview .sf-agree").textContent(), /good for 15 days/);
+    await page.goto(`${forms}work-order-template/`);
+    await page.uncheck("#threeCs");
+    assert.equal(await page.locator("#preview .sf-cs").count(), 0);
+    await page.check("#threeCs");
+    await page.goto(`${forms}auto-repair-invoice-template/`);
+    await page.fill("#warranty", "12 months or 12,000 miles on parts and labor.");
+    assert.equal(await page.locator("#preview .sf-warranty").textContent(), "12 months or 12,000 miles on parts and labor.");
     await fitsPhone(page, "forms");
+  });
+
+  await step("forms: the fill-in-online link opens the invoice maker on that type", async () => {
+    await page.evaluate(() => localStorage.removeItem("fst.repairInvoice.v1"));
+    await page.goto(`${forms}work-order-template/`);
+    await page.click(".sf-online a");
+    await page.waitForURL(/\/tools\/repair-invoice\/\?type=workorder$/);
+    assert.equal(await page.inputValue("#type"), "workorder");
   });
 
   // ---- Home page status lines ----
@@ -397,7 +428,7 @@ try {
     await op.goto(`${BASE}/`);
     await op.evaluate(async () => { await navigator.serviceWorker.ready; });
     await octx.setOffline(true);
-    for (const [path, h1] of [["shop-board", "Shop Status Board"], ["oil-change-sticker", "Oil Change Sticker Printer"], ["tech-hours", "Tech Hours Log"], ["tire-quote", "Tire Quote Calculator"], ["unit-converter", "Shop Unit Converter"], ["shop-forms", "Printable Shop Forms"], ["comeback-log", "Comeback Tracker"]]) {
+    for (const [path, h1] of [["shop-board", "Shop Status Board"], ["oil-change-sticker", "Oil Change Sticker Printer"], ["tech-hours", "Tech Hours Log"], ["tire-quote", "Tire Quote Calculator"], ["unit-converter", "Shop Unit Converter"], ["shop-forms", "Printable Auto Repair Shop Forms"], ["shop-forms/vehicle-check-in-sheet", "Vehicle Check-In Sheet"], ["comeback-log", "Comeback Tracker"]]) {
       await op.goto(`${BASE}/tools/${path}/`);
       assert.equal(await op.locator("h1").textContent(), h1);
     }

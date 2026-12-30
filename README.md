@@ -47,9 +47,10 @@ browser, and nothing a shop enters is sent anywhere.
   torque and wrench size charts (`units.js`). Nothing is saved.
 - `tools/comeback-log/` logs comebacks with their cause, tech and cost to fix, and shows the
   comeback rate and totals by cause and tech (`comebacks.js`, localStorage `fst.comebacks.v1`).
-- `tools/shop-forms/` prints blank forms with the shop's name: a repair authorization, a vehicle
-  check-in sheet with a damage drawing, and an after-hours key drop envelope (`forms.js`,
-  localStorage `fst.shopForms.v1`).
+- `tools/shop-forms/` prints blank forms with the shop's name, one page per form: a work order,
+  an estimate, an invoice, a repair authorization, a vehicle check-in sheet with a damage
+  drawing, and an after-hours key drop envelope (`forms.js`, localStorage `fst.shopForms.v1`).
+  Each form page sets its form with `main[data-form]`.
 - `tools/inspection/` is a multi-point inspection form: Good, Soon or Now on each item,
   tread, brake pad and battery readings that mark themselves against the shop's limits, a
   one-page printout, saved inspections in IndexedDB and an editable checklist. "Make an

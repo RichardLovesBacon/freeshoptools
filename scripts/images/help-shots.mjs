@@ -337,8 +337,9 @@ try {
   await quiet();
   await shot(tp, ["#entry"], "comebacks-form");
 
-  // Printable forms: the shop's details and the authorization, then the other two forms.
-  await tp.goto(`${BASE}/tools/shop-forms/?form=authorization`);
+  // Printable forms: the shop's details and the authorization, then the other forms.
+  const formPage = (slug) => tp.goto(`${BASE}/tools/shop-forms/${slug}/`);
+  await formPage("repair-authorization-form");
   await tp.locator("#shop-box").evaluate((d) => { d.open = true; });
   await tp.fill("#shop", "Main Street Auto");
   await tp.fill("#address", "123 Main St, Springfield");
@@ -347,12 +348,14 @@ try {
   await tp.fill("#storageDays", "3");
   await tp.fill("#storageFee", "35");
   await quiet();
-  await shot(tp, ["#pick", ".sf-grid"], "forms-authorization");
-  await tp.click("#shop-box summary");
-  await tp.click('#pick button[data-form="checkin"]');
+  await shot(tp, [".sf-pick", ".sf-grid"], "forms-authorization");
+  await formPage("work-order-template");
+  await quiet();
+  await shot(tp, [".sf-preview-card"], "forms-workorder");
+  await formPage("vehicle-check-in-sheet");
   await quiet();
   await shot(tp, [".sf-preview-card"], "forms-checkin");
-  await tp.click('#pick button[data-form="keydrop"]');
+  await formPage("key-drop-envelope");
   await quiet();
   await shot(tp, [".sf-grid"], "forms-keydrop");
   await tctx.close();

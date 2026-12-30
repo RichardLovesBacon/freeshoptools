@@ -3,11 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Free Printable Auto Repair Forms: Authorization, Check-In, Key Drop | Free Shop Tools</title>
-<meta name="description" content="Free printable auto repair shop forms with your shop's name: a repair authorization, a vehicle check-in sheet with a damage diagram, and a key drop envelope.">
+<title>Free Printable Auto Repair Shop Forms | Free Shop Tools</title>
+<meta name="description" content="Free printable auto repair shop forms with your shop's name: work order, estimate, invoice, repair authorization, vehicle check-in sheet and key drop envelope.">
 <link rel="canonical" href="https://freeshoptools.com/tools/shop-forms/">
-<meta property="og:title" content="Printable Shop Forms | Free Shop Tools">
-<meta property="og:description" content="A repair authorization, a vehicle check-in sheet and an after-hours key drop envelope, with your shop's name on them. Free.">
+<meta property="og:title" content="Printable Auto Repair Shop Forms | Free Shop Tools">
+<meta property="og:description" content="A work order, estimate, invoice, repair authorization, check-in sheet and key drop envelope, with your shop's name on them. Free.">
 <meta property="og:type" content="website">
 <link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
 <link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
@@ -25,18 +25,17 @@
 {
   "@context": "https://schema.org",
   "@type": "WebApplication",
-  "name": "Printable Shop Forms",
+  "name": "Printable Auto Repair Shop Forms",
   "url": "https://freeshoptools.com/tools/shop-forms/",
   "applicationCategory": "BusinessApplication",
   "operatingSystem": "Any",
-  "description": "Free printable forms for auto repair shops: a repair authorization with a phone approval log, a vehicle check-in sheet with a damage diagram and fuel gauge, and an after-hours key drop envelope, printed with the shop's name and phone.",
+  "description": "Free printable forms for auto repair shops with the shop's name on them: a work order, an estimate, an invoice, a repair authorization, a vehicle check-in sheet and an after-hours key drop envelope.",
   "isAccessibleForFree": true,
   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
   "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
 }
 </script>
 <link rel="stylesheet" href="../../assets/site.css">
-<script type="module" src="app.js"></script>
 </head>
 <body>
 <header class="site-header">
@@ -56,77 +55,33 @@
 </header>
 
 <main class="wrap">
-  <div class="no-print tool-intro">
-    <h1>Printable Shop Forms</h1>
-    <p class="help-link"><a href="/help/shop-forms/">How to use this tool</a></p>
-    <p class="lead">A repair authorization, a vehicle check-in sheet and an after-hours key drop envelope, with your shop's name on them. Print a stack for the front counter and fill them in by hand. Free, no signup.</p>
-  </div>
-  <p class="status-msg no-print" id="status" role="status"></p>
-
-  <div class="chip-row sf-pick no-print" id="pick" role="group" aria-label="Form"></div>
-
-  <div class="sf-grid no-print">
-    <section class="card sf-options" aria-labelledby="opt-h">
-      <h2 id="opt-h">Options</h2>
-      <details class="sf-shopbox" id="shop-box">
-        <summary>Your shop's details <span class="hint" id="shop-hint"></span></summary>
-        <div class="fields">
-          <label class="field"><span>Shop name</span><input type="text" id="shop" placeholder="Your shop" autocomplete="organization"></label>
-          <label class="field"><span>Address</span><input type="text" id="address" placeholder="123 Main St, Springfield"></label>
-          <label class="field"><span>Phone</span><input type="text" id="phone" inputmode="tel" placeholder="(555) 010-0000"></label>
-          <label class="field"><span>License or registration number <span class="hint">optional</span></span><input type="text" id="license" placeholder="State repair license 12345"></label>
-        </div>
-      </details>
-
-      <div class="sf-opts" data-form="authorization">
-        <label class="field"><span>Wording above the signature</span><textarea id="terms" rows="8"></textarea></label>
-        <p class="actions"><button class="btn btn-small" type="button" id="reset-terms">Put back the standard wording</button></p>
-        <p class="note">This is common wording, not legal advice. Some states, California and Florida among them, set rules for written estimates and what the customer signs. Check your state's and change the wording to match.</p>
-        <div class="fields fields-2">
-          <label class="field"><span>Storage after <span class="hint">optional</span></span><div class="unit-input"><input type="number" id="storageDays" min="1" step="1" inputmode="numeric" placeholder="3"><span class="unit">days</span></div></label>
-          <label class="field"><span>Storage fee <span class="hint">optional</span></span><div class="unit-input"><span class="unit">$</span><input type="number" id="storageFee" min="1" step="1" inputmode="decimal" placeholder="35"><span class="unit">/ day</span></div></label>
-        </div>
-        <label class="check"><input type="checkbox" id="partsChoice"> Ask what to do with the replaced parts</label>
-        <label class="check"><input type="checkbox" id="phoneLog"> Space to log approvals by phone</label>
-      </div>
-
-      <div class="sf-opts" data-form="checkin">
-        <label class="check"><input type="checkbox" id="warnings"> Warning lights on the dash</label>
-        <label class="check"><input type="checkbox" id="belongings"> Valuables left in the vehicle</label>
-        <p class="note">Walk around the vehicle with the customer, mark any damage on the drawing, and have them sign. It settles "that scratch wasn't there before" before it starts.</p>
-      </div>
-
-      <div class="sf-opts" data-form="keydrop">
-        <label class="field"><span>Print on</span><select id="keyPaper"></select></label>
-        <label class="field"><span>Instructions at the top</span><textarea id="dropNote" rows="3"></textarea></label>
-        <p class="note" id="paper-note"></p>
-      </div>
-
-      <div class="sf-print">
-        <label class="field sf-copies"><span id="copies-label">Copies</span><input type="number" id="copies" min="1" max="50" step="1" inputmode="numeric"></label>
-        <button class="btn btn-primary btn-big" type="button" id="print">Print</button>
-      </div>
-    </section>
-
-    <section class="card sf-preview-card" aria-labelledby="preview-h">
-      <h2 id="preview-h">Preview</h2>
-      <div class="sf-stage" id="stage"><div class="sf-scale" id="preview"></div></div>
-    </section>
+  <div class="tool-intro">
+    <h1>Printable Auto Repair Shop Forms</h1>
+    <p class="help-link"><a href="/help/shop-forms/">How to use these forms</a></p>
+    <p class="lead">Free forms for the front counter, with your shop's name, address and phone on them: a work order, an estimate, an invoice, a repair authorization, a vehicle check-in sheet and a key drop envelope. Print a stack and fill them in by hand. No signup.</p>
   </div>
 
-  <div id="print-area" class="print-area" aria-hidden="true"></div>
+  <div class="tool-grid tool-grid-2 sf-hub">
+    <a class="card tool-card" href="/tools/shop-forms/work-order-template/"><h3>Auto Repair Work Order Template</h3><p>A blank repair order: customer and vehicle, concern, cause and correction, parts, labor and totals.</p></a>
+    <a class="card tool-card" href="/tools/shop-forms/auto-repair-estimate-template/"><h3>Auto Repair Estimate Template</h3><p>Parts and labor, the estimated total, how long it's good for, and the customer's approval.</p></a>
+    <a class="card tool-card" href="/tools/shop-forms/auto-repair-invoice-template/"><h3>Auto Repair Invoice Template</h3><p>Work performed, parts and labor, totals, payment, balance due and your warranty.</p></a>
+    <a class="card tool-card" href="/tools/shop-forms/repair-authorization-form/"><h3>Auto Repair Authorization Form</h3><p>The customer's signed OK for the work, approval limits and a log of approvals by phone.</p></a>
+    <a class="card tool-card" href="/tools/shop-forms/vehicle-check-in-sheet/"><h3>Vehicle Check-In Sheet</h3><p>Fuel level, keys, warning lights and a car diagram for marking damage at drop-off.</p></a>
+    <a class="card tool-card" href="/tools/shop-forms/key-drop-envelope/"><h3>After-Hours Key Drop Envelope</h3><p>For after-hours drop-offs: who, what's wrong and how to reach them. Letter halves or #10 envelopes.</p></a>
+  </div>
 
   <section class="explain prose" aria-labelledby="how-h">
-    <h2 id="how-h">Which form for which job</h2>
-    <h3>Repair authorization</h3>
-    <p>The customer's written OK for the work, signed before you start. It has room for the estimate, a diagnosis-only limit, the amount to call before going over, what to do with the old parts, and a log for approvals by phone, with the date, the amount and who said yes. When a customer disputes a bill, this page is what settles it.</p>
-    <p>If you write estimates on the computer, the <a href="/tools/repair-invoice/">invoice and estimate maker</a> prints the estimate with a signature line. Use this form at the counter, for walk-ins and for shops that still write tickets by hand.</p>
-    <h3>Vehicle check-in sheet</h3>
-    <p>Walk around the vehicle with the customer before it goes in the bay. Mark dents, scratches and chips on the drawing, circle the fuel level, tick the warning lights that are on and note anything left in the car. A minute at check-in saves an argument at pickup.</p>
-    <h3>After-hours key drop envelope</h3>
-    <p>For customers who drop the car off at night or before you open. They write down who they are, what's wrong and how to reach them, and put the keys inside. Print two to a letter page and cut them apart to slip into a key envelope, or print straight onto #10 envelopes. Keep a stack and a pen by the drop slot.</p>
-    <h3>Printing</h3>
-    <p>Each form fits on one page. Set the copies and print a stack: the forms are blank, for writing on by hand. Your shop's name, address and phone come from the invoice maker if you've set them there, and are remembered on this device.</p>
+    <h2 id="how-h">How the forms work</h2>
+    <p>Open a form, add your shop's details once, and print as many copies as you need. Your details are remembered on this device and go on every form, and they come from the <a href="/tools/repair-invoice/">invoice maker</a> if you've set it up there. Each form fits on one letter page.</p>
+    <h3>Which forms a shop needs</h3>
+    <ul>
+      <li><b>At drop-off:</b> the <a href="/tools/shop-forms/vehicle-check-in-sheet/">vehicle check-in sheet</a> to record the car's condition, and the <a href="/tools/shop-forms/repair-authorization-form/">repair authorization</a> for the customer's signed OK. After hours, the <a href="/tools/shop-forms/key-drop-envelope/">key drop envelope</a> covers both.</li>
+      <li><b>For the job:</b> the <a href="/tools/shop-forms/work-order-template/">work order</a>, which follows the car through the shop with the concern, cause and correction.</li>
+      <li><b>For the customer:</b> the <a href="/tools/shop-forms/auto-repair-estimate-template/">estimate</a> before the work and the <a href="/tools/shop-forms/auto-repair-invoice-template/">invoice</a> after it.</li>
+    </ul>
+    <h3>Paper or on the computer?</h3>
+    <p>Paper is quick, works when the computer is down, and customers are used to signing it. If you'd rather type estimates, work orders and invoices and have the totals and tax worked out, the free <a href="/tools/repair-invoice/">invoice and estimate maker</a> does that and keeps every job on your device.</p>
+    <p class="tip"><b>Not legal advice.</b> States set their own rules for estimates, authorizations and invoices, such as showing your registration number, getting written approval before going over an estimate, or offering the old parts back. Check your state's rules.</p>
   </section>
 </main>
 
