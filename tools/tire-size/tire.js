@@ -221,6 +221,16 @@ export function sameHeight(t, { maxPct = 2, perRim = 3 } = {}) {
   return out;
 }
 
+// The first day of a DOT date code's week. Under 49 CFR 574.5, week 01 is the first full calendar
+// week of the year, Sunday to Saturday, so 0109 is January 4 to 10, 2009. Null if the year has no
+// such week (the last week may run up to six days into the next year, but must start in this one).
+export function weekStart(week, year) {
+  const jan1 = new Date(year, 0, 1);
+  const firstSunday = 1 + ((7 - jan1.getDay()) % 7);
+  const start = new Date(year, 0, firstSunday + (week - 1) * 7);
+  return week >= 1 && start.getFullYear() === year ? start : null;
+}
+
 // The DOT date code: the last four digits of the DOT number are the week and year it was made.
 export function dotDate(text, now = new Date()) {
   const digits = String(text ?? "").replace(/\D/g, "");
@@ -233,7 +243,9 @@ export function dotDate(text, now = new Date()) {
   if (code.length !== 4) return { error: "Type the last four digits of the DOT code, such as 2319 for week 23 of 2019." };
   const week = Number(code.slice(0, 2)), year = 2000 + Number(code.slice(2));
   if (week < 1 || week > 53) return { error: `Week ${week} doesn't exist. The first two digits are the week (01 to 53), the last two the year.` };
-  const made = new Date(year, 0, 1 + (week - 1) * 7);
+  const made = weekStart(week, year);
+  if (!made) return { error: `${year} has no week ${week}. The first two digits are the week, the last two the year.` };
+  const end = new Date(made.getFullYear(), made.getMonth(), made.getDate() + 6);
   if (made > now) return { error: `Week ${week} of ${year} hasn't happened yet. Check the digits.` };
   const months = (now.getFullYear() - made.getFullYear()) * 12 + (now.getMonth() - made.getMonth()) - (now.getDate() < made.getDate() ? 1 : 0);
   const years = Math.floor(months / 12), rem = months % 12;
@@ -249,7 +261,7 @@ export function dotDate(text, now = new Date()) {
     level = "ok";
     advice = "Under six years. Check the tread depth, pressure and sidewalls as usual.";
   }
-  return { code, week, year, months, age, level, advice, monthName: made.toLocaleString("en-US", { month: "long" }) };
+  return { code, week, year, months, age, level, advice, monthName: made.toLocaleString("en-US", { month: "long" }), from: made, to: end };
 }
 
 export function trim(n, places) {

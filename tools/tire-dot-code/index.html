@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tire DOT Code Lookup: Tire Age and Factory | Free Shop Tools</title>
+<meta name="description" content="Free tire DOT code lookup: type the DOT number to see the week and year the tire was made, how old it is, and the factory from NHTSA's plant codes.">
+<link rel="canonical" href="https://freeshoptools.com/tools/tire-dot-code/">
+<meta property="og:title" content="Tire DOT Code Lookup | Free Shop Tools">
+<meta property="og:description" content="Decode a tire's DOT code: when it was made, how old it is, and which factory made it, from NHTSA's plant codes. Free.">
+<meta property="og:type" content="website">
+<link rel="icon" href="/assets/img/icon.svg" type="image/svg+xml">
+<link rel="icon" href="/assets/img/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="manifest" href="/manifest.webmanifest">
+<script type="module" src="/assets/site.js"></script>
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<meta name="theme-color" content="#1c1917">
+<meta property="og:site_name" content="Free Shop Tools">
+<meta property="og:url" content="https://freeshoptools.com/tools/tire-dot-code/">
+<meta property="og:image" content="https://freeshoptools.com/assets/img/og-tire-dot-code.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebApplication",
+  "name": "Tire DOT Code Lookup",
+  "url": "https://freeshoptools.com/tools/tire-dot-code/",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Any",
+  "description": "A free tire DOT code (TIN) lookup: decodes the plant code against NHTSA's list of tire plants and retreaders, the week and year from the date code, and the tire's age, for new 13-symbol codes, older two-symbol plant codes and retreads.",
+  "isAccessibleForFree": true,
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"},
+  "publisher": {"@type": "Organization", "name": "Free Shop Tools", "url": "https://freeshoptools.com/"}
+}
+</script>
+<link rel="stylesheet" href="../../assets/site.css">
+<script type="module" src="app.js"></script>
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <a class="brand" href="/"><img class="brand-mark" src="/assets/img/icon.svg" alt="" width="29" height="29">Free Shop Tools</a>
+    <nav aria-label="Guides and help"><a href="/guides/">Guides</a><a href="/help/">Help</a></nav>
+  </div>
+  <nav class="quick-nav" aria-label="Everyday tools">
+    <div class="wrap">
+      <a href="/tools/repair-invoice/"><span class="qn-long">Invoices &amp; estimates</span><span class="qn-short">Invoices</span></a>
+      <a href="/tools/inspection/">Inspections</a>
+      <a href="/tools/follow-ups/">Follow-ups</a>
+      <a href="/tools/core-tracker/">Cores</a>
+      <a href="/"><span class="qn-long">All tools</span><span class="qn-short">All</span></a>
+    </div>
+  </nav>
+</header>
+
+<main class="wrap">
+  <p class="tag">Free tool</p>
+  <h1>Tire DOT Code Lookup</h1>
+  <p class="lead">Type the DOT code from the sidewall to see when the tire was made, how old it is, and which factory made it, from NHTSA's list of tire plant codes. Works with new codes, older two-symbol codes and retreads. Free, no signup.</p>
+  <p class="help-link no-print"><a href="#how-h">How to read a DOT code</a></p>
+
+  <section class="card dot-card" aria-labelledby="dot-h">
+    <h2 id="dot-h" class="sr-only">DOT code</h2>
+    <form id="dot-form" novalidate autocomplete="off">
+      <label class="field dot-field"><span>DOT code <span class="hint">everything after the letters DOT</span></span>
+        <input id="dot" maxlength="40" spellcheck="false" autocapitalize="characters" placeholder="such as DOT 14M 4HJ 7KA 2319" aria-describedby="dot-note"></label>
+      <p class="actions"><button class="btn btn-small" type="button" id="example">Show an example</button> <button class="btn btn-small btn-quiet" type="button" id="clear">Clear</button></p>
+    </form>
+    <p class="note" id="dot-note">Type it with or without the spaces. The full code is often on one side of the tire only, so check both sides, and the inside of the sidewall on the car.</p>
+  </section>
+
+  <div id="result" aria-live="polite"></div>
+
+  <section class="explain prose" aria-labelledby="how-h">
+    <h2 id="how-h">How to read a tire DOT code</h2>
+    <p>Every tire sold in the US has a tire identification number (TIN) molded into the sidewall after the letters <b>DOT</b>. The DOT means the maker certifies the tire meets federal safety standards. The code after it tells you where and when the tire was made.</p>
+    <p>A tire made today has 13 symbols in three parts, under federal rule 49 CFR 574.5:</p>
+    <table>
+      <thead><tr><th>Part</th><th>Example</th><th>What it means</th></tr></thead>
+      <tbody>
+        <tr><td>Plant code, 3 symbols</td><td>14M</td><td>The factory that made the tire. NHTSA assigns each plant its own code.</td></tr>
+        <tr><td>Manufacturer's code, 6 symbols</td><td>4HJ 7KA</td><td>The tire maker's own code for the size, type and sometimes the brand it was made for. Makers don't publish these, so only they can decode it.</td></tr>
+        <tr><td>Date code, 4 digits</td><td>2319</td><td>The week and year it was made: week 23 of 2019.</td></tr>
+      </tbody>
+    </table>
+    <h3>The date code</h3>
+    <p>The first two digits are the week, the last two the year. Week 01 is the first full week of the year, Sunday to Saturday, so <b>0109</b> means January 4 to 10, 2009. The date code is sometimes in its own oval, and on some tires it's only on one side.</p>
+    <p>Tires made before 2000 have a three-digit date code, such as <b>519</b>: week 51 of a year ending in 9. Tires from the 1990s often had a small triangle after it. Either way, a tire with a three-digit date code is far too old to be on a car.</p>
+    <h3>How old is too old?</h3>
+    <p>Many vehicle makers say to replace tires six years after they were made, whatever the tread looks like, and tire makers say no tire should stay in service past ten years. Rubber dries out and cracks from the inside, so a tire can look fine and still fail. Check the date on every inspection, the spare included. More in <a href="/guides/tire-age/">how old is too old for a tire</a>.</p>
+    <h3>Older two-symbol plant codes</h3>
+    <p>Before 2015, plant codes had two symbols, such as <b>4M</b>, followed by a size code of up to two symbols and an optional code of up to four. NHTSA gave each of those plants a new three-symbol code, usually a 1 in front of the old one, so 4M became 14M. Makers could keep using the old codes until April 13, 2025. This lookup finds a plant by either code.</p>
+    <h3>Letters that aren't used</h3>
+    <p>DOT codes never use the letters G, I, O, Q, S or Z, to avoid mixing them up with numbers. If you read an O, it's a zero; an I is a one. The lookup tries that for you when a code isn't found.</p>
+    <h3>The factory isn't always the brand</h3>
+    <p>The plant code tells you who made the tire, which isn't always the name on the sidewall. Many tires are made under contract for another brand, or by one company's plant for another of its brands. The manufacturer's code is where the maker records the brand owner, and it isn't public.</p>
+    <h3>Retreads</h3>
+    <p>A retreaded tire has an <b>R</b> by its DOT code and a shorter code: the retreader's plant code and the date it was retreaded. NHTSA keeps a separate list of retreaders, and the lookup checks it when a code isn't a tire factory.</p>
+    <h3>Recalls and tire registration</h3>
+    <p>Tire recall notices give the plant codes and the range of date codes affected, so the DOT code tells you whether a tire is part of a recall. Search for tire recalls by brand and model at <a href="https://www.nhtsa.gov/recalls">nhtsa.gov/recalls</a>.</p>
+    <p>That's also why the full DOT code matters when you sell tires. Under 49 CFR 574.8, an independent shop selling new tires must either give the customer a registration form with the full DOT code of each tire and the shop's name and address filled in, or send the registration to the tire maker itself within 30 days. Registered tires get a recall notice by mail.</p>
+    <h3>Use it with the other tools</h3>
+    <p>Write each tire's date code on the <a href="/tools/inspection/">multi-point inspection</a>, check the size and load rating with the <a href="/tools/tire-size/">tire size calculator</a>, and price new ones out the door with the <a href="/tools/tire-quote/">tire quote calculator</a>.</p>
+    <p class="note">Plant codes are from NHTSA's public list of tire and retread plants, <span id="plants-date">updated regularly</span>. NHTSA's list has the details the makers registered, so some names and places are spelled the way the maker gave them.</p>
+  </section>
+</main>
+
+<footer class="site-footer">
+  <div class="wrap">
+    <p>Free Shop Tools makes free, open source tools for independent repair shops. Nothing you enter leaves your device. <a href="https://github.com/RichardLovesBacon/freeshoptools">Source code on GitHub</a>. The tools are free to use. If one saves you time, you can <a href="https://ko-fi.com/richardlovesbacon">chip in on Ko-fi</a>.</p>
+  </div>
+</footer>
+</body>
+</html>

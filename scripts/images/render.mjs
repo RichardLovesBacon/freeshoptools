@@ -75,6 +75,10 @@ const IMAGES = [
     title: "Printable Shop Forms",
     sub: "Work orders, estimates, invoices, check-in sheets, key drops and inspection checklists, with your shop's name.",
   } },
+  { out: "assets/img/og-tire-dot-code.png", params: {
+    title: "Tire DOT Code Lookup",
+    sub: "When the tire was made, how old it is, and the factory that made it, from NHTSA's plant codes.",
+  } },
   { out: "assets/img/og-shop-software.png", params: {
     title: "Free Auto Repair Shop Software",
     sub: "Estimates, invoices, inspections, a status board, follow-ups and printable forms. No signup.",

@@ -28,6 +28,11 @@ browser, and nothing a shop enters is sent anywhere.
   speedometer error), lists same-height sizes on other wheel diameters, reads load index and
   speed rating, and works out tire age from the DOT date code (`tire.js`). Sizes save in
   localStorage `fst.tireSize.v1`, and `?a=` / `?b=` links open a comparison.
+- `tools/tire-dot-code/` decodes a tire's DOT code (TIN): the plant code against NHTSA's lists of
+  tire plants (`plants.json`) and retreaders (`retreaders.json`, fetched only when needed), the
+  manufacturer's code, and the week and year (`dot.js`, rules from 49 CFR 574.5). Refresh the
+  plant lists with `scripts/tire-plants.mjs`. `?dot=` opens a code; the last one saves in
+  localStorage `fst.tireDot.v1`.
 - `tools/shop-board/` is a status board of the cars in the shop (checked in, being worked on,
   waiting on approval or parts, ready for pickup), with promised times, time in each status
   and a `?tv=1` view for a TV. Cars are kept in localStorage `fst.shopBoard.v1`, so a second

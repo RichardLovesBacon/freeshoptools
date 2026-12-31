@@ -459,6 +459,51 @@ try {
     assert.equal(await page.inputValue("#type"), "workorder");
   });
 
+  // ---- Tire DOT code lookup ----
+  await step("dot: decodes a code, an old code, a retread and a typo", async () => {
+    await page.goto(`${BASE}/tools/tire-dot-code/`);
+    await page.click("#example");
+    const card = page.locator(".dot-result");
+    await card.waitFor();
+    assert.deepEqual(await page.locator(".dot-sym").allTextContents(), ["14M", "4HJ7KA", "2319"]);
+    assert.match(await card.innerText(), /MICHELIN NORTH AMERICA[\s\S]*GREENVILLE, SOUTH CAROLINA, United States[\s\S]*Plant code 14M, formerly 4M/);
+    assert.match(await page.locator(".dot-result .tire-age").textContent(), /Week 23, June 9 to 15, 2019: 7 years, \d+ months? old/);
+    await fitsPhone(page, "dot");
+    // An older two-symbol code finds the same plant.
+    await page.fill("#dot", "DOT 4M 9L ABCD 0712");
+    assert.match(await card.innerText(), /MICHELIN[\s\S]*Size and other codes/);
+    assert.equal(await page.locator(".dot-result .tire-age.bad").count(), 1);
+    // A retreader's code fetches the retreaders' list.
+    const retread = await page.evaluate(async () => {
+      const [t, r] = await Promise.all([fetch("plants.json").then((x) => x.json()), fetch("retreaders.json").then((x) => x.json())]);
+      const codes = new Set(t.plants.map((p) => p[0]));
+      return r.plants.find((p) => !codes.has(p[0]) && !p[5] && !/[OI]/.test(p[0]));
+    });
+    await page.fill("#dot", `DOT ${retread[0]} 1519`);
+    await page.locator(".dot-plant-name").first().waitFor();
+    assert.equal(await page.locator(".dot-plant-name").first().textContent(), retread[1]);
+    assert.match(await card.innerText(), /A retreader/);
+    // An O typed for a zero, and a code that isn't anywhere.
+    await page.fill("#dot", "DOT 1OB ABCDEF 2319");
+    assert.match(await card.innerText(), /BRIDGESTONE[\s\S]*reading the O as a zero/);
+    const unused = await page.evaluate(async () => {
+      const [t, r] = await Promise.all([fetch("plants.json").then((x) => x.json()), fetch("retreaders.json").then((x) => x.json())]);
+      const codes = new Set([...t.plants.map((p) => p[0]), ...r.plants.map((p) => p[0])]);
+      const S = "ABCDEFHJKLMNPRTUVWXY";
+      for (const a of S) for (const b of S) for (const c of S) if (!codes.has(a + b + c)) return a + b + c;
+      return "";
+    });
+    await page.fill("#dot", `DOT ${unused} ABCDEF 2319`);
+    await page.waitForFunction(() => /isn't in NHTSA's list of tire plants or retreaders/.test(document.querySelector(".dot-result")?.innerText || ""));
+    // The code is kept for next time, and ?dot= opens one.
+    await page.reload();
+    assert.equal(await page.inputValue("#dot"), `DOT ${unused} ABCDEF 2319`);
+    await page.goto(`${BASE}/tools/tire-dot-code/?dot=${encodeURIComponent("DOT 14M 4HJ7KA 2319")}`);
+    await card.waitFor();
+    assert.match(await card.innerText(), /MICHELIN/);
+    assert.match(await page.locator("#plants-date").textContent(), /^last updated \w+ \d+, \d{4}$/);
+  });
+
   // ---- Home page status lines ----
   await step("home: the board and the week's hours", async () => {
     await page.goto(`${BASE}/`);
@@ -480,6 +525,9 @@ try {
       assert.equal(await op.locator("h1").textContent(), h1);
     }
     assert.match(await op.locator("#list-note").textContent(), /No comebacks/, "the script runs offline too");
+    await op.goto(`${BASE}/tools/tire-dot-code/?dot=${encodeURIComponent("DOT 14M 4HJ7KA 2319")}`);
+    await op.locator(".dot-plant-name").waitFor();
+    assert.match(await op.locator(".dot-plant-name").textContent(), /MICHELIN/, "the plant list works offline");
     await octx.close();
   });
 
