@@ -49,7 +49,9 @@ browser, and nothing a shop enters is sent anywhere.
   comeback rate and totals by cause and tech (`comebacks.js`, localStorage `fst.comebacks.v1`).
 - `tools/shop-forms/` prints blank forms with the shop's name, one page per form: a work order,
   an estimate, an invoice, a repair authorization, a vehicle check-in sheet with a damage
-  drawing, and an after-hours key drop envelope (`forms.js`, localStorage `fst.shopForms.v1`).
+  drawing, an after-hours key drop envelope, a multi-point inspection checklist (it uses the
+  inspection tool's saved checklist and limits) and a used car inspection checklist
+  (`forms.js`, localStorage `fst.shopForms.v1`).
   Each form page sets its form with `main[data-form]`.
 - `tools/inspection/` is a multi-point inspection form: Good, Soon or Now on each item,
   tread, brake pad and battery readings that mark themselves against the shop's limits, a

@@ -1,5 +1,6 @@
 // Free Shop Tools: printable shop forms. Builds the blank forms as HTML, sized in inches for the
 // printer. Everything the shop types goes through esc(), so the forms are safe to put in the page.
+import { DEFAULT_TEMPLATE, DEFAULT_LIMITS, TIRES } from "../inspection/inspect.js";
 
 export const STORE_KEY = "fst.shopForms.v1";
 
@@ -11,6 +12,8 @@ export const FORMS = {
   authorization: { label: "Repair authorization", title: "Repair Authorization", slug: "repair-authorization-form" },
   checkin: { label: "Vehicle check-in sheet", title: "Vehicle Check-In", slug: "vehicle-check-in-sheet" },
   keydrop: { label: "Key drop envelope", title: "After-Hours Key Drop", slug: "key-drop-envelope" },
+  inspection: { label: "Inspection checklist", title: "Vehicle Inspection", slug: "vehicle-inspection-checklist" },
+  ppi: { label: "Used car inspection", title: "Used Car Inspection", slug: "used-car-inspection-checklist" },
 };
 
 export function formPath(form) {
@@ -33,6 +36,36 @@ export const DEFAULT_TERMS =
 export const DEFAULT_DROP_NOTE =
   "Lock the vehicle, fill this in, put the keys inside, seal it and drop it through the slot. We'll call you once we've looked at it.";
 
+export const DEFAULT_PPI_NOTE =
+  "This reports what we could see and test on the date above, without taking anything apart. It isn't a warranty.";
+
+// The used car checklist. Same shape as the inspection tool's checklist.
+export const PPI_TEMPLATE = [
+  { id: "body", title: "Body and frame", items: [
+    "Paint and panel gaps (signs of past repairs)", "Rust: rockers, wheel wells, doors", "Frame and unibody",
+    "Signs of flood: silt, rust under the seats, smell", "Glass, mirrors and lights", "Doors, hood and trunk",
+  ] },
+  { id: "hood", title: "Under the hood", items: [
+    "Engine oil level and condition", "Coolant level and condition", "Transmission and brake fluid",
+    "Belts and hoses", "Battery and charging", "Cold start: noises, smoke", "Signs of overheating",
+  ] },
+  { id: "under", title: "Under the vehicle", items: [
+    "Fluid leaks", "Shocks and struts", "Steering, tie rods and ball joints", "Bushings and mounts", "CV axles and boots",
+    "Exhaust and brake lines",
+  ] },
+  { id: "wheels", title: "Tires and brakes", items: [
+    "Tire wear and age (DOT date)", "Tires match", "Brake pads, rotors and drums", "Parking brake",
+  ] },
+  { id: "inside", title: "Inside", items: [
+    "Warning lights: all on at key-on, off running", "Odometer matches the wear and records", "AC and heat",
+    "Windows, locks and mirrors", "Radio, screen and cameras", "Seats and seat belts", "Smell: smoke, mildew, coolant",
+  ] },
+  { id: "drive", title: "Road test", items: [
+    "Starts and idles smoothly", "Acceleration and power", "Shifting", "Brakes: stops straight, no pulsing",
+    "Steering: tracks straight, no play", "Noises: clunks, hums, whines", "Cruise control",
+  ] },
+].map((sec) => ({ ...sec, items: sec.items.map((label, i) => ({ id: `${sec.id}-${i}`, label })) }));
+
 export const DEFAULTS = {
   form: "authorization",
   shop: "",
@@ -52,6 +85,11 @@ export const DEFAULTS = {
   threeCs: true,
   estimateDays: "30",
   warranty: "",
+  readings: true,
+  inspApproval: true,
+  ppiNote: DEFAULT_PPI_NOTE,
+  roadTest: true,
+  ppiCost: true,
 };
 
 export const MAX_COPIES = 50;
@@ -338,10 +376,117 @@ ${bottom}
 </article>`;
 }
 
-export function formHtml(s) {
+// The shop's own checklist from the inspection tool, when it's a usable one.
+export function validChecklist(t) {
+  return Array.isArray(t) && t.length > 0 && t.every((sec) => sec && typeof sec.title === "string" && Array.isArray(sec.items)
+    && sec.items.every((i) => i && typeof i.label === "string"));
+}
+
+export function itemCount(checklist) {
+  return checklist.reduce((n, sec) => n + sec.items.filter((i) => i.label.trim()).length, 0);
+}
+
+// Splits the sections into two columns of about the same length. A section stays in one column.
+export function splitColumns(checklist) {
+  const secs = checklist.map((sec) => ({ ...sec, items: sec.items.filter((i) => i.label.trim()) })).filter((sec) => sec.items.length);
+  const size = (sec) => sec.items.length + 1;
+  const total = secs.reduce((n, sec) => n + size(sec), 0);
+  let best = 0;
+  let bestDiff = Infinity;
+  let run = 0;
+  for (let i = 0; i <= secs.length; i++) {
+    const diff = Math.abs(total - 2 * run);
+    if (diff < bestDiff) { bestDiff = diff; best = i; }
+    if (i < secs.length) run += size(secs[i]);
+  }
+  return [secs.slice(0, best), secs.slice(best)];
+}
+
+const MARKS = '<th class="sf-mk" title="Good">&#10003;</th><th class="sf-mk" title="Needs attention soon">!</th><th class="sf-mk" title="Needs attention now">&#10007;</th>';
+const BOXES = '<td class="sf-mk"><span class="sf-box"></span></td>'.repeat(3);
+
+function checkTable(sections) {
+  if (!sections.length) return "<div></div>";
+  const body = sections.map((sec) => `<tr class="sf-sec"><th colspan="4">${esc(sec.title)}</th></tr>`
+    + sec.items.map((i) => `<tr><td>${esc(i.label)}</td>${BOXES}</tr>`).join("")).join("");
+  return `<table class="sf-checks"><thead><tr><th>Item</th>${MARKS}</tr></thead><tbody>${body}</tbody></table>`;
+}
+
+const LEGEND = '<p class="sf-legend sf-marks"><b>&#10003;</b> Good &middot; <b>!</b> Needs attention soon &middot; <b>&#10007;</b> Needs attention now &middot; leave blank if not checked</p>';
+
+function checklistBlock(checklist) {
+  const [a, b] = splitColumns(checklist);
+  const dense = itemCount(checklist) > 40 ? " sf-dense" : "";
+  return `<section class="sf-section sf-two sf-checklist${dense}">${checkTable(a)}${checkTable(b)}</section>`;
+}
+
+function recommendTable(title, rows) {
+  return table("sf-recs", [[title, ""], ["Now or soon", 1], ["Estimate", 0.9]], rows);
+}
+
+export function inspectionHtml(s, checklist = DEFAULT_TEMPLATE, limits = DEFAULT_LIMITS) {
+  const list = validChecklist(checklist) ? checklist : DEFAULT_TEMPLATE;
+  const lim = { ...DEFAULT_LIMITS, ...limits };
+  const tires = `<table class="sf-tires"><thead><tr><th>Tire</th><th>Tread /32</th><th>Pressure</th></tr></thead><tbody>${TIRES.map(([, label]) => `<tr><th>${esc(label)}</th><td></td><td></td></tr>`).join("")}</tbody></table>`;
+  const readings = s.readings ? `<section class="sf-section sf-two sf-readings">
+  ${tires}
+  <div>
+    ${row(blank("Front pads, mm"), blank("Rear pads, mm"))}
+    ${row(blank("Battery rated CCA"), blank("Tested CCA"))}
+    <p class="sf-small">Tread: soon at ${esc(lim.treadSoon)}/32 or less, now at ${esc(lim.treadNow)}/32 or less. Pads: soon at ${esc(lim.padSoon)} mm or less, now at ${esc(lim.padNow)} mm or less.</p>
+  </div>
+</section>` : "";
+  const approval = s.inspApproval ? `<p class="sf-approve-line"><b>Recommended work:</b> ${box("Approved")} ${box("Only what's marked")} ${box("Not today")}</p>
+${signature()}` : "";
+  return `<article class="sf-page sf-letter sf-insp">
+${header(s, FORMS.inspection.title, `<p class="sf-ro"><span>RO #</span><span>Date</span></p>`)}
+<section class="sf-section sf-mini">
+  ${row(blank("Customer", 2), blank("Phone", 1))}
+  ${row(blank("Year", 0.5), blank("Make"), blank("Model"), blank("Mileage", 0.8))}
+  ${row(blank("VIN", 2), blank("Plate", 1))}
+</section>
+${LEGEND}
+${checklistBlock(list)}
+${readings}
+<section class="sf-section">${recommendTable("Recommended work", 5)}</section>
+${approval}
+<div class="sf-row sf-printed">${blank("Inspected by", 3)}${blank("Date", 1)}</div>
+</article>`;
+}
+
+export function ppiHtml(s) {
+  const list = s.roadTest ? PPI_TEMPLATE : PPI_TEMPLATE.filter((sec) => sec.id !== "drive");
+  const note = String(s.ppiNote ?? "").trim();
+  const cost = s.ppiCost ? `<section class="sf-section">${table("sf-recs", [["Repairs needed", ""], ["Now or soon", 1], ["Estimate", 0.9]], 4)
+    .replace("</tbody></table>", '</tbody><tfoot><tr class="sf-total"><th colspan="2">Estimated repairs, total</th><td></td></tr></tfoot></table>')}</section>` : "";
+  return `<article class="sf-page sf-letter sf-insp sf-ppi">
+${header(s, FORMS.ppi.title, `<p class="sf-ro"><span>RO #</span><span>Date</span></p>`)}
+<section class="sf-section sf-mini">
+  ${row(blank("Prepared for", 1.6), blank("Phone", 1), blank("Seller or dealer", 1.4))}
+  ${row(blank("Year", 0.5), blank("Make"), blank("Model"), blank("Mileage", 0.8), blank("Asking price", 0.8))}
+  ${row(blank("VIN", 2), blank("Color", 0.6), blank("Plate", 0.6))}
+</section>
+<p class="sf-paper">${box("VIN matches on the dash, door and title")} ${box("Open recalls checked")} ${box("History report seen")} ${box("Service records seen")}</p>
+${LEGEND}
+${checklistBlock(list)}
+<section class="sf-section sf-ppi-read">
+  ${row(blank("Tread /32: LF"), blank("RF"), blank("LR"), blank("RR"), blank("Pads mm: front"), blank("rear"))}
+  ${row(blank("Scan tool: stored codes", 2), blank("Pending codes", 1.4), blank("Monitors not ready", 1.4))}
+</section>
+${cost}
+<section class="sf-section">${row(blank("Summary for the buyer"))}${lines(1)}</section>
+${note ? `<p class="sf-small sf-ppi-note">${esc(note)}</p>` : ""}
+<div class="sf-row sf-printed">${blank("Inspected by", 3)}${blank("Date", 1)}</div>
+</article>`;
+}
+
+// ctx carries the shop's own inspection checklist and limits, read from the inspection tool.
+export function formHtml(s, ctx = {}) {
   if (s.form === "workorder" || s.form === "estimate" || s.form === "invoice") return documentHtml(s, s.form);
   if (s.form === "checkin") return checkinHtml(s);
   if (s.form === "keydrop") return keydropHtml(s);
+  if (s.form === "inspection") return inspectionHtml(s, ctx.checklist, ctx.limits);
+  if (s.form === "ppi") return ppiHtml(s);
   return authorizationHtml(s);
 }
 
@@ -360,9 +505,9 @@ export function formSize(s) {
 
 // Every page to print. On letter paper the key drop form goes two to a page, so each copy is a
 // page with two forms on it.
-export function printHtml(s) {
+export function printHtml(s, ctx = {}) {
   const n = copies(s.copies);
-  const one = formHtml(s);
+  const one = formHtml(s, ctx);
   if (s.form === "keydrop" && s.keyPaper !== "env10") {
     return Array.from({ length: n }, () => `<div class="sf-sheet">${one}<div class="sf-cut" aria-hidden="true"></div>${one}</div>`).join("");
   }

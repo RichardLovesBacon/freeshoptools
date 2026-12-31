@@ -3,7 +3,9 @@ import assert from "node:assert/strict";
 import {
   DEFAULTS, DEFAULT_TERMS, load, esc, copies, storageLine, authorizationHtml, checkinHtml, keydropHtml,
   formHtml, pageCss, formSize, printHtml, documentHtml, formPath, FORMS,
+  inspectionHtml, ppiHtml, splitColumns, validChecklist, itemCount, PPI_TEMPLATE, DEFAULT_PPI_NOTE,
 } from "../tools/shop-forms/forms.js";
+import { DEFAULT_TEMPLATE } from "../tools/inspection/inspect.js";
 
 const shop = { name: "Main Street Auto", address: "123 Main St", phone: "(555) 010-0000", license: "Lic 12345" };
 
@@ -113,7 +115,7 @@ test("copies to print", () => {
 test("each form has its own page", () => {
   assert.equal(formPath("workorder"), "/tools/shop-forms/work-order-template/");
   assert.equal(formPath("checkin"), "/tools/shop-forms/vehicle-check-in-sheet/");
-  assert.equal(new Set(Object.values(FORMS).map((f) => f.slug)).size, 6);
+  assert.equal(new Set(Object.values(FORMS).map((f) => f.slug)).size, 8);
 });
 
 test("the work order, estimate and invoice", () => {
@@ -143,4 +145,58 @@ test("the work order, estimate and invoice", () => {
   assert.doesNotMatch(documentHtml(s, "invoice"), /sf-warranty/);
   for (const html of [wo, est, inv]) assert.equal((html.match(/<tr>(<td><\/td>){5}<\/tr>/g) || []).length >= 8, true);
   assert.equal(formHtml({ ...s, form: "invoice" }), documentHtml({ ...s, form: "invoice" }, "invoice"));
+});
+
+const boxRows = (html) => (html.match(/<td class="sf-mk"><span class="sf-box"><\/span><\/td>/g) || []).length / 3;
+
+test("the inspection checklist uses the inspection tool's list and limits", () => {
+  const s = { ...DEFAULTS, form: "inspection", shop: "Main Street Auto" };
+  const html = formHtml(s);
+  assert.equal(boxRows(html), itemCount(DEFAULT_TEMPLATE));
+  assert.match(html, /Engine oil level and condition/);
+  assert.match(html, /soon at 4\/32 or less, now at 2\/32/);
+  assert.match(html, /Left front/);
+  assert.match(html, /Customer signature/);
+  const own = [{ id: "a", title: "Diesel <extras>", items: [{ id: "d", label: "DEF level" }, { id: "e", label: "  " }] }];
+  const mine = formHtml(s, { checklist: own, limits: { treadSoon: 5 } });
+  assert.equal(boxRows(mine), 1, "blank items are left off");
+  assert.match(mine, /Diesel &lt;extras&gt;/);
+  assert.match(mine, /soon at 5\/32/);
+  // Without the readings and the approval.
+  const bare = inspectionHtml({ ...s, readings: false, inspApproval: false });
+  assert.doesNotMatch(bare, /Tread \/32|Customer signature/);
+  // A broken saved list falls back to the standard one.
+  assert.equal(boxRows(inspectionHtml(s, [{ title: 3 }])), itemCount(DEFAULT_TEMPLATE));
+  assert.equal(validChecklist([]), false);
+  assert.equal(formPath("inspection"), "/tools/shop-forms/vehicle-inspection-checklist/");
+});
+
+test("the checklist splits into two even columns, a section in one", () => {
+  const [a, b] = splitColumns(DEFAULT_TEMPLATE);
+  const rows = (cs) => cs.reduce((n, c) => n + c.items.length + 1, 0);
+  assert.equal(a.length + b.length, DEFAULT_TEMPLATE.length);
+  assert.ok(Math.abs(rows(a) - rows(b)) <= 8);
+  const [x, y] = splitColumns([{ title: "One", items: [{ label: "only" }] }]);
+  assert.equal(x.length + y.length, 1);
+  // Long lists print smaller.
+  const long = [{ title: "Lots", items: Array.from({ length: 45 }, (_, i) => ({ id: `i${i}`, label: `Item ${i}` })) }];
+  assert.match(inspectionHtml(DEFAULTS, long), /sf-dense/);
+  assert.doesNotMatch(inspectionHtml(DEFAULTS), /sf-dense/);
+});
+
+test("the used car inspection", () => {
+  const s = { ...DEFAULTS, form: "ppi" };
+  const html = formHtml(s);
+  assert.equal(boxRows(html), itemCount(PPI_TEMPLATE));
+  assert.match(html, /Seller or dealer/);
+  assert.match(html, /Road test/i);
+  assert.match(html, /Estimated repairs, total/);
+  assert.ok(html.includes(esc(DEFAULT_PPI_NOTE)));
+  const off = ppiHtml({ ...s, roadTest: false, ppiCost: false, ppiNote: " " });
+  assert.doesNotMatch(off, /Road test|Repairs needed|a warranty/i);
+  assert.equal(boxRows(off), itemCount(PPI_TEMPLATE.filter((sec) => sec.id !== "drive")));
+  assert.match(ppiHtml({ ...s, ppiNote: "<b>As is</b>" }), /&lt;b&gt;As is/);
+  assert.equal(printHtml({ ...s, copies: 3 }).match(/<article/g).length, 3);
+  assert.deepEqual(formSize(s), { w: 8.5, h: 11 });
+  assert.equal(load({ form: "ppi" }).form, "ppi");
 });

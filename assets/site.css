@@ -1276,3 +1276,29 @@ body.board-tv .bc-foot { font-size: 1rem; }
 .sf-scale.sf-on-workorder, .sf-scale.sf-on-estimate, .sf-scale.sf-on-invoice { padding: .4in; }
 .sf-page tbody tr:hover { background: none; }
 .sf-crumbs { margin: 0; }
+.sf-scale.sf-on-inspection, .sf-scale.sf-on-ppi { padding: .4in; }
+.sf-insp { gap: .09in; }
+.sf-mini .sf-blank { height: .28in; }
+.sf-marks b { font-size: 9pt; }
+.sf-checklist { align-items: start; gap: .2in; }
+.sf-page .sf-checks th, .sf-page .sf-checks td { padding: .01in .05in; font-size: 7.8pt; height: .185in; }
+.sf-page .sf-checks .sf-mk { width: .24in; padding: 0; text-align: center; }
+.sf-page .sf-checks td.sf-mk .sf-box { margin: 0; vertical-align: -.015in; }
+.sf-page .sf-checks .sf-sec th { background: #e7e5e4; text-transform: uppercase; font-size: 7.5pt; letter-spacing: .04em; }
+.sf-checklist.sf-dense .sf-checks th, .sf-checklist.sf-dense .sf-checks td { font-size: 7pt; height: .16in; }
+.sf-readings { align-items: start; gap: .2in; }
+.sf-readings > div { display: grid; gap: .04in; }
+.sf-page .sf-tires td, .sf-page .sf-tires th { height: .2in; padding: .01in .06in; }
+.sf-page .sf-tires tbody th { font-weight: 400; }
+.sf-page .sf-recs td { height: .26in; }
+.sf-paper { display: flex; flex-wrap: wrap; gap: .04in .02in; font-size: 8.5pt; }
+.sf-ppi-read .sf-blank { height: .3in; }
+.sf-page .sf-recs tfoot th { text-align: right; border-left: 0; border-bottom: 0; }
+.sf-page .sf-recs tfoot td { border-width: 2pt; }
+.sf-ppi .sf-checks th, .sf-ppi .sf-checks td { height: .175in; }
+.sf-ppi-note { font-size: 7.5pt; }
+@media print {
+  .sf-print-area .sf-letter.sf-insp { height: auto; min-height: 0; overflow: visible; }
+  .sf-print-area .sf-checklist { break-inside: auto; }
+  .sf-print-area .sf-checks tr { break-inside: avoid; }
+}

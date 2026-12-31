@@ -3,12 +3,17 @@
 // blank, for filling in by hand.
 import {
   STORE_KEY, FORMS, KEY_PAPERS, DEFAULT_TERMS, MAX_COPIES, load, formHtml, printHtml, pageCss, formSize, copies,
+  validChecklist, itemCount, DEFAULT_PPI_NOTE,
 } from "./forms.js";
+import { DEFAULT_TEMPLATE, DEFAULT_LIMITS } from "../inspection/inspect.js";
 
 const $ = (id) => document.getElementById(id);
 const INVOICE_KEY = "fst.repairInvoice.v1";
-const TEXT = ["shop", "address", "phone", "license", "terms", "storageDays", "storageFee", "keyPaper", "dropNote", "estimateDays", "warranty", "copies"];
-const CHECKS = ["partsChoice", "phoneLog", "warnings", "belongings", "threeCs"];
+// The inspection tool's own checklist and limits, when the shop has changed them there.
+const INSPECTION_TEMPLATE_KEY = "fst.inspection.template.v1";
+const INSPECTION_LIMITS_KEY = "fst.inspection.settings.v1";
+const TEXT = ["shop", "address", "phone", "license", "terms", "storageDays", "storageFee", "keyPaper", "dropNote", "estimateDays", "warranty", "ppiNote", "copies"];
+const CHECKS = ["partsChoice", "phoneLog", "warnings", "belongings", "threeCs", "readings", "inspApproval", "roadTest", "ppiCost"];
 const PX_PER_IN = 96;
 const FORM = document.querySelector("main").dataset.form;
 
@@ -17,6 +22,11 @@ function readJson(key) {
 }
 
 let settings = { ...load(readJson(STORE_KEY), readJson(INVOICE_KEY)), form: FORM };
+const savedChecklist = readJson(INSPECTION_TEMPLATE_KEY);
+const ctx = {
+  checklist: validChecklist(savedChecklist) ? savedChecklist : DEFAULT_TEMPLATE,
+  limits: { ...DEFAULT_LIMITS, ...readJson(INSPECTION_LIMITS_KEY) },
+};
 
 // Only the boxes on this page are read; the other forms' options stay as they were saved.
 function save() {
@@ -54,7 +64,7 @@ function render() {
   $("print").textContent = `Print ${n > 1 ? `${n} ` : ""}${FORMS[FORM].label.toLowerCase()}${n > 1 ? "s" : ""}`;
   const prev = $("preview");
   prev.className = `sf-scale sf-on-${FORM}`;
-  prev.innerHTML = formHtml(settings);
+  prev.innerHTML = formHtml(settings, ctx);
   fitPreview();
 }
 
@@ -62,11 +72,12 @@ function print() {
   save();
   const area = $("print-area");
   area.className = `print-area sf-print-area sf-print-${FORM}${FORM === "keydrop" ? ` sf-paper-${settings.keyPaper}` : ""}`;
-  area.innerHTML = printHtml(settings);
+  area.innerHTML = printHtml(settings, ctx);
   $("page-size").textContent = pageCss(settings);
   window.print();
   const n = copies(settings.copies);
-  $("status").textContent = `Sent ${n} ${n === 1 ? "page" : "pages"} of the ${FORMS[FORM].label.toLowerCase()} to the printer.`;
+  const unit = FORM === "inspection" || FORM === "ppi" ? (n === 1 ? "copy" : "copies") : n === 1 ? "page" : "pages";
+  $("status").textContent = `Sent ${n} ${unit} of the ${FORMS[FORM].label.toLowerCase()} to the printer.`;
 }
 
 function init() {
@@ -80,6 +91,11 @@ function init() {
   for (const k of TEXT) if ($(k)) $(k).value = settings[k];
   for (const k of CHECKS) if ($(k)) $(k).checked = settings[k];
   $("shop-box").open = !String(settings.shop).trim();
+  if ($("checklist-note")) {
+    $("checklist-note").textContent = validChecklist(savedChecklist)
+      ? `Uses your own checklist from the inspection form, ${itemCount(ctx.checklist)} items. Change the items there.`
+      : "Uses the standard checklist. To add, rename or remove items, change the checklist in the inspection form and it shows up here.";
+  }
 
   const main = document.querySelector("main");
   main.addEventListener("input", () => { save(); render(); });
@@ -90,6 +106,12 @@ function init() {
   });
   $("reset-terms")?.addEventListener("click", () => {
     $("terms").value = DEFAULT_TERMS;
+    save();
+    render();
+    $("status").textContent = "Put back the standard wording.";
+  });
+  $("reset-ppi-note")?.addEventListener("click", () => {
+    $("ppiNote").value = DEFAULT_PPI_NOTE;
     save();
     render();
     $("status").textContent = "Put back the standard wording.";

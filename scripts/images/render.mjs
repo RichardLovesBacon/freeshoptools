@@ -99,6 +99,14 @@ const IMAGES = [
     title: "After-Hours Key Drop Envelope",
     sub: "Who they are, what's wrong and how to reach them. Letter halves or #10 envelopes.",
   } },
+  { out: "assets/img/og-form-inspection.png", params: {
+    title: "Vehicle Inspection Checklist",
+    sub: "A printable multi-point inspection: good, soon or now, tread, pads, battery and recommended work.",
+  } },
+  { out: "assets/img/og-form-used-car.png", params: {
+    title: "Used Car Inspection Checklist",
+    sub: "For pre-purchase inspections: body, frame, engine, road test, scan codes and repairs needed.",
+  } },
   { out: "assets/img/og-guides.png", params: {
     title: "Guides for independent repair shops",
     sub: "Pricing, pay and the numbers behind the shop, in plain language.",

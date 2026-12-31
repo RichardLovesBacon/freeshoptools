@@ -358,6 +358,9 @@ try {
   await formPage("key-drop-envelope");
   await quiet();
   await shot(tp, [".sf-grid"], "forms-keydrop");
+  await formPage("vehicle-inspection-checklist");
+  await quiet();
+  await shot(tp, [".sf-preview-card"], "forms-inspection");
   await tctx.close();
 } finally {
   await browser.close();

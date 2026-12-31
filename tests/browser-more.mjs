@@ -326,6 +326,8 @@ try {
     ["authorization", "repair-authorization-form", "Auto Repair Authorization Form", "repair authorization"],
     ["checkin", "vehicle-check-in-sheet", "Vehicle Check-In Sheet", "vehicle check-in sheet"],
     ["keydrop", "key-drop-envelope", "After-Hours Key Drop Envelope", "key drop envelope"],
+    ["inspection", "vehicle-inspection-checklist", "Vehicle Inspection Checklist", "inspection checklist"],
+    ["ppi", "used-car-inspection-checklist", "Used Car Inspection Checklist", "used car inspection"],
   ];
   const pdfPages = async (p) => {
     await p.emulateMedia({ media: "print" });
@@ -353,10 +355,13 @@ try {
       assert.equal(await page.locator("#shop-box").getAttribute("open"), null);
       assert.match(await page.locator("#preview .sf-head").innerText(), /Main Street Auto[\s\S]*123 Main St, Springfield · \(555\) 010-0000[\s\S]*State repair license 12345/);
       await page.click("#print");
-      assert.equal(await page.locator("#status").textContent(), `Sent 1 page of the ${label} to the printer.`);
+      const unit = key === "inspection" || key === "ppi" ? "copy" : "page";
+      assert.equal(await page.locator("#status").textContent(), `Sent 1 ${unit} of the ${label} to the printer.`);
       assert.equal(await pdfPages(page), 1, `${key} fits on one page`);
     }
-    // The last one was the key drop form: two to a letter page, or on a #10 envelope.
+    // The key drop form: two to a letter page, or on a #10 envelope.
+    await page.goto(`${forms}key-drop-envelope/`);
+    await page.click("#print");
     assert.equal(await page.locator("#print-area .sf-sheet article").count(), 2);
     await page.selectOption("#keyPaper", "env10");
     assert.equal(await page.locator("#copies-label").textContent(), "Envelopes");
@@ -402,6 +407,48 @@ try {
     await page.fill("#warranty", "12 months or 12,000 miles on parts and labor.");
     assert.equal(await page.locator("#preview .sf-warranty").textContent(), "12 months or 12,000 miles on parts and labor.");
     await fitsPhone(page, "forms");
+  });
+
+  await step("forms: the inspection checklists, with the inspection tool's own list", async () => {
+    await page.goto(`${forms}vehicle-inspection-checklist/`);
+    assert.match(await page.locator("#checklist-note").textContent(), /standard checklist/);
+    assert.equal(await page.locator("#preview .sf-checks tbody tr:not(.sf-sec)").count(), 27);
+    await page.uncheck("#readings");
+    assert.equal(await page.locator("#preview .sf-readings").count(), 0);
+    await page.check("#readings");
+    await page.evaluate(() => {
+      localStorage.setItem("fst.inspection.template.v1", JSON.stringify([{ id: "d", title: "Diesel", items: [{ id: "def", label: "DEF level" }, { id: "fw", label: "Fuel water separator" }] }]));
+      localStorage.setItem("fst.inspection.settings.v1", JSON.stringify({ treadSoon: 5, treadNow: 3, padSoon: 4, padNow: 2 }));
+    });
+    await page.reload();
+    assert.match(await page.locator("#checklist-note").textContent(), /your own checklist from the inspection form, 2 items/);
+    assert.equal(await page.locator("#preview .sf-checks tbody tr:not(.sf-sec)").count(), 2);
+    assert.match(await page.locator("#preview").innerText(), /DEF level[\s\S]*soon at 5\/32 or less, now at 3\/32/);
+    // A long checklist goes on to a second page instead of being cut off.
+    await page.evaluate(() => localStorage.setItem("fst.inspection.template.v1", JSON.stringify(
+      [1, 2, 3, 4].map((n) => ({ id: `s${n}`, title: `Section ${n}`, items: Array.from({ length: 22 }, (_, i) => ({ id: `i${n}-${i}`, label: `Item ${n}.${i}` })) })))));
+    await page.reload();
+    await page.fill("#copies", "1");
+    await page.click("#print");
+    assert.equal(await pdfPages(page), 2, "a long checklist prints on two pages");
+    await page.evaluate(() => { localStorage.removeItem("fst.inspection.template.v1"); localStorage.removeItem("fst.inspection.settings.v1"); });
+
+    await page.goto(`${forms}used-car-inspection-checklist/`);
+    assert.match(await page.locator("#preview").innerText(), /ROAD TEST/i);
+    await page.uncheck("#roadTest");
+    assert.doesNotMatch(await page.locator("#preview").innerText(), /ROAD TEST/i);
+    await page.check("#roadTest");
+    await page.fill("#ppiNote", "Sold as is.");
+    assert.equal(await page.locator("#preview .sf-ppi-note").textContent(), "Sold as is.");
+    await page.click("#reset-ppi-note");
+    assert.match(await page.locator("#preview .sf-ppi-note").textContent(), /isn't a warranty/);
+    await page.fill("#copies", "2");
+    assert.equal(await page.locator("#print").textContent(), "Print 2 used car inspections");
+    await page.click("#print");
+    assert.equal(await page.locator("#status").textContent(), "Sent 2 copies of the used car inspection to the printer.");
+    assert.equal(await pdfPages(page), 2, "two copies, one page each");
+    await page.fill("#copies", "1");
+    await fitsPhone(page, "forms-ppi");
   });
 
   await step("forms: the fill-in-online link opens the invoice maker on that type", async () => {
