@@ -1512,7 +1512,9 @@ try {
   await vctx.close();
 
   // ---- Help pages ----
-  const HELP = ["/help/", "/help/repair-invoice/", "/help/markup-matrix/", "/help/labor-rate/", "/help/flat-rate-pay/", "/help/markup-margin/", "/help/inspection/", "/help/core-tracker/", "/help/follow-ups/", "/help/shop-kpi/", "/help/shop-board/", "/help/oil-change-sticker/", "/help/tech-hours/", "/help/tire-quote/", "/help/unit-converter/", "/help/comeback-log/", "/help/shop-forms/"];
+  const HELP = ["/help/", "/help/repair-invoice/", "/help/markup-matrix/", "/help/labor-rate/", "/help/flat-rate-pay/", "/help/markup-margin/", "/help/inspection/", "/help/core-tracker/", "/help/follow-ups/", "/help/shop-kpi/", "/help/shop-board/", "/help/oil-change-sticker/", "/help/tech-hours/", "/help/tire-quote/", "/help/unit-converter/", "/help/comeback-log/", "/help/shop-forms/",
+    // Not a help page, but it needs the same checks: its links, section jumps and phone width.
+    "/free-auto-repair-shop-software/"];
   await step("help: every image loads and every link and section jump goes somewhere", async () => {
     const htmlCache = new Map();
     const getHtml = async (u) => {

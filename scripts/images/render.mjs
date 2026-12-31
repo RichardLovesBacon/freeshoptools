@@ -73,7 +73,11 @@ const IMAGES = [
   } },
   { out: "assets/img/og-shop-forms.png", params: {
     title: "Printable Shop Forms",
-    sub: "A repair authorization, a vehicle check-in sheet and a key drop envelope, with your shop's name.",
+    sub: "Work orders, estimates, invoices, check-in sheets, key drops and inspection checklists, with your shop's name.",
+  } },
+  { out: "assets/img/og-shop-software.png", params: {
+    title: "Free Auto Repair Shop Software",
+    sub: "Estimates, invoices, inspections, a status board, follow-ups and printable forms. No signup.",
   } },
   { out: "assets/img/og-form-work-order.png", params: {
     title: "Auto Repair Work Order Template",

@@ -8,14 +8,16 @@ const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..")
 const SITE = "https://freeshoptools.com";
 const read = (f) => fs.readFileSync(path.join(ROOT, f), "utf8");
 
-const PAGES = ["index.html", "help/index.html", "guides/index.html"];
-for (const dir of ["tools", "help", "guides"]) {
+const PAGES = ["index.html", "help/index.html", "guides/index.html", "free-auto-repair-shop-software/index.html"];
+// Every page under these folders, including pages one level further down, like the form pages.
+function addPages(dir) {
   for (const d of fs.readdirSync(path.join(ROOT, dir), { withFileTypes: true })) {
-    if (d.isDirectory() && fs.existsSync(path.join(ROOT, dir, d.name, "index.html"))) {
-      PAGES.push(`${dir}/${d.name}/index.html`);
-    }
+    if (!d.isDirectory() || d.name.startsWith(".")) continue;
+    if (fs.existsSync(path.join(ROOT, dir, d.name, "index.html"))) PAGES.push(`${dir}/${d.name}/index.html`);
+    if (dir.split("/").length < 2) addPages(`${dir}/${d.name}`);
   }
 }
+for (const dir of ["tools", "help", "guides"]) addPages(dir);
 const EVERYDAY = ["/tools/repair-invoice/", "/tools/inspection/", "/tools/follow-ups/", "/tools/core-tracker/", "/"];
 const urlFor = (file) => `${SITE}/${file.replace(/index\.html$/, "")}`;
 const fileFor = (url) => `${url.slice(SITE.length + 1)}index.html`;

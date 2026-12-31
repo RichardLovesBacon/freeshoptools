@@ -47,6 +47,8 @@ browser, and nothing a shop enters is sent anywhere.
   torque and wrench size charts (`units.js`). Nothing is saved.
 - `tools/comeback-log/` logs comebacks with their cause, tech and cost to fix, and shows the
   comeback rate and totals by cause and tech (`comebacks.js`, localStorage `fst.comebacks.v1`).
+- `free-auto-repair-shop-software/` describes the whole site as free shop software: what's included,
+  how the tools fit together, and what it doesn't do yet. Keep it in step when tools are added.
 - `tools/shop-forms/` prints blank forms with the shop's name, one page per form: a work order,
   an estimate, an invoice, a repair authorization, a vehicle check-in sheet with a damage
   drawing, an after-hours key drop envelope, a multi-point inspection checklist (it uses the
