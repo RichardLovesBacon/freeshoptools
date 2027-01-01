@@ -758,6 +758,7 @@ a.btn { text-decoration: none; }
 .spec-group dd { font-weight: 600; }
 .recall-box { margin-top: .6rem; }
 .recall-box > p { margin: .2rem 0 .5rem; }
+.recall-box > .recall-open { margin-top: .7rem; }
 .vin-parts { display: grid; grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr)); gap: .5rem; }
 .vin-part { display: grid; gap: .1rem; padding: .55rem .7rem; border: 1px solid var(--line-soft); border-radius: 6px; background: #fafaf9; }
 .vin-part.is-bad { border-color: var(--bad-ink); background: var(--bad-bg); }

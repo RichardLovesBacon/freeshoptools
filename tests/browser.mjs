@@ -1347,6 +1347,12 @@ try {
     const copied = await vp.evaluate(() => navigator.clipboard.readText());
     assert.match(copied, /^2016 Honda Accord LX\nVIN 1HGCR2F31GA123456\n\nVEHICLE\n/);
     assert.match(copied, /\nEngine code: K24W1\n/);
+    await vctx.route("https://www.nhtsa.gov/**", (r) => r.fulfill({ contentType: "text/html", body: "<title>NHTSA</title>" }));
+    const [popup] = await Promise.all([vp.waitForEvent("popup"), vp.click("#nhtsa-vin")]);
+    assert.equal(popup.url(), "https://www.nhtsa.gov/recalls");
+    await popup.close();
+    await vp.waitForFunction(() => /Paste it into the search box/.test(document.querySelector("#status").textContent));
+    assert.equal(await vp.evaluate(() => navigator.clipboard.readText()), "1HGCR2F31GA123456");
     await vp.fill("#vin", "1FTFW1EF5EKE12345");
     await vp.click("#decode");
     await vp.waitForFunction(() => /2014 Ford F-150/.test(document.querySelector("#veh-name").textContent));

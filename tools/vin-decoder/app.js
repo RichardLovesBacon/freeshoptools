@@ -257,6 +257,14 @@ function init() {
   $("to-estimate").addEventListener("click", () => handoff("estimate", "../repair-invoice/"));
   $("to-inspection").addEventListener("click", () => handoff("inspection", "../inspection/"));
   $("copy").addEventListener("click", copySpecs);
+  // NHTSA's VIN search can't be filled in from a link, so copy the VIN for pasting there.
+  $("nhtsa-vin").addEventListener("click", () => {
+    if (!current) return;
+    const { vin } = current;
+    Promise.resolve().then(() => navigator.clipboard.writeText(vin)).then(
+      () => status(`Copied ${vin}. Paste it into the search box on NHTSA's recalls page.`),
+      () => status(`Type ${vin} into the search box on NHTSA's recalls page.`));
+  });
   $("print").addEventListener("click", () => window.print());
   $("recent").addEventListener("click", (e) => {
     const b = e.target.closest("[data-vin]");

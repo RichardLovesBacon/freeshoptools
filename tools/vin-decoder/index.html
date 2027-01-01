@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Free VIN Decoder and Recall Check for Repair Shops | Free Shop Tools</title>
-<meta name="description" content="Free VIN decoder: year, make, model, engine code, transmission, drive and plant from NHTSA, plus open model recalls. Scan the VIN with your phone. No signup.">
+<title>Free VIN Decoder: Check Recalls by VIN | Free Shop Tools</title>
+<meta name="description" content="Free VIN decoder: year, make, model, engine, transmission and drive from NHTSA, the model's recalls, and how to check which are still open on the car. No signup.">
 <link rel="canonical" href="https://freeshoptools.com/tools/vin-decoder/">
 <meta property="og:title" content="VIN Decoder and Recall Check | Free Shop Tools">
 <meta property="og:description" content="Decode any VIN into the specs a shop needs, engine code, transmission, drive and more, and see the recalls for the model. Free, from NHTSA data.">
@@ -97,6 +97,7 @@
       <h3 id="recalls-h">Recalls</h3>
       <p id="recall-msg"></p>
       <div id="recalls"></div>
+      <p class="recall-open no-print"><a class="btn btn-small" id="nhtsa-vin" href="https://www.nhtsa.gov/recalls" target="_blank" rel="noopener">Copy the VIN and open NHTSA</a></p>
     </section>
     <section class="vin-parts-box" aria-labelledby="parts-h">
       <h3 id="parts-h">What each part of this VIN means</h3>
@@ -132,12 +133,39 @@
     <p>On the dash plate at the base of the windshield on the driver's side, and on the sticker in the driver's door jamb, which usually has a barcode. It's also on the registration, the title and the insurance card. Press <em>Scan</em> to read it from a photo with your phone. The barcode reads almost every time, and the photo is read on your device and never sent anywhere.</p>
     <h3>Check digit and model year</h3>
     <p>The 9th character is a check digit, worked out from the other 16. If it doesn't add up, a character is probably mistyped: look for a 1 read as an I, or a 0 read as an O or Q, letters a VIN never uses. The 10th character is the model year, and it repeats every 30 years, so a <em>G</em> is 1986 or 2016. On cars, pickups, vans and SUVs, a letter in the 7th position means 2010 or later. The breakdown under each decode explains every part.</p>
-    <h3>Recalls</h3>
-    <p>The recalls listed are NHTSA's recalls for the year, make and model, not proof that this vehicle still needs one: some apply only to certain build dates or options, and many have already been done. Check this vehicle's VIN on <a href="https://www.nhtsa.gov/recalls">nhtsa.gov/recalls</a> before telling the customer. Recall repairs are free at a dealer, and pointing one out builds trust. Recalls marked <b class="bad">Don't drive</b> or <b class="bad">Park outside</b> are the serious ones.</p>
     <h3>What it doesn't show</h3>
     <p>A VIN decode describes how the vehicle was built. It doesn't show the title, accident or odometer history; for those, use a vehicle history report from an approved <a href="https://vehiclehistory.bja.ojp.gov/">NMVTIS provider</a>. Paint codes, option packages and exact part numbers come from the maker's build data, which a parts catalog or dealer can look up from the VIN.</p>
     <h3>Use it with the other tools</h3>
     <p><em>Start an estimate</em> opens the <a href="../repair-invoice/">estimate and invoice maker</a> with the vehicle filled in, and <em>Start an inspection</em> does the same with the <a href="../inspection/">multi-point inspection form</a>. Both can also scan and decode a VIN themselves.</p>
+    <h2 id="recalls-how-h">How to check recalls by VIN</h2>
+    <p>Checking a car's recalls takes two looks: which recalls cover the model, and which of them are still open on this car.</p>
+    <ol>
+      <li><b>Decode the VIN here.</b> It lists NHTSA's recalls for the year, make and model, and marks the ones that say not to drive the vehicle or to park it outside. Some recalls cover only certain build dates, engines or options, so not every recall on the list applies to every car.</li>
+      <li><b>Check the VIN with NHTSA.</b> Press <em>Copy the VIN and open NHTSA</em> under the recalls and paste it into the search on <a href="https://www.nhtsa.gov/recalls">nhtsa.gov/recalls</a>. It shows the recalls that haven't been repaired on that exact vehicle, from the past 15 years. "0 unrepaired recalls associated with this VIN" means none are open.</li>
+      <li><b>If in doubt, ask a dealer for the brand.</b> They can look up the VIN in the maker's own system, which also covers recalls older than 15 years.</li>
+    </ol>
+    <h3>Open recalls and "remedy not yet available"</h3>
+    <p>An open recall is one that hasn't been repaired on that vehicle. "Remedy not yet available" means the recall is open but the maker isn't ready to fix it yet, often while parts are made. The owner is told by mail when the repair is ready. A new recall can also take a while to show up on a VIN search, while the maker works out which vehicles it covers. A recall doesn't expire, however old the car is.</p>
+    <h3>What to tell the customer</h3>
+    <p>Safety recall repairs are free at a dealer for the brand, for whoever owns the car now. An independent shop usually can't do the recall repair itself, but telling the customer about an open recall costs nothing and earns trust. Put it on the <a href="../inspection/">inspection</a> or the estimate, and tell them straight away if the recall says not to drive it or to park it outside. Your shop still does the rest of the work the car needs.</p>
+    <h3>Recalls and service bulletins</h3>
+    <p>A technical service bulletin (TSB) is the maker's repair advice for a known problem, such as a noise or a software update. It isn't a recall, and the repair is usually only free while the car is under warranty, or under an extended warranty the maker offers for that problem. This tool shows recalls, not TSBs.</p>
+
+    <h2 id="makes-h">A free VIN decoder for every make</h2>
+    <p>Every maker that sells vehicles in the US reports how its VINs decode to NHTSA, for cars, trucks, motorcycles and trailers, so the same decoder works on a Ford, a Honda or a BMW. The first three characters say who made the vehicle and where. A few common ones:</p>
+    <table>
+      <thead><tr><th>Starts with</th><th>Maker</th></tr></thead>
+      <tbody>
+        <tr><td>1FA, 1FM, 1FT</td><td>Ford, built in the US: cars, SUVs and vans, trucks</td></tr>
+        <tr><td>1G1, 1GC</td><td>Chevrolet cars and trucks, built in the US</td></tr>
+        <tr><td>1HG, 2HG, JHM</td><td>Honda, built in the US, Canada and Japan</td></tr>
+        <tr><td>4T, 5T, JT</td><td>Toyota, built in the US and Japan</td></tr>
+        <tr><td>5NP, KMH</td><td>Hyundai, built in the US and Korea</td></tr>
+        <tr><td>WBA, WBS, 5UX</td><td>BMW cars, BMW M cars, and BMW SUVs built in the US</td></tr>
+      </tbody>
+    </table>
+    <p>How much detail you get depends on what the maker reports to NHTSA, and it varies by maker and year. Most VINs give the year, model, body and engine size. The engine code, transmission and drive are there for some and not others: a 2016 Honda Accord shows all three, a 2016 Ford F-150 shows the drive only, and a 2016 BMW 328i shows none of them. Options and the paint code come from the maker's build data, which a dealer or parts catalog can look up from the VIN. The <a href="/guides/how-to-read-a-vin/">VIN guide</a> explains all 17 characters.</p>
+
     <p class="guide-links-line"><b>Guide:</b> <a href="/guides/how-to-read-a-vin/">How to find and read a VIN</a>, with the model year chart and how the check digit works.</p>
   </section>
 </main>
