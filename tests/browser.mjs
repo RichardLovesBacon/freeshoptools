@@ -1449,6 +1449,10 @@ try {
     assert.match(await tp.locator("#notes").textContent(), /really doing 61\.2 mph/);
     assert.equal(await tp.locator("#same-card").isVisible(), true);
     assert.equal(await tp.locator("#ratings-box").isVisible(), false, "no load or speed typed, so no ratings box");
+    assert.equal(await tp.locator("#draw g").count(), 2, "both tires drawn");
+    assert.deepEqual(await tp.locator("#draw .tire-draw-name").allTextContents(), ["225/65R17", "235/60R18"]);
+    assert.equal(await tp.getAttribute("#draw", "aria-label"), "Drawn to scale: 225/65R17 is 28.5 in tall and 8.9 in wide; 235/60R18 is 29.1 in tall and 9.3 in wide.");
+    assert.equal(await tp.locator("#draw .tire-draw-top").count(), 1, "a line marks the taller tire's top");
     assert.match(tp.url(), /\?a=225%2F65R17&b=235%2F60R18$/);
     await tp.screenshot({ path: `${SHOTS}/tire-size.png`, fullPage: true });
   });
@@ -1461,6 +1465,7 @@ try {
     assert.equal(await tp.locator("#speedo-box").isVisible(), false);
     assert.match(await tp.locator("#verdict").textContent(), /Type a second size/);
     assert.match(await tp.locator("#dims tbody tr").first().textContent(), /25\.0 in/);
+    assert.equal(await tp.locator("#draw g").count(), 1, "one size, one tire drawn");
     await tp.fill("#tire-a", "225/47R17");
     assert.match(await tp.locator("#read-a").textContent(), /goes up in fives/);
     assert.equal(await tp.getAttribute("#tire-a", "aria-invalid"), "true");

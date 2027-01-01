@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Tire Size Calculator: Compare Sizes, Speedometer Error, Tire Age | Free Shop Tools</title>
-<meta name="description" content="Compare two tire sizes: diameter, width, sidewall, revs per mile and speedometer error. Same-height plus sizes, load index, speed rating and DOT tire age.">
+<title>Tire Size Calculator: Compare Sizes, Chart in Inches | Free Shop Tools</title>
+<meta name="description" content="Compare two tire sizes side by side, drawn to scale: height, width, sidewall, revs per mile and speedometer error. Plus a metric to inches size chart and plus sizes.">
 <link rel="canonical" href="https://freeshoptools.com/tools/tire-size/">
 <meta property="og:title" content="Tire Size Calculator | Free Shop Tools">
 <meta property="og:description" content="Compare tire sizes, see the speedometer error, find same-height plus sizes and check tire age from the DOT code. Free.">
@@ -90,6 +90,10 @@
             <tbody></tbody>
           </table>
         </div>
+        <figure class="tire-draw">
+              <svg id="draw" role="img" aria-label="The tires drawn to scale"></svg>
+              <figcaption>To scale: the side of each tire, and the tread seen from the front.</figcaption>
+        </figure>
         <ul class="tire-notes" id="notes"></ul>
       </div>
       <div>
@@ -146,7 +150,69 @@
     <h3>All-wheel drive</h3>
     <p>All-wheel drive systems need all four tires close to the same circumference, or the center differential or coupling works all the time and wears out. That means the same size on all four, and usually tread depths within a few 32nds of each other. Check the owner's manual: some makers say to replace all four together, and a new tire can be shaved to match the others.</p>
 
-    <h3>Use it with the other tools</h3>
+    <h2 id="chart-h">Tire size chart: metric sizes in inches</h2>
+    <p>Common passenger and light truck sizes with their overall height, width and sidewall in inches, and how many times the tire turns in a mile, worked out the same way as the calculator. Type any other size above to get its numbers.</p>
+    <div class="table-scroll">
+    <table class="tire-chart">
+      <thead><tr><th>Size</th><th>Height</th><th>Width</th><th>Sidewall</th><th>Revs per mile</th></tr></thead>
+      <tbody>
+        <tr><td>195/65R15</td><td>25.0</td><td>7.7</td><td>5.0</td><td>807</td></tr>
+        <tr><td>205/65R15</td><td>25.5</td><td>8.1</td><td>5.2</td><td>791</td></tr>
+        <tr><td>215/70R15</td><td>26.9</td><td>8.5</td><td>5.9</td><td>751</td></tr>
+        <tr><td>235/75R15</td><td>28.9</td><td>9.3</td><td>6.9</td><td>698</td></tr>
+        <tr><td>205/55R16</td><td>24.9</td><td>8.1</td><td>4.4</td><td>811</td></tr>
+        <tr><td>215/60R16</td><td>26.2</td><td>8.5</td><td>5.1</td><td>771</td></tr>
+        <tr><td>225/70R16</td><td>28.4</td><td>8.9</td><td>6.2</td><td>710</td></tr>
+        <tr><td>235/70R16</td><td>29.0</td><td>9.3</td><td>6.5</td><td>697</td></tr>
+        <tr><td>245/75R16</td><td>30.5</td><td>9.6</td><td>7.2</td><td>662</td></tr>
+        <tr><td>265/75R16</td><td>31.6</td><td>10.4</td><td>7.8</td><td>637</td></tr>
+        <tr><td>285/75R16</td><td>32.8</td><td>11.2</td><td>8.4</td><td>614</td></tr>
+        <tr><td>315/75R16</td><td>34.6</td><td>12.4</td><td>9.3</td><td>583</td></tr>
+        <tr><td>215/55R17</td><td>26.3</td><td>8.5</td><td>4.7</td><td>767</td></tr>
+        <tr><td>225/45R17</td><td>25.0</td><td>8.9</td><td>4.0</td><td>808</td></tr>
+        <tr><td>225/65R17</td><td>28.5</td><td>8.9</td><td>5.8</td><td>707</td></tr>
+        <tr><td>235/65R17</td><td>29.0</td><td>9.3</td><td>6.0</td><td>695</td></tr>
+        <tr><td>245/65R17</td><td>29.5</td><td>9.6</td><td>6.3</td><td>683</td></tr>
+        <tr><td>265/70R17</td><td>31.6</td><td>10.4</td><td>7.3</td><td>638</td></tr>
+        <tr><td>285/70R17</td><td>32.7</td><td>11.2</td><td>7.9</td><td>617</td></tr>
+        <tr><td>315/70R17</td><td>34.4</td><td>12.4</td><td>8.7</td><td>587</td></tr>
+        <tr><td>225/40R18</td><td>25.1</td><td>8.9</td><td>3.5</td><td>804</td></tr>
+        <tr><td>235/60R18</td><td>29.1</td><td>9.3</td><td>5.6</td><td>693</td></tr>
+        <tr><td>245/60R18</td><td>29.6</td><td>9.6</td><td>5.8</td><td>682</td></tr>
+        <tr><td>265/65R18</td><td>31.6</td><td>10.4</td><td>6.8</td><td>639</td></tr>
+        <tr><td>275/65R18</td><td>32.1</td><td>10.8</td><td>7.0</td><td>629</td></tr>
+        <tr><td>275/70R18</td><td>33.2</td><td>10.8</td><td>7.6</td><td>608</td></tr>
+        <tr><td>235/55R19</td><td>29.2</td><td>9.3</td><td>5.1</td><td>691</td></tr>
+        <tr><td>245/45R19</td><td>27.7</td><td>9.6</td><td>4.3</td><td>729</td></tr>
+        <tr><td>255/55R19</td><td>30.0</td><td>10.0</td><td>5.5</td><td>671</td></tr>
+        <tr><td>245/45R20</td><td>28.7</td><td>9.6</td><td>4.3</td><td>703</td></tr>
+        <tr><td>275/55R20</td><td>31.9</td><td>10.8</td><td>6.0</td><td>632</td></tr>
+        <tr><td>275/60R20</td><td>33.0</td><td>10.8</td><td>6.5</td><td>611</td></tr>
+        <tr><td>275/65R20</td><td>34.1</td><td>10.8</td><td>7.0</td><td>592</td></tr>
+        <tr><td>295/60R20</td><td>33.9</td><td>11.6</td><td>7.0</td><td>594</td></tr>
+        <tr><td>285/45R22</td><td>32.1</td><td>11.2</td><td>5.0</td><td>628</td></tr>
+        <tr><td>305/45R22</td><td>32.8</td><td>12.0</td><td>5.4</td><td>615</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p>These are the sizes on paper. A real tire can measure a little taller or shorter than its size says, depending on the brand, the tread pattern and the wheel width it's mounted on, so check the tire maker's spec sheet when clearance is tight.</p>
+
+    <h3>31, 33 and 35 inch tires in metric sizes</h3>
+    <p>Truck and off-road tires are often talked about by height in inches. These common metric sizes come close:</p>
+    <ul>
+      <li><b>31 inch:</b> 265/75R16, 265/70R17 and 265/65R18, all about 31.6 in, and 275/55R20 at 31.9 in.</li>
+      <li><b>33 inch:</b> 285/75R16 (32.8 in), 285/70R17 (32.7 in), 275/70R18 (33.2 in) and 275/60R20 (33.0 in).</li>
+      <li><b>35 inch:</b> 315/75R16 (34.6 in), 315/70R17 (34.4 in), 325/65R18 (34.6 in) and 295/65R20 (35.1 in).</li>
+    </ul>
+    <p>A flotation size says it directly: a 33x12.50R17 is 33 inches tall and 12.5 inches wide. Going up to a 33 or a 35 on a truck that came with a 31 is well over 3% taller, so check clearance and plan on recalibrating the speedometer.</p>
+
+    <h3>The right size for a vehicle</h3>
+    <p>The sizes the vehicle came with are on the tire placard, usually in the driver's door jamb, with the cold tire pressures and the load it needs. Go by the placard rather than the tires on the car, which may not be the original size. Some vehicles list a different size for the front and the rear, or a second size for another wheel.</p>
+
+    <h3>Fixing the speedometer after a size change</h3>
+    <p>On most newer vehicles the speedometer works from a tire size stored in a computer, so after a bigger change it can be set to the new size with a scan tool, a programmer made for the vehicle, or at a dealer. Older vehicles with a cable drive need a different speedometer gear. Until it's fixed, the odometer is off by the same amount.</p>
+
+    <h2 id="use-h">Use it with the other tools</h2>
     <p>Write up the tires, mounting, balancing and disposal in the <a href="../repair-invoice/">estimate and invoice maker</a>, and log tread depths and tire age in the <a href="../inspection/">multi-point inspection</a>. The <a href="../vin-decoder/">VIN decoder</a> shows the vehicle's drive type and weight rating.</p>
     <p class="guide-links-line"><b>Guides:</b> <a href="/guides/how-to-price-tires/">How to price tires and tire installation</a> and <a href="/guides/tire-age/">How old is too old for a tire?</a></p>
   </section>

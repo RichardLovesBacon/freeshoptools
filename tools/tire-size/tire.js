@@ -221,6 +221,25 @@ export function sameHeight(t, { maxPct = 2, perRim = 3 } = {}) {
   return out;
 }
 
+// A side view and a tread view of each tire, drawn to scale and standing on one ground line, so a
+// taller or wider tire shows at a glance. Units are drawing units: `scale` of them to the inch.
+export function drawing(list, { scale = 6, gap = 14, pad = 8, textH = 58 } = {}) {
+  const maxD = Math.max(...list.map((t) => dims(t).diameterIn));
+  const ground = pad + maxD * scale;
+  let x = pad;
+  const tires = list.map((t) => {
+    const d = dims(t);
+    const r = (d.diameterIn * scale) / 2;
+    const side = { cx: x + r, cy: ground - r, r, wheelR: (t.rim * scale) / 2 };
+    const front = { x: x + 2 * r + gap, y: ground - d.diameterIn * scale, w: d.widthIn * scale, h: d.diameterIn * scale };
+    const blockW = 2 * r + gap + front.w;
+    const out = { side, front, top: front.y, textX: x + blockW / 2, diameterIn: d.diameterIn, widthIn: d.widthIn };
+    x += blockW + gap * 3;
+    return out;
+  });
+  return { width: x - gap * 3 + pad, height: ground + textH, ground, tires };
+}
+
 // The first day of a DOT date code's week. Under 49 CFR 574.5, week 01 is the first full calendar
 // week of the year, Sunday to Saturday, so 0109 is January 4 to 10, 2009. Null if the year has no
 // such week (the last week may run up to six days into the next year, but must start in this one).

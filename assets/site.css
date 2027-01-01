@@ -815,6 +815,19 @@ a.btn { text-decoration: none; }
 .tire-rating { margin-bottom: .7rem; }
 .tire-rating b { font-family: var(--mono); }
 .tire-rating ul { margin: .2rem 0 0; padding-left: 1.2rem; }
+.tire-draw { margin: 1rem 0 0; }
+.tire-draw svg { display: block; width: 100%; max-width: 620px; height: auto; }
+.tire-draw figcaption { font-size: .85rem; color: var(--ink-soft); margin-top: .3rem; }
+.tire-draw-rubber { fill: #292524; }
+.tire-draw-b .tire-draw-rubber { fill: #7c2d12; }
+.tire-draw-wheel { fill: #d6d3d1; }
+.tire-draw-hub { fill: #a8a29e; }
+.tire-draw-groove { stroke: #78716c; stroke-width: 1.2; }
+.tire-draw-ground { stroke: #a8a29e; stroke-width: 1; }
+.tire-draw-top { stroke: var(--accent); stroke-width: 1; stroke-dasharray: 4 3; }
+.tire-draw-name { font: 700 16px var(--mono); text-anchor: middle; fill: var(--ink); }
+.tire-draw-size { font: 15px var(--font); text-anchor: middle; fill: var(--ink-soft); }
+@media (max-width: 600px) { .tire-draw-name { font-size: 26px; } .tire-draw-size { font-size: 24px; } }
 .tire-tools { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 1.2rem; align-items: start; margin-top: 1.5rem; }
 .tire-tools .card { margin: 0; }
 .tire-tools h2 { margin-top: 0; }
@@ -1322,3 +1335,5 @@ body.board-tv .bc-foot { font-size: 1rem; }
 .dot-plant:first-of-type { border-top: 0; padding-top: 0; }
 .dot-plant-name { font-weight: 700; font-size: 1.05rem; }
 .dot-notes { margin: 0; padding-left: 1.2rem; color: var(--warn-ink); }
+.tire-chart th { white-space: normal; }
+@media (max-width: 600px) { .tire-chart th, .tire-chart td { padding-left: .3rem; padding-right: .3rem; } }

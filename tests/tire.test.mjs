@@ -1,6 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { parseSize, sizeLabel, describe, dims, compare, sameHeight, dotDate, loadFor, speedFor, trim } from "../tools/tire-size/tire.js";
+import fs from "node:fs";
+import { parseSize, sizeLabel, describe, dims, compare, sameHeight, drawing, dotDate, loadFor, speedFor, trim } from "../tools/tire-size/tire.js";
 
 test("reads sizes however they're typed", () => {
   for (const s of ["225/45R17", "225/45r17", "225 45 17", "2254517", "225/45-17", " 225 / 45 R 17 ", "225/45/17"]) {
@@ -126,4 +127,33 @@ test("DOT date codes give the week, year and age", () => {
 test("trim drops trailing zeros", () => {
   assert.equal(trim(2.10, 1), "2.1");
   assert.equal(trim(3, 1), "3");
+});
+
+test("the drawing is to scale and stands both tires on one ground line", () => {
+  const a = parseSize("225/65R17"), b = parseSize("33x12.50R17");
+  const d = drawing([a, b], { scale: 6 });
+  const [ta, tb] = d.tires;
+  assert.equal(ta.side.cy + ta.side.r, d.ground);
+  assert.equal(tb.front.y + tb.front.h, d.ground);
+  assert.ok(Math.abs(ta.side.r * 2 - dims(a).diameterIn * 6) < 1e-9);
+  assert.ok(Math.abs(tb.front.h - 33 * 6) < 1e-9);
+  assert.ok(Math.abs(tb.front.w - 12.5 * 6) < 1e-9);
+  assert.ok(Math.abs(ta.side.wheelR * 2 - 17 * 6) < 1e-9);
+  assert.ok(tb.side.cx - tb.side.r > ta.front.x + ta.front.w, "the second tire starts after the first");
+  assert.ok(d.width > tb.front.x + tb.front.w && d.height > d.ground);
+  assert.equal(drawing([a]).tires.length, 1);
+});
+
+test("the size chart on the page matches the calculator", () => {
+  const html = fs.readFileSync(new URL("../tools/tire-size/index.html", import.meta.url), "utf8");
+  const chart = html.slice(html.indexOf('class="tire-chart"'), html.indexOf("</table>", html.indexOf('class="tire-chart"')));
+  const rows = [...chart.matchAll(/<tr><td>([^<]+)<\/td><td>([\d.]+)<\/td><td>([\d.]+)<\/td><td>([\d.]+)<\/td><td>(\d+)<\/td><\/tr>/g)];
+  assert.ok(rows.length >= 30);
+  for (const [, size, h, w, sw, revs] of rows) {
+    const d = dims(parseSize(size));
+    assert.deepEqual([h, w, sw, revs], [d.diameterIn.toFixed(1), d.widthIn.toFixed(1), d.sidewallIn.toFixed(1), String(Math.round(d.revsPerMile))], size);
+  }
+  // The inch lists in the text quote heights the calculator agrees with.
+  const text = html.slice(html.indexOf("31, 33 and 35 inch"), html.indexOf("The right size for a vehicle"));
+  for (const [, size, h] of text.matchAll(/(\d{3}\/\d{2}R\d{2}) \(([\d.]+) in\)/g)) assert.equal(dims(parseSize(size)).diameterIn.toFixed(1), h, size);
 });

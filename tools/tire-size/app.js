@@ -1,5 +1,5 @@
 // Free Shop Tools: tire size calculator page. The sizes typed save to this browser only.
-import { STORE_KEY, EXAMPLE, parseSize, sizeLabel, describe, dims, compare, sameHeight, dotDate, loadFor, speedFor, trim, signed } from "./tire.js";
+import { STORE_KEY, EXAMPLE, parseSize, sizeLabel, describe, dims, compare, sameHeight, drawing, dotDate, loadFor, speedFor, trim, signed } from "./tire.js";
 
 const $ = (id) => document.getElementById(id);
 const el = (tag, cls, text) => {
@@ -166,6 +166,41 @@ function renderSame(a) {
   $("same-card").hidden = !box.childElementCount;
 }
 
+// The two tires side by side, to scale.
+const SVG = "http://www.w3.org/2000/svg";
+function svgEl(tag, attrs, text) {
+  const e = document.createElementNS(SVG, tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, typeof v === "number" ? +v.toFixed(1) : v);
+  if (text !== undefined) e.textContent = text;
+  return e;
+}
+function renderDrawing(list) {
+  const svg = $("draw");
+  svg.textContent = "";
+  const d = drawing(list);
+  svg.setAttribute("viewBox", `0 0 ${d.width.toFixed(1)} ${d.height.toFixed(1)}`);
+  const names = list.map((t) => sizeLabel(t).split(" ")[0]);
+  svg.setAttribute("aria-label", "Drawn to scale: " + d.tires.map((t, i) => `${names[i]} is ${t.diameterIn.toFixed(1)} in tall and ${t.widthIn.toFixed(1)} in wide`).join("; ") + ".");
+  const tallest = Math.min(...d.tires.map((t) => t.top));
+  if (d.tires.length > 1 && d.tires.some((t) => t.top - tallest > 0.5)) {
+    svg.append(svgEl("line", { x1: 0, x2: d.width, y1: tallest, y2: tallest, class: "tire-draw-top" }));
+  }
+  svg.append(svgEl("line", { x1: 0, x2: d.width, y1: d.ground, y2: d.ground, class: "tire-draw-ground" }));
+  d.tires.forEach((t, i) => {
+    const g = svgEl("g", { class: i ? "tire-draw-b" : "tire-draw-a" });
+    const { cx, cy, r, wheelR } = t.side;
+    g.append(svgEl("circle", { cx, cy, r, class: "tire-draw-rubber" }),
+      svgEl("circle", { cx, cy, r: wheelR, class: "tire-draw-wheel" }),
+      svgEl("circle", { cx, cy, r: wheelR * 0.28, class: "tire-draw-hub" }));
+    const f = t.front;
+    g.append(svgEl("rect", { x: f.x, y: f.y, width: f.w, height: f.h, rx: Math.min(f.w, f.h) * 0.22, class: "tire-draw-rubber" }));
+    for (const k of [0.3, 0.5, 0.7]) g.append(svgEl("line", { x1: f.x + f.w * k, x2: f.x + f.w * k, y1: f.y + 4, y2: f.y + f.h - 4, class: "tire-draw-groove" }));
+    g.append(svgEl("text", { x: t.textX, y: d.ground + 24, class: "tire-draw-name" }, names[i]),
+      svgEl("text", { x: t.textX, y: d.ground + 52, class: "tire-draw-size" }, `${t.diameterIn.toFixed(1)} \u00d7 ${t.widthIn.toFixed(1)} in`));
+    svg.append(g);
+  });
+}
+
 function render() {
   const ta = parseSize($("tire-a").value), tb = parseSize($("tire-b").value);
   readOut("a", ta);
@@ -195,6 +230,7 @@ function render() {
   } else {
     verdict.textContent = "Type a second size to compare the two.";
   }
+  renderDrawing(b ? [a, b] : [a]);
   renderRatings(b ? [a, b] : [a]);
   renderSame(a);
   updateUrl(a, b);
