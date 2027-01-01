@@ -169,7 +169,7 @@ https://github.com/RichardLovesBacon/freeshoptools.
 
 ## Support
 
-The tools are free and always will be. If they help your shop, you can [chip in on Ko-fi](https://ko-fi.com/richardlovesbacon).
+The tools are free and always will be. If they help your shop, you can [chip in on Ko-fi](https://ko-fi.com/richardlovesbacon) or [sponsor it on GitHub](https://github.com/sponsors/RichardLovesBacon).
 
 ## License
 
